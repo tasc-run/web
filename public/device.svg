@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 510" width="480" height="510" fill="none" stroke="#141615" stroke-width="1.5">
+  <title>Reference study of a pocket computer</title>
+  <desc>A front elevation with an e-paper display, rotary control, hardware keys and a compact keyboard. The drawing is conceptual and not to scale.</desc>
+  <defs>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r=".8" fill="#141615" opacity=".32" stroke="none"/></pattern>
+    <path id="cross" d="M-8 0H8M0-8V8"/>
+    <g id="key"><rect width="19" height="16" rx="4"/><path d="M6 6h7" stroke-width="1"/></g>
+    <g id="row">
+      <use href="#key"/><use href="#key" x="23"/><use href="#key" x="46"/><use href="#key" x="69"/><use href="#key" x="92"/>
+      <use href="#key" x="115"/><use href="#key" x="138"/><use href="#key" x="161"/><use href="#key" x="184"/><use href="#key" x="207"/>
+    </g>
+    <g id="slot"><rect width="26" height="14" rx="6"/><path d="M9 7h8"/></g>
+  </defs>
+  <rect width="480" height="510" fill="#e9e9df" stroke="none"/>
+  <rect width="480" height="510" fill="url(#grid)" stroke="none"/>
+  <g stroke-width="1">
+    <use href="#cross" x="24" y="24"/><use href="#cross" x="456" y="24"/>
+    <use href="#cross" x="24" y="486"/><use href="#cross" x="456" y="486"/>
+    <path d="M240 0v510M0 255h480" stroke-dasharray="4 5" opacity=".45"/>
+    <path d="M89 46H54v418h35M49 51l10-10m-10 428 10-10M392 46h24m-24 418h24M404 46v418" opacity=".7"/>
+    <path d="M112 30V18h256v12M107 23l10-10m246 10 10-10"/>
+  </g>
+  <g fill="#f7f6ef" stroke-width="2.3">
+    <rect x="368" y="112" width="8" height="44" rx="3"/>
+    <rect x="368" y="172" width="8" height="22" rx="3"/>
+    <rect x="104" y="150" width="8" height="54" rx="3"/>
+    <rect x="111" y="46" width="258" height="418" rx="23"/>
+  </g>
+  <rect x="116" y="51" width="248" height="408" rx="19" stroke-width="1"/>
+  <path d="M226 60h28" stroke-width="3" stroke-linecap="round"/>
+  <rect x="127" y="70" width="226" height="251" rx="5" fill="#141615"/>
+  <g stroke="#f7f6ef">
+    <path d="M142 92V84h8m180 0h8v8M142 298v8h8m180 0h8v-8" opacity=".65"/>
+    <path d="M213 219l-24-24 24-24m54 0 24 24-24 24" stroke-width="3"/>
+  </g>
+  <path d="M248 161l-16 68" stroke="#ff5626" stroke-width="6"/>
+  <path d="M127 347h226" opacity=".5"/>
+  <use href="#slot" x="127" y="330"/><use href="#slot" x="162" y="330"/>
+  <use href="#slot" x="292" y="330"/><use href="#slot" x="327" y="330"/>
+  <circle cx="240" cy="337" r="13" fill="#f7f6ef"/><circle cx="240" cy="337" r="8" fill="#ff5626"/>
+  <use href="#row" x="127" y="357"/><use href="#row" x="127" y="378"/><use href="#row" x="127" y="399"/>
+  <use href="#key" x="127" y="420"/><use href="#key" x="150" y="420"/><use href="#key" x="173" y="420"/>
+  <rect x="196" y="420" width="88" height="16" rx="4"/>
+  <use href="#key" x="288" y="420"/><use href="#key" x="311" y="420"/><use href="#key" x="334" y="420"/>
+  <path d="M226 449h28" stroke-linecap="round" stroke-width="3"/>
+  <g stroke="#ff5626" stroke-width="2"><path d="M382 112h46m-46 44h46m-10-44v44"/><circle cx="418" cy="134" r="4" fill="#ff5626"/></g>
+  <path d="M111 486h258m-258-8v16m258-16v16" stroke-width="1"/>
+</svg>

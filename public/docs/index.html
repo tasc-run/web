@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Cartridge experiment — Tasc documentation</title>
+  <meta name="description" content="Check a Tasc cartridge manifest offline using the experimental host tools.">
+  <link rel="icon" href="../symbol.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="frame bar">
+    <a class="brand" href="../"><img src="../wordmark.svg" width="114" height="30" alt="tasc."></a>
+    <nav aria-label="Main"><a href="../">Home</a><a href="https://github.com/tasc-run/specs/blob/main/docs/roadmap.md">Roadmap</a><a href="https://github.com/tasc-run">GitHub <span aria-hidden="true">↗</span></a></nav>
+  </header>
+  <main id="main" class="frame manual">
+    <p class="label status">Documentation / Host experiment</p>
+    <h1>Inspect a cartridge.</h1>
+    <p class="lead">Check a set of application IDs on your computer. No board, account or package installation is required.</p>
+    <h2>01 / Get the examples</h2>
+    <p>Use Git and Node.js 22 or newer. From an empty directory, clone these three public repositories. This first step needs a network connection.</p>
+    <pre tabindex="0" aria-label="Clone the project repositories"><code>git clone https://github.com/tasc-run/core.git
+git clone https://github.com/tasc-run/specs.git
+git clone https://github.com/tasc-run/registry.git</code></pre>
+    <h2>02 / Run the inspector offline</h2>
+    <p>Stay in the same directory. Check the draft rules against the shared test vectors, then inspect the Field Notes example.</p>
+    <pre tabindex="0" aria-label="Check vectors and inspect the example"><code>node core/src/inspect.mjs --vectors specs/cartridges/vectors.json
+node core/src/inspect.mjs registry/cartridges/field-notes.json</code></pre>
+    <p>The second command should print <code>field-notes: notes, clock</code>. The manifest preserves the order of application IDs. It does not contain executable applications.</p>
+    <h2>03 / Try a change</h2>
+    <p>Copy <code>registry/cartridges/field-notes.json</code> to <code>trial.json</code> in your working directory. Reverse the two IDs and run <code>node core/src/inspect.mjs trial.json</code>. Now repeat one ID. The inspector should reject the duplicate.</p>
+    <p>These are small, experimental JSON files. The host tool reads each entire file into memory. Firmware, application installation and execution on a LILYGO T-Deck Pro remain unverified.</p>
+    <div class="actions"><a class="button" href="https://github.com/tasc-run/specs/blob/main/rfcs/0001-cartridge-manifest.md">Read the draft RFC <span aria-hidden="true">↗</span></a><a href="https://github.com/tasc-run/.github/discussions">Ask a question</a></div>
+  </main>
+  <footer class="frame bar"><span>Founded on December 23, 2026.</span><a href="https://tasc.run">https://tasc.run</a></footer>
+</body>
+</html>
