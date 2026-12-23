@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 510" width="480" height="510" fill="none" stroke="#141615" stroke-width="1.5">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 510" width="480" height="510" fill="none" stroke="#303638" stroke-width="1.5">
   <title>Reference study of a pocket computer</title>
   <desc>A front elevation with an e-paper display, rotary control, hardware keys and a compact keyboard. The drawing is conceptual and not to scale.</desc>
   <defs>
-    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r=".8" fill="#141615" opacity=".32" stroke="none"/></pattern>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r=".8" fill="#303638" opacity=".32" stroke="none"/></pattern>
     <path id="cross" d="M-8 0H8M0-8V8"/>
     <g id="key"><rect width="19" height="16" rx="4"/><path d="M6 6h7" stroke-width="1"/></g>
     <g id="row">
@@ -28,7 +28,7 @@
   </g>
   <rect x="116" y="51" width="248" height="408" rx="19" stroke-width="1"/>
   <path d="M226 60h28" stroke-width="3" stroke-linecap="round"/>
-  <rect x="127" y="70" width="226" height="251" rx="5" fill="#141615"/>
+  <rect x="127" y="70" width="226" height="251" rx="5" fill="#303638"/>
   <g stroke="#f7f6ef">
     <path d="M142 92V84h8m180 0h8v8M142 298v8h8m180 0h8v-8" opacity=".65"/>
     <path d="M213 219l-24-24 24-24m54 0 24 24-24 24" stroke-width="3"/>

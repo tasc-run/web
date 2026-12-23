@@ -1,3 +1,5 @@
+<img align="right" width="76" height="76" alt="" src="public/identity/web.svg">
+
 # Tasc / Web
 
 Tasc public website and documentation, with a guide to running the first experiments locally.
