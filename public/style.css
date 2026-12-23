@@ -24,16 +24,33 @@ a:hover { text-decoration-thickness: 2px }
 .bar { padding-block: 1.4rem; border-bottom: 1px solid var(--ink); font-size: .86rem }
 header.bar { flex-wrap: wrap; gap: .85rem clamp(1.25rem, 4vw, 3rem) }
 nav { margin-left: auto; gap: clamp(.8rem, 3vw, 2.5rem) }
-.theme:not([hidden]) { display: flex; align-items: center; gap: .55rem; color: var(--muted) }
+.theme:not([hidden]) { display: flex; position: relative; align-items: center; gap: .55rem; color: var(--muted) }
+.theme::after {
+  box-sizing: border-box;
+  content: "";
+  position: absolute;
+  inset-inline-end: 16px;
+  width: 8px;
+  height: 8px;
+  border: solid var(--ink);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+  pointer-events: none;
+}
 .theme select {
+  appearance: none;
   color: var(--ink);
   background: var(--paper);
   border: 1px solid var(--muted);
   border-radius: .2rem;
   font: inherit;
   min-height: 2.5rem;
-  padding: .35rem .5rem;
+  padding: .35rem 40px .35rem 14px;
   cursor: pointer;
+}
+@media (forced-colors: active) {
+  .theme select { appearance: auto; padding-inline-end: 14px }
+  .theme::after { display: none }
 }
 .theme select:hover { border-color: var(--ink) }
 nav a, .button, .repos a { text-decoration: none }
