@@ -50,3 +50,16 @@ test('the experimental status and founding date are visible', () => {
   assert.ok(html.includes('Early development — establishing the foundations.'));
   assert.ok(html.includes('Founded on December 23, 2026.'));
 });
+
+test('technical artwork and subsystem images follow the document color scheme', () => {
+  const page = read(new URL('index.html', root));
+  const images = [...page.matchAll(/<img src="([^"]+\.svg)"/g)].map(match => match[1]);
+  assert.equal(images.length, 10);
+  for (const file of images) {
+    const svg = read(new URL(file, root));
+    assert.match(svg, /prefers-color-scheme:\s*dark/, file);
+    assert.match(svg, /currentColor/, file);
+    assert.doesNotMatch(svg, /<pattern|url\(#grid\)|fill="null"/, file);
+  }
+  assert.doesNotMatch(read(new URL('device.svg', root)), /<rect width="480" height="510"/);
+});
