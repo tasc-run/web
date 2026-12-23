@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const read = file => readFileSync(new URL('../public/' + file, import.meta.url), 'utf8');
+const read = file => readFileSync(new URL('../dist/' + file, import.meta.url), 'utf8');
 const script = read('theme.js');
-const css = read('style.css');
+const css = read('components.css');
 
 test('both pages load the same early theme initializer and labelled native menu', () => {
   for (const path of ['index.html', 'docs/index.html']) {
@@ -22,8 +22,8 @@ test('both pages load the same early theme initializer and labelled native menu'
 function load(storage, dark = false) {
   const events = {};
   const root = { dataset: {} };
-  const system = { matches: dark, addEventListener(name, fn) { events.os = fn; } };
-  const picker = { parentElement: { hidden: true }, addEventListener(name, fn) { events.select = fn; } };
+  const system = { matches: dark, addEventListener(name, fn) { assert.equal(name, 'change'); events.os = fn; } };
+  const picker = { parentElement: { hidden: true }, addEventListener(name, fn) { assert.equal(name, 'change'); events.select = fn; } };
   const document = {
     documentElement: root,
     getElementById(id) { assert.equal(id, 'theme'); return picker; },
@@ -95,11 +95,13 @@ function luminance(hex) {
 
 test('canvas palettes meet AA contrast and CSS provides the same dark fallback', () => {
   const [light, dark, fallback] = [...css.matchAll(/:root[^{]*\{([^}]+)\}/g)].map(([, rule]) =>
-    Object.fromEntries([...rule.matchAll(/--(\w+): #([\da-f]{6})/g)].map(([, key, hex]) => [key, hex])));
+    Object.fromEntries([...rule.matchAll(/--([\w-]+): #([\da-f]{6})/g)].map(([, key, hex]) => [key, hex])));
   assert.deepEqual(fallback, dark);
   assert.deepEqual([light.paper, light.ink, dark.paper, dark.ink, light.signal],
     ['f7f6ef', '303638', '303638', 'f7f6ef', 'ff5626']);
   for (const palette of [light, dark]) {
+    const inverse = [palette.ink, palette['inverse-accent']].map(luminance).sort((a, b) => a - b);
+    assert.ok((inverse[1] + 0.05) / (inverse[0] + 0.05) >= 4.5, 'manifesto signature');
     for (const key of ['ink', 'muted', 'focus']) {
       const [a, b] = [palette.paper, palette[key]].map(luminance).sort((x, y) => x - y);
       assert.ok((b + 0.05) / (a + 0.05) >= (key === 'focus' ? 3 : 4.5), key);

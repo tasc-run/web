@@ -1,0 +1,16 @@
+---
+interface Props {
+  repo: string;
+  summary: string;
+}
+const { repo, summary } = Astro.props;
+const tile = repo === '.github' ? 'community' : repo;
+const name = tile[0].toUpperCase() + tile.slice(1);
+---
+<li>
+  <a href={`https://github.com/tasc-run/${repo}`}>
+    <img src={`identity/${tile}.svg`} width="72" height="72" loading="lazy" alt="" />
+    <strong>{name}</strong>
+    <span>{summary}</span>
+  </a>
+</li>

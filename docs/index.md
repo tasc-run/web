@@ -2,18 +2,26 @@
 
 Early development — establishing the foundations.
 
-The static site in [public/](../public/) explains the project direction. The [documentation page](../public/docs/index.html) walks through the experimental host inspector. Publishing the files and verifying their public URL are separate steps.
+Astro generates the [home page](../src/pages/index.astro) at `/` and the [host experiment guide](../src/pages/docs.astro) at `/docs/`. Each is a static HTML document. The only browser script is the theme picker.
 
 ## Run locally
 
-From the repository root, use Node.js 22 or newer for checks and Python 3 for preview. No build or package install is required.
+Use Node.js 22.23.4 or a newer even-numbered release and pnpm. From the repository root run
 
 ```sh
-node --test
-python3 -m http.server 8080 --bind 127.0.0.1 --directory public
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-Open [the homepage](http://127.0.0.1:8080/) and [the documentation](http://127.0.0.1:8080/docs/). Try both system color schemes, a narrow viewport and keyboard navigation. Code samples should scroll within their own box. Stop the local server with Ctrl+C.
+Open [the home page](http://127.0.0.1:4321/) and [the documentation](http://127.0.0.1:4321/docs/) on the port shown by Astro. Try both system color schemes, a narrow viewport and keyboard navigation. Code samples should scroll within their own box.
+
+Run `pnpm test` for a clean build and tests against the generated HTML, links, artwork and preferences. Run `pnpm preview` to inspect that build. Use `pnpm exec astro preview stop` if Astro started a background preview. For static hosting, build with `pnpm build` and publish the contents of `dist/`. Files under `public/` are copied into that build as assets.
+
+## Shared controls
+
+The [layout](../src/layouts/Site.astro) loads the theme initializer before the CSS. It shares the header, navigation, native selector and footer across both pages. The [components](../src/components/) implement the theme selector, action, list row and status label in accessible HTML. The [Core control definitions](https://github.com/tasc-run/core/blob/main/src/ui/components.json) supply the geometry, fonts, focus rules and color roles. The Core SVGs show host-side designs for the future device. Browser input and embedded input have different implementations.
+
+With sibling checkouts, run `pnpm ui:sync` from [Workspace](https://github.com/tasc-run/workspace) after changing the Core metrics or palette. Review the generated `public/components.css` and commit it with Web. `pnpm check` in Workspace detects drift. A standalone Web checkout needs no sibling at build time.
 
 ## Check appearance
 
@@ -30,7 +38,7 @@ stays hidden.
 
 ## Review a change
 
-Edit the HTML and shared CSS directly. Keep the wordmark and symbol aligned with the [shared design system](https://github.com/tasc-run/workspace/tree/main/design-system). The device drawing is a concept, not a dimensioned reference or proof of hardware support.
+Edit the Astro pages and components under `src/` and the layout styles in `public/style.css`. Keep the wordmark and symbol aligned with the [shared design system](https://github.com/tasc-run/workspace/tree/main/design-system). The device drawing is a concept, not a dimensioned reference or proof of hardware support.
 
 The tests cover local links, image alternatives, page structure, theme preferences and contrast. Check external URLs separately and run the documentation example against the current Core, Specs and Registry checkouts before publishing.
 

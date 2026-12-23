@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import test from 'node:test';
 
-const root = new URL('../public/', import.meta.url);
+const root = new URL('../dist/', import.meta.url);
 const read = url => readFileSync(url, 'utf8');
 
 for (const path of ['index.html', 'docs/index.html']) {
@@ -17,7 +17,7 @@ for (const path of ['index.html', 'docs/index.html']) {
     }
   });
 
-  test(path + ' local resources and fragments resolve inside public/', () => {
+  test(path + ' local resources and fragments resolve inside dist/', () => {
     for (const [, target] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
       const url = new URL(target, page);
       if (url.protocol === 'https:') continue;
@@ -62,4 +62,18 @@ test('technical artwork and subsystem images follow the document color scheme', 
     assert.doesNotMatch(svg, /<pattern|url\(#grid\)|fill="null"/, file);
   }
   assert.doesNotMatch(read(new URL('device.svg', root)), /<rect width="480" height="510"/);
+});
+
+test('the static output preserves the offline guide and needs no client framework', () => {
+  for (const path of ['index.html', 'docs/index.html']) {
+    const html = read(new URL(path, root));
+    assert.deepEqual([...html.matchAll(/<script\b[^>]*src="([^"]+)"/g)].map(match => match[1]),
+      [path === 'index.html' ? 'theme.js' : '../theme.js']);
+    assert.doesNotMatch(html, /<astro-island\b/);
+    assert.match(html, /href="(?:\.\.\/)?components\.css"/);
+  }
+  const doc = read(new URL('docs/index.html', root));
+  const commands = [...doc.matchAll(/<pre\b[^>]*><code>([^<]+)<\/code><\/pre>/g)];
+  assert.deepEqual(commands.map(match => match[1].split('\n').length), [3, 2]);
+  assert.match(doc, /field-notes: notes, clock/);
 });

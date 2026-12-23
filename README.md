@@ -10,18 +10,19 @@ Tasc public website and documentation, with a guide to running the first experim
 
 **Early development — establishing the foundations.**
 
-The static site and getting-started guide describe the current experiments and their limits. Both pages support System, Light and Dark themes. The optional appearance preference stays in your browser.
+Astro builds the home page and getting-started guide as static HTML. Both use the [Core controls](https://github.com/tasc-run/core/tree/main/src/ui) as their visual reference. Both pages support System, Light and Dark themes. The optional appearance preference stays in your browser.
 
 ## Development
 
-Use Node.js 22 or later. Use Python 3 for the local server.
+Use Node.js 22.23.4 or a newer even-numbered release and pnpm.
 
 ```sh
-node --test
-python3 -m http.server 8080 --bind 127.0.0.1 --directory public
+pnpm install --frozen-lockfile
+pnpm test
+pnpm dev
 ```
 
-See the [development guide](docs/index.md) for examples and limitations.
+Run `pnpm build` to generate `dist/` and `pnpm preview` to serve the built site. See the [development guide](docs/index.md) for examples and limitations.
 
 ## Across Tasc
 
