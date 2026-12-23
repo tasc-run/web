@@ -7,6 +7,7 @@
   <title>Cartridge experiment — Tasc documentation</title>
   <meta name="description" content="Check a Tasc cartridge manifest offline using the experimental host tools.">
   <link rel="icon" href="../symbol.svg" type="image/svg+xml">
+  <script src="../theme.js"></script>
   <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -14,6 +15,13 @@
   <header class="frame bar">
     <a class="brand" href="../"><img src="../wordmark.svg" width="114" height="30" alt="tasc."></a>
     <nav aria-label="Main"><a href="../">Home</a><a href="https://github.com/tasc-run/specs/blob/main/docs/roadmap.md">Roadmap</a><a href="https://github.com/tasc-run">GitHub <span aria-hidden="true">↗</span></a></nav>
+    <label class="theme" hidden>Theme
+      <select id="theme">
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </label>
   </header>
   <main id="main" class="frame manual">
     <p class="label status">Documentation / Host experiment</p>

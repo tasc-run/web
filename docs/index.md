@@ -15,8 +15,21 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory public
 
 Open [the homepage](http://127.0.0.1:8080/) and [the documentation](http://127.0.0.1:8080/docs/). Try both system color schemes, a narrow viewport and keyboard navigation. Code samples should scroll within their own box. Stop the local server with Ctrl+C.
 
+## Check appearance
+
+Use the **Theme** menu in the header on either page. **System** follows changes
+to the operating system appearance. **Light** and **Dark** override it and store
+only the choice in local storage under `tasc.theme`. Switching back to System
+removes that entry. No preference is sent to a server.
+
+Choose Dark, open the other page, then change the system appearance. The selected
+theme should stay dark until you choose System. Repeat with Light and verify the
+focus ring with the keyboard. When storage is blocked, the picker still works for
+the current page. With JavaScript disabled, CSS follows the system and the menu
+stays hidden.
+
 ## Review a change
 
 Edit the HTML and shared CSS directly. Keep the wordmark and symbol aligned with the [shared design system](https://github.com/tasc-run/workspace/tree/main/design-system). The device drawing is a concept, not a dimensioned reference or proof of hardware support.
 
-The tests cover local links, image alternatives and basic page structure. Check external URLs separately and run the documentation example against the current Core, Specs and Registry checkouts before publishing.
+The tests cover local links, image alternatives, page structure, theme preferences and contrast. Check external URLs separately and run the documentation example against the current Core, Specs and Registry checkouts before publishing.

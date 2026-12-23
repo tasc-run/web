@@ -1,0 +1,108 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
+
+const read = file => readFileSync(new URL('../public/' + file, import.meta.url), 'utf8');
+const script = read('theme.js');
+const css = read('style.css');
+
+test('both pages load the same early theme initializer and labelled native menu', () => {
+  for (const path of ['index.html', 'docs/index.html']) {
+    const html = read(path);
+    const head = html.split('</head>')[0];
+    assert.match(head, /<script src="(?:\.\.\/)?theme\.js"><\/script>\s*<link rel="stylesheet"/);
+    const menu = html.match(/<label class="theme" hidden>Theme\s*<select id="theme">([\s\S]+?)<\/select>\s*<\/label>/);
+    assert.ok(menu, path);
+    assert.deepEqual([...menu[1].matchAll(/<option value="(\w+)">(\w+)<\/option>/g)]
+      .map(([, value, text]) => [value, text]), [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']]);
+  }
+});
+
+function load(storage, dark = false) {
+  const events = {};
+  const root = { dataset: {} };
+  const system = { matches: dark, addEventListener(name, fn) { events.os = fn; } };
+  const picker = { parentElement: { hidden: true }, addEventListener(name, fn) { events.select = fn; } };
+  const document = {
+    documentElement: root,
+    getElementById(id) { assert.equal(id, 'theme'); return picker; },
+    addEventListener(name, fn) { events[name] = fn; },
+  };
+  const window = {
+    matchMedia(query) { assert.equal(query, '(prefers-color-scheme: dark)'); return system; },
+    addEventListener(name, fn) { events[name] = fn; },
+  };
+  runInNewContext(script, { document, window, localStorage: storage });
+  const initial = root.dataset.theme;
+  events.DOMContentLoaded();
+  assert.equal(picker.parentElement.hidden, false);
+  return {
+    initial, picker, events,
+    get theme() { return root.dataset.theme; },
+    choose(value) { picker.value = value; events.select(); },
+    toggleOS() { system.matches = !system.matches; events.os(); },
+  };
+}
+
+test('system follows the OS, manual choices persist across pages and System clears the override', () => {
+  const store = new Map();
+  const storage = {
+    getItem: key => store.get(key),
+    setItem: (key, value) => store.set(key, value),
+    removeItem: key => store.delete(key),
+  };
+  const home = load(storage, true);
+  assert.equal(home.initial, 'dark');
+  assert.equal(home.picker.value, 'system');
+  home.toggleOS();
+  assert.equal(home.theme, 'light');
+  home.choose('dark');
+  assert.equal(home.theme, 'dark');
+  assert.deepEqual([...store], [['tasc.theme', 'dark']]);
+  const docs = load(storage);
+  assert.equal(docs.initial, 'dark');
+  assert.equal(docs.picker.value, 'dark');
+  docs.choose('light');
+  docs.toggleOS();
+  assert.equal(docs.theme, 'light');
+  home.events.storage({ key: 'tasc.theme' });
+  assert.equal(home.picker.value, 'light');
+  docs.choose('system');
+  assert.equal(docs.theme, 'dark');
+  assert.equal(store.size, 0);
+  home.events.pageshow({ persisted: true });
+  assert.equal(home.picker.value, 'system');
+});
+
+test('bad preferences and denied storage leave a usable local control', () => {
+  const denied = () => { throw new Error('Storage disabled'); };
+  const page = load({ getItem: denied, setItem: denied, removeItem: denied });
+  page.choose('dark');
+  assert.equal(page.theme, 'dark');
+  page.choose('system');
+  assert.equal(page.theme, 'light');
+  assert.equal(load({ getItem: () => 'invalid' }, true).picker.value, 'system');
+});
+
+function luminance(hex) {
+  const [r, g, b] = hex.match(/../g).map(pair => {
+    const value = parseInt(pair, 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+test('canvas palettes meet AA contrast and CSS provides the same dark fallback', () => {
+  const [light, dark, fallback] = [...css.matchAll(/:root[^{]*\{([^}]+)\}/g)].map(([, rule]) =>
+    Object.fromEntries([...rule.matchAll(/--(\w+): #([\da-f]{6})/g)].map(([, key, hex]) => [key, hex])));
+  assert.deepEqual(fallback, dark);
+  assert.deepEqual([light.paper, light.ink, dark.paper, dark.ink, light.signal],
+    ['f7f6ef', '303638', '303638', 'f7f6ef', 'ff5626']);
+  for (const palette of [light, dark]) {
+    for (const key of ['ink', 'muted', 'focus']) {
+      const [a, b] = [palette.paper, palette[key]].map(luminance).sort((x, y) => x - y);
+      assert.ok((b + 0.05) / (a + 0.05) >= (key === 'focus' ? 3 : 4.5), key);
+    }
+  }
+});

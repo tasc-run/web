@@ -10,7 +10,7 @@ Tasc public website and documentation, with a guide to running the first experim
 
 **Early development — establishing the foundations.**
 
-The static site and getting-started guide describe the current experiments and their limits.
+The static site and getting-started guide describe the current experiments and their limits. Both pages support System, Light and Dark themes. The optional appearance preference stays in your browser.
 
 ## Development
 
