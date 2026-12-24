@@ -32,4 +32,16 @@ Run `pnpm build` to generate `dist/` and `pnpm preview` to serve the built site.
 
 ## License
 
-No license has been selected for this repository yet. No separate permission for data or artwork is implied. Third-party tools retain their own licenses.
+Original Web code, tests and code examples are under [Apache 2.0](LICENSE).
+The generated [UI stylesheet](public/components.css) carries
+[Core theme values](https://github.com/tasc-run/core/blob/main/src/themes.json)
+and [component metrics](https://github.com/tasc-run/core/blob/main/src/ui/components.json).
+MPL-covered material from those sources remains under [MPL 2.0](LICENSES/MPL-2.0.txt).
+The [generator](https://github.com/tasc-run/workspace/blob/main/tools/ui.mjs)
+is maintained in Workspace.
+
+Original documentation and specifications are under [CC BY 4.0](LICENSES/CC-BY-4.0.txt).
+
+The Tasc name, logos, illustrations and other visual assets are reserved under
+the [brand policy](https://github.com/tasc-run/.github/blob/main/BRAND.md).
+Third-party material, including fonts and dependencies, retains its own terms.
