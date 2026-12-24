@@ -5,6 +5,7 @@ import { createUI, themes,                            } from '../wasm/ui.js';
 
 import { board } from '../device.js';
 import { createPanel } from '../wasm/panel.js';
+
 import { unknownBattery } from './power.js';
 
 const surface = document.getElementById('running') ;
@@ -15,6 +16,7 @@ function applySize(size        ) {
   const layout = layoutFor(size);
   const rows = launcherRows(layout.size);
   const settings = settingsRows(layout.size);
+  surface.style.setProperty('--widget-top', (layout.header + 52) / 3.2 + '%');
   surface.style.setProperty('--toolbar', Math.max(44, layout.header) / 3.2 + '%');
   surface.style.setProperty('--footer', layout.footer / 3.2 + '%');
   surface.style.setProperty('--button-top', Math.min(266, layout.button) / 3.2 + '%');
@@ -59,10 +61,11 @@ export async function connectDisplay(canvas                   , editor          
     return [1, 3, 5].map(i => Number.parseInt(hex.slice(i, i + 2), 16)).concat(255);
   };
   let state            = { page: 'Splash', selection: 0, note: '', storage: false, identity: 0 };
-  const response = await fetch(new URL('../wasm/ui.wasm?v=79dea3b538aff3fb', import.meta.url));
+  const response = await fetch(new URL('../wasm/ui.wasm?v=76f17143dc58ed72', import.meta.url));
   if (!response.ok) throw Error('Could not load the native display.');
   const render = await createUI(await response.arrayBuffer());
   let timer                       ;
+  let widget                                               ;
   let pending                    ;
   paint();
   surface.hidden = false;
@@ -82,7 +85,10 @@ export async function connectDisplay(canvas                   , editor          
         (display.saved ? 'Auto-save.' : 'Not saved.') + ' ' + ['Text size', 'Theme', 'Device', 'Power'][state.selection] + ' selected.';
       if (values.textContent !== current) values.textContent = current;
     }
-    const pixels = state.page === 'Device' ? render.device(state.selection, size, hardware.supported, hardware.ready, hardware.enabled)
+    const view = state.page === 'Timer' && widget ? widget.app.view() : undefined;
+    const pixels = widget && view ? render.widgets(widget.app.descriptor, view.value, view.caption, widget.focus, size)
+      : widget && state.page === 'Home' ? render.launcher(state.selection, size, widget.app.title)
+      : state.page === 'Device' ? render.device(state.selection, size, hardware.supported, hardware.ready, hardware.enabled)
       : state.page === 'Power' ? render.power(state.selection, size, hardware.flags, lab.battery ?? unknownBattery)
       : state.page === 'Sleep' ? render.sleep(size)
       : state.page === 'Timer' ? render.timer(timer, size) : state.page === 'Notes' ? render({
@@ -157,9 +163,10 @@ export async function connectDisplay(canvas                   , editor          
         } catch { themeSaved = false; }
       }
     },
-    update(next                       , view                       , services          ) {
+    update(next                       , view                       , services          , active                ) {
       hardware = services;
       force ||= state.page === 'Sleep' && next?.page !== 'Sleep';
+      widget = active;
       timer = view;
       state = next ?? { ...state, page: 'Splash', note: '' };
       paint();

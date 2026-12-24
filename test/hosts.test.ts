@@ -10,7 +10,7 @@ const rules = JSON.parse(readFileSync(new URL('../infra/rewrite.json', import.me
 const domains = new Set(config.worker.domains);
 
 test('one distinct static entry point per public Worker domain', () => {
-  assert.equal(domains.size, 12);
+  assert.equal(domains.size, 13);
   for (const host of domains) {
     const dir = host === 'tasc.run' ? '' : host.split('.')[0];
     if (dir) assert.ok(rules[0].expression.includes('"' + host + '"'));
@@ -91,7 +91,7 @@ test('both browser engines instantiate from the public build', async () => {
     assert.equal(typeof exports.tasc_enabled, 'function');
     assert.equal(typeof exports.tasc_missing, 'function');
   }
-  for (const file of ['app.js', 'lab.js', 'wasm/panel.js', 'core/power.js', 'input.js', 'core/events.js', 'device.js', 'profile.js', 'model.js', 'keyboard.js', 'core/display.js', 'core/scale.js', 'caret.js', 'wasm/ui.js', 'core/screen.js', 'wasm/driver.js']) {
+  for (const file of ['app.js', 'lab.js', 'wasm/panel.js', 'core/power.js', 'input.js', 'core/events.js', 'core/widgets.js', 'device.js', 'profile.js', 'model.js', 'keyboard.js', 'core/display.js', 'core/scale.js', 'caret.js', 'wasm/ui.js', 'core/screen.js', 'wasm/driver.js']) {
     assert.doesNotMatch(read('sim/' + file).toString(), /from ['"][^'"]+\.ts['"]/);
   }
   const catalog = JSON.parse(read('registry/index.json').toString());

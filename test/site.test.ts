@@ -5,11 +5,11 @@ import test from 'node:test';
 const root = new URL('../dist/', import.meta.url);
 const read = (url: URL) => readFileSync(url, 'utf8');
 
-for (const path of ['index.html', 'docs/index.html']) {
+for (const path of ['index.html', 'docs/index.html', 'ui/index.html']) {
   const page = new URL(path, root);
   const html = read(page);
   test(path + ' links to its public URL and licensing information', () => {
-    const canonical = path === 'index.html' ? 'https://tasc.run/' : 'https://docs.tasc.run/';
+    const canonical = path === 'index.html' ? 'https://tasc.run/' : path === 'docs/index.html' ? 'https://docs.tasc.run/' : 'https://ui.tasc.run/';
     assert.ok(html.includes('rel="canonical" href="' + canonical + '"'));
     assert.ok(html.includes('href="https://github.com/tasc-run/web#license"'));
   });
@@ -118,7 +118,7 @@ test('public entry points distinguish the browser simulator, registry preview an
   const home = read(new URL('index.html', root));
   const doc = read(new URL('docs/index.html', root));
   for (const html of [home, doc]) {
-    for (const host of ['tasc.run', 'sim.tasc.run', 'sim.tasc.run/core', 'registry.tasc.run']) {
+    for (const host of ['tasc.run', 'sim.tasc.run', 'sim.tasc.run/core', 'registry.tasc.run', 'ui.tasc.run']) {
       assert.ok(html.includes('href="https://' + host + '/"'), host);
     }
     assert.doesNotMatch(html, /href="https?:\/\/127\.0\.0\.1/);

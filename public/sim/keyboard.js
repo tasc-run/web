@@ -38,7 +38,7 @@ export function shortcut(key        , layer       , inMenu         ) {
   if (layer === 'Alt' && (key === 'X' || key === '8')) return 'down';
 }
 
-export function attachKeyboard(editor                     , navigate                              ) {
+export function attachKeyboard(editor                     , navigate                              , input                            ) {
   const panel = document.getElementById('keyboard') ;
   const native = document.getElementById('native')                    ;
   const menu = document.getElementById('menu') ;
@@ -81,6 +81,7 @@ export function attachKeyboard(editor                     , navigate            
       document.getElementById(action) .click();
       return;
     }
+    if (input?.(text)) return;
     if (action) return navigate(action);
     if (!editor.getClientRects().length) {
       if (key === 'Backspace') {

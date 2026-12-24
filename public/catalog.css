@@ -1,0 +1,104 @@
+.catalog { overflow-wrap: anywhere }
+.catalog-intro, .catalog-bar, .catalog-foot, .catalog h3.label {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem 1.5rem;
+}
+.catalog-intro { padding-block: clamp(2rem, 4vw, 3.5rem); align-items: end }
+.catalog-intro h1 { margin: .2em 0 0 }
+.catalog-intro .sub { margin-top: .55rem; max-width: 45ch }
+.catalog .statement { margin-bottom: 1rem }
+.catalog .block p + p { margin-top: 1rem }
+.catalog section, .catalog :target { scroll-margin-top: 1.3rem }
+.catalog-bar { border-top: 1px solid var(--ink); padding-block: 1.25rem }
+.catalog-bar .statement { flex: 1; margin: 0 }
+.catalog-bar .ui-select { gap: var(--ui-row-gap) }
+.catalog h3.label { color: var(--muted); font-weight: normal; gap: .4rem; margin-bottom: 1.2rem }
+.catalog h3.label span:first-child { color: var(--ink) }
+#calc-status:not(:empty) { padding: .8rem 0 1.25rem; color: var(--muted) }
+#calc-stage > .ui-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 6vw, 6rem);
+  border-block: 1px solid var(--line); padding-block: 1.2rem 1.75rem;
+}
+.calc-body { display: grid; justify-items: center; align-items: center; min-height: 320px }
+.calc-body .ui-stack { width: min(100%, 24rem); gap: var(--ui-stack-gap) }
+.readout {
+  min-width: 0; text-align: right; font-family: 'Tasc Terminal', var(--mono);
+  padding: .55rem .85rem; border-inline-end: 4px solid var(--signal);
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper)); container-type: inline-size;
+}
+#caption, #result { display: block; min-height: 1.25em; line-height: 1.25 }
+#caption { color: var(--muted); font-size: .85rem }
+#result { font-size: min(8.65cqw, 2rem); margin-top: .2rem }
+#keypad { display: grid; gap: 7px; grid-template-columns: repeat(4, minmax(0, 1fr)) }
+#keypad[data-columns="1"] { grid-template-columns: minmax(0, 1fr) }
+#keypad[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+#keypad[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+#keypad .button {
+  font: 17px 'Tasc Terminal', var(--mono); padding: 0 .2rem;
+  touch-action: manipulation; text-decoration: none; min-height: max(45px, var(--ui-height));
+}
+#keypad .button.secondary { border-color: var(--muted) }
+#keypad .button:nth-child(4n):not(:last-child, :active) { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, var(--paper)) }
+#keypad .button:active { background: var(--ink); color: var(--paper) }
+#keypad .button:focus-visible { outline-offset: 1px }
+.calc-tools, #calc-manual:not([hidden]) {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px;
+  font-size: .875rem; border-top: 1px solid var(--line); padding-top: .75rem;
+}
+.calc-tools p, #calc-manual label { grid-column: 1 / -1; color: var(--muted) }
+.calc-tools .button, #calc-manual .button { font-size: inherit; padding-inline: .2rem; min-height: max(44px, var(--ui-height)) }
+#calc-manual button[hidden] { display: none }
+#calc-feedback { min-height: 1.25em }
+#calc-manual:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+#calc-manual input {
+  min-width: 0; min-height: var(--ui-height); border-radius: var(--ui-radius); padding-inline: var(--ui-inset);
+  font: 1rem var(--mono); color: var(--ink); background: var(--paper); border: var(--ui-stroke) solid var(--ink);
+}
+@media (hover: hover) {
+  #keypad .button:hover { border-color: var(--focus); box-shadow: inset 0 0 0 1px var(--focus) }
+}
+#calc-panel {
+  display: block; width: min(100%, 240px); height: auto; outline: 1px solid var(--ink);
+  touch-action: manipulation; cursor: pointer; image-rendering: pixelated;
+}
+.catalog-foot { padding-block: 1rem clamp(2rem, 4vw, 3.25rem); color: var(--muted); font-size: .9rem }
+.catalog-foot .button { font-size: .9rem }
+.control-index, .packages { list-style: none; padding: 0; margin: 1.5rem 0 0 }
+.control-index a, .packages a {
+  display: grid; align-items: center; gap: .3rem .9rem;
+  grid-template-columns: minmax(6rem, 1fr) 1.5fr 2fr auto;
+  border-top: 1px solid var(--line); min-height: var(--ui-row); padding-block: .6rem;
+  text-decoration: none;
+}
+.control-index strong, .packages strong { font-weight: 500 }
+.control-index span, .packages span { color: var(--muted) }
+.control-index a:hover strong, .packages a:hover strong { text-decoration: underline }
+.control-index code, .packages span { font: .82rem var(--mono) }
+.packages { margin-bottom: 1.5rem; border-bottom: 1px solid var(--line) }
+.packages a { grid-template-columns: 1fr 2fr auto }
+.catalog pre { min-width: 0; overflow-wrap: normal; font-size: .9rem; border-radius: var(--ui-radius) }
+.catalog .block > div { min-width: 0 }
+@media (max-width: 860px) {
+  .catalog-intro { gap: 1.4rem }
+  .catalog-intro .sub { max-width: 38ch }
+}
+@media (max-width: 680px) {
+  #calc-stage > .ui-grid { grid-template-columns: minmax(0, 1fr); gap: 1.8rem }
+  .catalog-device { border-top: 1px solid var(--line); padding-top: 1rem }
+  .catalog-bar { gap: .65rem 1rem }
+  .catalog-bar .statement { flex: 1 0 100% }
+  .catalog-intro { padding-block: 1.4rem; gap: 1rem }
+  .catalog-intro .sub { margin-top: .35rem }
+  .catalog-bar .ui-select { flex: 1 0 auto; gap: .4rem; white-space: nowrap }
+  .catalog-bar select { width: 5.7rem }
+  .control-index a { grid-template-columns: 1fr auto auto }
+  .control-index span { grid-row: 2; grid-column: 1 / 3; font-size: .92rem }
+  .control-index .arrow { grid-column: 3; grid-row: 1 / 3 }
+}
+@media (max-width: 380px) {
+  .catalog-bar .ui-select { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem }
+  .catalog-bar select { min-width: 0; width: 100%; padding-inline-start: .55rem }
+  .catalog-bar .ui-select::after { top: auto; bottom: calc((var(--ui-height) - 7px) / 2) }
+  .packages a { grid-template-columns: 1fr auto }
+  .packages span { grid-column: 1; grid-row: 2 }
+  .packages .arrow { grid-area: 1 / 2 / 3 / 3 }
+}

@@ -7,7 +7,10 @@ const targets = config.worker.domains.map(host => [host + '/', host === 'tasc.ru
 targets.push(['docs.tasc.run/note-preview.js', 'note-preview.js'], ['docs.tasc.run/sim/TascTerminal-Regular.ttf', 'sim/TascTerminal-Regular.ttf'],
   ['tasc.run/components.css', 'components.css'], ['tasc.run/style.css', 'style.css'], ['tasc.run/docs/', 'docs/index.html'], ['sim.tasc.run/core/', 'sim/core/index.html'],
   ['registry.tasc.run/index.json', 'registry/index.json'], ['registry.tasc.run/cartridges/field-notes.json', 'registry/cartridges/field-notes.json']);
-for (const path of ['TascTerminal-Regular.ttf', 'wasm/ui.wasm', 'wasm/panel.wasm', 'wasm/panel.js', 'core/power.js', 'input.js', 'wasm/tinygo.wasm', 'wasm/rust.wasm', 'app.js', 'lab.js', 'core/events.js', 'core/timer.css', 'timer.tasc', 'timer-go.tasc', 'device.js', 'profile.js', 'model.js', 'keyboard.js', 'wasm/driver.js', 'core/display.js', 'core/scale.js', 'caret.js', 'wasm/ui.js', 'core/screen.js', 'style.css', 'cartridge.css', 'tokens.css']) {
+for (const path of ['catalog.js', 'catalog.css', 'sim/core/widgets.js', 'sim/calculator.tasc', 'sim/calculator-go.tasc', 'sim/wasm/ui.wasm']) {
+  targets.push(['ui.tasc.run/' + path, path]);
+}
+for (const path of ['core/widgets.js', 'calculator.tasc', 'calculator-go.tasc', 'TascTerminal-Regular.ttf', 'wasm/ui.wasm', 'wasm/panel.wasm', 'wasm/panel.js', 'core/power.js', 'input.js', 'wasm/tinygo.wasm', 'wasm/rust.wasm', 'app.js', 'lab.js', 'core/events.js', 'core/timer.css', 'timer.tasc', 'timer-go.tasc', 'device.js', 'profile.js', 'model.js', 'keyboard.js', 'wasm/driver.js', 'core/display.js', 'core/scale.js', 'caret.js', 'wasm/ui.js', 'core/screen.js', 'style.css', 'cartridge.css', 'tokens.css']) {
   targets.push(['sim.tasc.run/' + path, 'sim/' + path]);
 }
 const release = process.env.GITHUB_SHA ?? 'local';

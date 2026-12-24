@@ -19,7 +19,7 @@ Run `pnpm test` for a clean build and tests against the generated HTML, links, a
 
 ## Production
 
-[Tasc](https://tasc.run) and the eleven [configured subdomains](../cloudflare.config.ts) use one static Worker. The [URL rewrite](../infra/rewrite.json) maps each selected host root to its own directory. It also maps simulator assets and Registry JSON. The old [guide URL](https://tasc.run/docs/) remains available with a canonical link to [Docs](https://docs.tasc.run/). The separate www redirect and private mail service are outside the rule.
+[Tasc](https://tasc.run) and the twelve [configured subdomains](../cloudflare.config.ts) use one static Worker. The [URL rewrite](../infra/rewrite.json) maps each selected host root to its own directory. It also maps simulator assets and Registry JSON. The old [guide URL](https://tasc.run/docs/) remains available with a canonical link to [Docs](https://docs.tasc.run/). The separate www redirect and private mail service are outside the rule.
 
 Each push to `main` starts the [production workflow](../.github/workflows/production.yml). GitHub Actions installs the locked dependencies and runs `pnpm test`, including Astro’s build. If the tests pass, `cf workers versions create ./dist` uploads the tested output using [the Worker configuration](../cloudflare.config.ts). The workflow matches the upload to the run and commit before activating it with `cf workers deployments create`. The final step compares all public entry points, catalog data and simulator assets with the tested build.
 
@@ -36,6 +36,12 @@ Use `node tools/verify-live.mjs` after building the release to compare all host 
 The [layout](../src/layouts/Site.astro) loads the theme initializer before the CSS. It shares the header, navigation, native selector and footer across the Astro pages. The [components](../src/components/) implement the theme selector, action, list row and status label in accessible HTML. The [Core control definitions](https://github.com/tasc-run/core/blob/main/src/ui/components.json) supply the geometry, fonts, focus rules and color roles. The [component map](https://github.com/tasc-run/core/tree/main/src/ui) pairs the eleven native controls with their Astro equivalents. [NotePreview](../src/components/NotePreview.astro) uses the same four body sizes and line spacing as the native layout. It counts UTF-8 bytes locally, including line breaks. It never writes to the simulator. The site uses semantic HTML and the device uses the native bitmap renderer.
 
 With sibling checkouts, run `pnpm ui:sync` from [Workspace](https://github.com/tasc-run/workspace) after changing the Core metrics or palette. Review `public/components.css`, `src/components/terminal.json` and `src/components/arrows.json` in Web and `firmware/main/ui_contract.h` in Core. Commit generated changes in the corresponding repository. The [Arrow component](../src/components/Arrow.astro) draws the same SVG paths on every platform so mobile emoji fonts cannot replace link icons. `pnpm check` in Workspace detects drift. A standalone Web checkout needs no sibling at build time.
+
+## Calculator and the UI catalog
+
+[The catalog](https://ui.tasc.run/) renders one WebAssembly guest through two views. The browser builds semantic buttons from the descriptors in [Calculator’s TSX view](https://github.com/tasc-run/core/blob/main/examples/calculator/ui.tsx). The 240 × 320 panel calls Core’s display module. [System Core](https://sim.tasc.run/core/?app=calculator) runs the same reviewed releases, with separate browser storage per origin. Neither page runs QEMU.
+
+Rebuild both app releases with the [Core SDK](https://github.com/tasc-run/core/tree/main/sdk), verify the tests and update the reviewed digests in Core’s `simulator/core/widgets.ts` before syncing. The local browser history holds ten operations. Try `6 * 7 =`, copy 42, paste a decimal, reload and use **Older**. Switch app language and verify that **Use result** restores the value. Confirm that clearing history survives reload. Test clipboard denial with the manual input. Never paste from the system clipboard automatically.
 
 ## Check appearance
 

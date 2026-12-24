@@ -1,0 +1,153 @@
+---
+import Site from '../layouts/Site.astro';
+import StatusLabel from '../components/StatusLabel.astro';
+import Arrow from '../components/Arrow.astro';
+import Button from '../components/Button.astro';
+import Dialog from '../components/Dialog.astro';
+import Grid from '../components/Grid.astro';
+import List from '../components/List.astro';
+import NotePreview from '../components/NotePreview.astro';
+import Select from '../components/Select.astro';
+import Stack from '../components/Stack.astro';
+import Text from '../components/Text.astro';
+import terminal from '../components/terminal.json';
+
+const controls = [
+  ['Text', 'ui_text', 'Read the result', 'result'],
+  ['Button', 'ui_button', 'Enter a digit', 'keypad'],
+  ['Input', 'ui_input_field', 'Edit a note', 'preview-text'],
+  ['List', 'ui_list', 'Browse this index', 'components'],
+  ['Select', 'ui_select', 'Choose a text size', 'preview-size'],
+  ['Toggle', 'ui_toggle', 'Invert the sample', 'preview-invert'],
+  ['Dialog', 'ui_dialog', 'Check the shortcuts', 'shortcuts'],
+  ['Progress', 'ui_progress', 'Track the byte limit', 'preview-usage'],
+  ['Icon', 'ui_icon', 'Follow a link', 'packages'],
+  ['Stack', 'ui_stack', 'Inspect vertical spacing', 'note-preview'],
+  ['Grid', 'ui_grid', 'Compare the two keypads', 'calculator'],
+];
+---
+<Site
+  title="Tasc UI — Calculator and component catalog"
+  description="Run the same WebAssembly calculator on the web and a 240 × 320 display. Try eleven Tasc controls and download the Rust and Go packages."
+  canonical="https://ui.tasc.run/"
+>
+  <link slot="head" rel="stylesheet" href="/catalog.css" />
+  <main class="frame catalog" id="main">
+    <div class="catalog-intro">
+      <div>
+        <StatusLabel>Experimental / UI catalog</StatusLabel>
+        <h1>Tasc UI.</h1>
+      </div>
+      <div>
+        <p class="lead">One app. Two displays.</p>
+        <p class="sub">Use either keypad. One WebAssembly app drives the web controls and the 240&nbsp;×&nbsp;320 device preview.</p>
+      </div>
+    </div>
+
+    <section id="calculator" aria-labelledby="calc-title">
+      <div class="catalog-bar">
+        <h2 class="statement" id="calc-title">Calculator</h2>
+        <Select id="calc-language" label="App" value="rust" options={[['rust', 'Rust'], ['go', 'Go']]} />
+        <Select id="calc-size" label="Device text" value={String(terminal.defaultSize)}
+          options={terminal.sizes.map(size => [String(size), size + ' px'])} />
+      </div>
+      <noscript>Enable JavaScript and WebAssembly to run Calculator. You can also download the packages below.</noscript>
+      <p role="status" id="calc-status"></p>
+      <div id="calc-stage" hidden>
+        <Grid>
+          <div class="catalog-web">
+            <h3 class="label"><span>Web</span><span>HTML controls</span></h3>
+            <div class="calc-body">
+              <Stack>
+                <div class="readout">
+                  <Text id="caption"></Text>
+                  <output id="result" aria-label="Result" aria-live="polite" aria-atomic="true" aria-describedby="caption"></output>
+                </div>
+                <div id="keypad" role="group" aria-label="Calculator keys" aria-describedby="calc-hint"></div>
+                <template id="key-template"><Button type="button" secondary></Button></template>
+                <div class="calc-tools" role="group" aria-label="History and clipboard">
+                  <p id="calc-retention"></p>
+                  <button class="button secondary" type="button" data-history="older">Older</button>
+                  <button class="button secondary" type="button" data-history="newer">Newer</button>
+                  <button class="button secondary" type="button" data-history="recall">Use result</button>
+                  <button class="button secondary" type="button" id="calc-copy">Copy</button>
+                  <button class="button secondary" type="button" id="calc-paste">Paste</button>
+                  <button class="button secondary" type="button" data-history="erase-history">Clear history</button>
+                  <p role="status" id="calc-feedback"></p>
+                </div>
+                <form id="calc-manual" hidden autocomplete="off">
+                  <label class="ui-input"><span id="calc-prompt"></span>
+                    <input type="text" inputmode="decimal" spellcheck="false" aria-describedby="calc-feedback" />
+                  </label>
+                  <Button type="submit">Use number</Button>
+                  <Button type="reset" secondary>Close</Button>
+                </form>
+              </Stack>
+            </div>
+          </div>
+          <div class="catalog-device">
+            <h3 class="label"><span>T-Deck Pro</span><a href="https://sim.tasc.run/core/?app=calculator">Open simulator <Arrow /></a></h3>
+            <div class="calc-body">
+              <canvas width="240" height="320" id="calc-panel" aria-hidden="true"></canvas>
+            </div>
+          </div>
+        </Grid>
+      </div>
+      <div class="catalog-foot">
+        <p id="calc-hint">Try <code>12.5 * 4 =</code>. Rust and Go share the same history on this site.</p>
+        <div id="shortcuts"><Button type="button" target="calc-help" secondary>Keyboard shortcuts</Button></div>
+        <Dialog id="calc-help" title="Calculator keys">
+          <Text as="p">Use digits, a decimal point and the +, −, * or / keys. Enter or = calculates the result. Backspace removes a digit and C clears the calculation.</Text>
+          <Text as="p">Tab to the keypad, then use the arrow keys to select a button. Press Enter or Space to activate it.</Text>
+          <Text as="p">Use Older and Newer to browse completed operations. Use result brings a number back to the keypad. Copy and paste also work with the usual keyboard shortcuts while the keypad has focus.</Text>
+        </Dialog>
+      </div>
+    </section>
+
+    <section class="block" id="components" aria-labelledby="controls-title">
+      <h2 class="label" id="controls-title">01 / Components</h2>
+      <div>
+        <h3 class="statement">Eleven shared controls.</h3>
+        <p>Astro uses HTML elements. The device draws pixels with Tasc Terminal. Choose a control to try it here, or look up the matching function in the <a href="https://github.com/tasc-run/core/blob/main/firmware/main/ui.md">native API <Arrow /></a>.</p>
+        <List class="control-index">
+          {controls.map(([name, api, description, id]) => (
+            <li><a href={'#' + id}><strong>{name}</strong><code>{api}</code><span>{description}</span><Arrow direction="forward" /></a></li>
+          ))}
+        </List>
+      </div>
+    </section>
+    <section class="block" aria-labelledby="sample-title">
+      <h2 class="label" id="sample-title">02 / Tasc Terminal</h2>
+      <div>
+        <h3 class="statement">A note in 512 bytes.</h3>
+        <p>Compare the four text sizes and invert the contrast. This sample stays on this page. Read how <a href="https://docs.tasc.run/#note-preview">Notes uses storage <Arrow /></a>.</p>
+        <NotePreview />
+      </div>
+    </section>
+    <section id="packages" class="block" aria-labelledby="packages-title">
+      <h2 class="label" id="packages-title">03 / Packages</h2>
+      <div>
+        <h3 class="statement">Run it on either Core.</h3>
+        <p>Choose an app language here and select Rust or TinyGo separately in <a href="https://sim.tasc.run/core/?app=calculator">System Core <Arrow /></a>. For local QEMU, install revision 1 in <a href="https://docs.tasc.run/#apps">App Manager</a>, then update it with revision 2.</p>
+        <List class="packages">
+          <li><a href="/sim/calculator.tasc" download="calculator.tasc"><strong>Rust · v1</strong><span>calculator.tasc</span><Arrow direction="forward" /></a></li>
+          <li><a href="/sim/calculator-go.tasc" download="calculator-go.tasc"><strong>Go · v2</strong><span>calculator-go.tasc</span><Arrow direction="forward" /></a></li>
+        </List>
+        <a href="https://github.com/tasc-run/core/tree/main/examples/calculator">Read the Calculator source <Arrow /></a>
+      </div>
+    </section>
+    <section id="sdk" class="block" aria-labelledby="sdk-title">
+      <h2 class="label" id="sdk-title">04 / SDK</h2>
+      <div>
+        <h3 class="statement">Build a keypad.</h3>
+        <p>The experimental TSX compiler accepts a stack with two text bindings and a grid of up to 20 buttons. The app handles actions in Rust or Go. The host manages focus and layout.</p>
+        <p>From the <a href="https://github.com/tasc-run/core">Core checkout</a>, use the <a href="https://github.com/tasc-run/core/tree/main/sdk">SDK setup instructions</a> to prepare your toolchain. Try a Rust starter or replace <code>rust</code> with <code>go</code>.</p>
+        <pre tabindex="0" aria-label="Create and preview an app"><code>{`sdk/tasc create counter --language rust
+sdk/tasc build counter
+sdk/tasc dev counter`}</code></pre>
+        <p>Modify <code>ui.tsx</code> to change the keypad. The development preview reloads the package when you save.</p>
+      </div>
+    </section>
+  </main>
+  <script is:inline type="module" src="/catalog.js"></script>
+</Site>
