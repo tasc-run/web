@@ -29,6 +29,23 @@ test('one distinct static entry point per public Worker domain', () => {
   }
 });
 
+test('the public simulator ships both pinned Timer packages and display details', () => {
+  const loader = read('sim/core/events.js').toString();
+  for (const file of ['timer.tasc', 'timer-go.tasc']) {
+    const bytes = read('sim/' + file);
+    const version = createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+    assert.ok(loader.includes('../' + file + '?v=' + version + "'"));
+    assert.ok(loader.includes(createHash('sha256').update(bytes.subarray(0, -32)).digest('hex')));
+  }
+  for (const path of ['sim/index.html', 'sim/core/index.html']) {
+    const page = read(path).toString();
+    assert.match(page, /GDEQ031T10/);
+    assert.match(page, /1-bit black and white/);
+    assert.match(page, /Touch · CST328/);
+  }
+  assert.ok(read('sim/core/timer.css').length > 0);
+});
+
 test('the public simulator requests the matching revision of every Wasm binary', () => {
   for (const kind of ['rust', 'tinygo', 'ui']) {
     const bytes = read('sim/wasm/' + kind + '.wasm');
@@ -72,7 +89,7 @@ test('both browser engines instantiate from the public build', async () => {
     assert.equal(typeof exports.tasc_enabled, 'function');
     assert.equal(typeof exports.tasc_missing, 'function');
   }
-  for (const file of ['app.js', 'device.js', 'profile.js', 'model.js', 'keyboard.js', 'core/display.js', 'core/scale.js', 'caret.js', 'wasm/ui.js', 'core/screen.js', 'wasm/driver.js']) {
+  for (const file of ['app.js', 'lab.js', 'core/events.js', 'device.js', 'profile.js', 'model.js', 'keyboard.js', 'core/display.js', 'core/scale.js', 'caret.js', 'wasm/ui.js', 'core/screen.js', 'wasm/driver.js']) {
     assert.doesNotMatch(read('sim/' + file).toString(), /from ['"][^'"]+\.ts['"]/);
   }
   const catalog = JSON.parse(read('registry/index.json').toString());

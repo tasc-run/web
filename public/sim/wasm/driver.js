@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Browser implementation of the caller side of firmware/main/core.h.
 
-const pages = ['Splash', 'Home', 'Status', 'About', 'Notes', 'Settings']         ;
+const pages = ['Splash', 'Home', 'Status', 'About', 'Notes', 'Settings', 'Timer']         ;
 
 const key = 'tasc.core.note.v1';
 const encoder = new TextEncoder();
@@ -19,7 +19,7 @@ function encode(text        ) {
 
 export async function startCore(kind          , storage                , binary              ) {
   if (kind !== 'rust' && kind !== 'tinygo') throw Error('Unknown Core.');
-  const url = new URL(kind === 'rust' ? './rust.wasm?v=066185c375904378' : './tinygo.wasm?v=708e8bf91f12c88a', import.meta.url);
+  const url = new URL(kind === 'rust' ? './rust.wasm?v=d2eb6a2d8827fe51' : './tinygo.wasm?v=0b825a9370295e69', import.meta.url);
   if (!binary) {
     const response = await fetch(url);
     if (!response.ok) throw Error('Could not load the WebAssembly Core.');
@@ -50,7 +50,7 @@ export async function startCore(kind          , storage                , binary 
   function snapshot()            {
     const page = pages[bytes[state]];
     const selection = bytes[state + 1]                          ;
-    if (!page || selection > (page === 'Settings' ? 1 : 3)) throw Error('Invalid Core state.');
+    if (!page || selection > (page === 'Settings' ? 1 : 4)) throw Error('Invalid Core state.');
     return { identity, page, selection, storage: bytes[state + 2] === 1, note: textAt(state + 3) };
   }
 

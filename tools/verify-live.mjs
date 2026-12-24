@@ -6,13 +6,13 @@ import config from '../cloudflare.config.ts';
 const targets = config.worker.domains.map(host => [host + '/', host === 'tasc.run' ? 'index.html' : host.split('.')[0] + '/index.html']);
 targets.push(['tasc.run/docs/', 'docs/index.html'], ['sim.tasc.run/core/', 'sim/core/index.html'],
   ['registry.tasc.run/index.json', 'registry/index.json'], ['registry.tasc.run/cartridges/field-notes.json', 'registry/cartridges/field-notes.json']);
-for (const path of ['TascTerminal-Regular.ttf', 'wasm/ui.wasm', 'wasm/tinygo.wasm', 'wasm/rust.wasm', 'app.js', 'device.js', 'profile.js', 'model.js', 'keyboard.js', 'wasm/driver.js', 'core/display.js', 'core/scale.js', 'caret.js', 'wasm/ui.js', 'core/screen.js', 'style.css', 'cartridge.css', 'tokens.css']) {
+for (const path of ['TascTerminal-Regular.ttf', 'wasm/ui.wasm', 'wasm/tinygo.wasm', 'wasm/rust.wasm', 'app.js', 'lab.js', 'core/events.js', 'core/timer.css', 'timer.tasc', 'timer-go.tasc', 'device.js', 'profile.js', 'model.js', 'keyboard.js', 'wasm/driver.js', 'core/display.js', 'core/scale.js', 'caret.js', 'wasm/ui.js', 'core/screen.js', 'style.css', 'cartridge.css', 'tokens.css']) {
   targets.push(['sim.tasc.run/' + path, 'sim/' + path]);
 }
 const release = process.env.GITHUB_SHA ?? 'local';
 await Promise.all(targets.map(async ([target, path]) => {
   const expected = readFileSync(join(import.meta.dirname, '../dist', path));
-  const query = path.endsWith('.wasm')
+  const query = path.endsWith('.wasm') || path.endsWith('.tasc')
     ? '?v=' + createHash('sha256').update(expected).digest('hex').slice(0, 16)
     : '?release=' + release;
   for (let attempt = 0; attempt < 15; attempt++) {

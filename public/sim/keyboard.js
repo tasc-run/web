@@ -43,7 +43,8 @@ export function attachKeyboard(editor                     , navigate            
   const native = document.getElementById('native')                    ;
   const menu = document.getElementById('menu') ;
   const settings = document.getElementById('display-settings');
-  const inMenu = () => menu.getClientRects().length > 0 || !!settings?.getClientRects().length;
+  const timer = document.getElementById('timer-app');
+  const inMenu = () => menu.getClientRects().length > 0 || !!settings?.getClientRects().length || !!timer?.getClientRects().length;
   const keys                      = [];
   let layer        = null;
 

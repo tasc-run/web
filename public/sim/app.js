@@ -7,6 +7,7 @@ import {
 } from './model.js';
 import { attachKeyboard,                 } from './keyboard.js';
 import { capabilities, showFeatures, storageReady } from './profile.js';
+import { attachLab, mounted,               } from './lab.js';
 
 function $                                     (id        )    {
   const element = document.querySelector   ('#' + id);
@@ -18,11 +19,20 @@ let storage                     ;
 try { storage = window.localStorage; } catch { /* Continue in memory. */ }
 
 const state = load(storage);
-let profile = capabilities(storageReady(storage));
-function storageUnavailable() {
-  profile = capabilities(false);
+const lab = attachLab(conditionsChanged, state.cartridge);
+let ready = storageReady(storage);
+let profile = capabilities(ready, undefined, undefined, lab);
+let draft = false;
+function refreshProfile() {
+  profile = capabilities(ready, undefined, undefined, lab);
   showFeatures(profile);
-  $('storage').textContent = 'Browser storage unavailable. Changes last only until reload.';
+  $('storage').textContent = !profile.enabled.includes('storage')
+    ? 'Storage ' + (lab.storage === 'full' ? 'full' : 'unavailable') + '. Changes last only until reload.'
+    : draft ? 'Storage restored. Edit your draft to save it.' : 'Both cartridges share one note in this browser.';
+}
+function storageUnavailable() {
+  ready = false;
+  refreshProfile();
 }
 const theme = $                   ('appearance');
 const deviceSize = $                   ('device-size');
@@ -39,8 +49,8 @@ applySize(loadTextSize(storage).size);
 deviceSize.onchange = () => {
   const size = Number(deviceSize.value);
   applySize(size);
-  const saved = saveTextSize(storage, size);
-  if (!saved) storageUnavailable();
+  const saved = profile.enabled.includes('storage') && saveTextSize(storage, size);
+  if (!saved && lab.storage === 'ready') storageUnavailable();
   $('size-status').textContent = saved ? 'System uses your device theme.' : 'Text size not saved.';
 };
 const minutes = $                   ('minutes');
@@ -52,10 +62,19 @@ let screen                = 'Boot';
 let position = 0;
 let clock = timer();
 let bootTimeout                    ;
+let refreshTimeout                    ;
 
-function persist() {
-  const saved = profile.enabled.includes('storage') && save(storage, state);
-  if (!saved) storageUnavailable();
+function persist(edit = false) {
+  // Restoring storage must never commit a temporary note as a side effect
+  // of changing a preference or switching cartridges.
+  if (draft && !edit) return;
+  const canWrite = profile.enabled.includes('storage');
+  const saved = canWrite && save(storage, state);
+  if (canWrite && !saved) storageUnavailable();
+  if (edit && draft !== !saved) {
+    draft = !saved;
+    refreshProfile();
+  }
   $('saved').textContent = saved ? 'Saved in browser' : 'In memory only';
 }
 
@@ -70,6 +89,7 @@ theme.onchange = () => {
 
 function selectCartridge(name           ) {
   state.cartridge = name;
+  lab.insert(name);
   persist();
   show('Home', true, null);
 }
@@ -88,20 +108,41 @@ function highlight(index        , focus         ) {
   }
 }
 
+function conditionsChanged(previous          ) {
+  clearTimeout(refreshTimeout);
+  if (previous.storage !== lab.storage && lab.storage === 'ready') ready = storageReady(storage);
+  refreshProfile();
+  const swapped = previous.cartridge !== lab.cartridge;
+  const timerChanged = previous.timer !== lab.timer;
+  if ((swapped || !lab.timer) && clock.end !== null) {
+    clock = { ...clock, left: remaining(clock, Date.now()), end: null };
+  }
+  if (screen !== 'Boot' && (swapped || (timerChanged && (screen === 'Home' || screen === 'Timer')))) {
+    render('Home', false, null);
+  }
+}
+
 function show(name      , focus = true, previous                       = screen) {
+  clearTimeout(refreshTimeout);
+  if (!lab.latency) return render(name, focus, previous);
+  refreshTimeout = window.setTimeout(() => render(name, focus, previous), lab.latency);
+}
+
+function render(name      , focus         , previous                      ) {
   resetKeyboard();
   clearTimeout(bootTimeout);
   screen = name;
   $('running').hidden = false;
   $('splash').hidden = true;
   $('page').textContent = screen;
-  $('active').textContent = state.cartridge;
-  for (const button of slots) button.setAttribute('aria-pressed', String(button.dataset.id === state.cartridge));
+  const current = mounted(lab);
+  $('active').textContent = current ?? 'Empty slot';
+  for (const button of slots) button.setAttribute('aria-pressed', String(button.dataset.id === current));
   for (const id of ['notes', 'clock', 'timer', 'settings']) $(id).hidden = screen.toLowerCase() !== id;
 
   const menu = $('menu');
   menu.replaceChildren();
-  const items                      = screen === 'Home' ? homeItems(state.cartridge)
+  const items                      = screen === 'Home' ? (current ? homeItems(current) : ['Cartridges', 'Settings'])
     : screen === 'Cartridges' ? Object.keys(cartridges).filter(isCartridge) : [];
   for (const [i, label] of items.entries()) {
     const button = document.createElement('button');
@@ -109,17 +150,23 @@ function show(name      , focus = true, previous                       = screen)
     if (!isCartridge(label)) {
       const check = profile.app(label);
       button.disabled = !check.compatible;
-      if (!check.compatible) button.textContent += ' · needs ' + check.missing.join(', ');
+      if (!check.compatible) {
+        button.textContent += ' · disabled';
+        button.title = 'Needs ' + check.missing.join(', ');
+      }
     }
-    if (screen === 'Cartridges') button.setAttribute('aria-pressed', String(label === state.cartridge));
+    if (screen === 'Cartridges') button.setAttribute('aria-pressed', String(label === current));
     button.onfocus = () => highlight(i, false);
     button.onclick = () => isCartridge(label) ? selectCartridge(label) : show(label);
     menu.append(button);
   }
   for (const button of navigation) button.disabled = screen === 'Home';
   if (screen === 'Home' || screen === 'Cartridges') {
-    const target = screen === 'Cartridges' ? state.cartridge : previous;
-    highlight(Math.max(0, items.findIndex(label => label === target)), focus);
+    const target = screen === 'Cartridges' ? current : previous;
+    let index = Math.max(0, items.findIndex(label => label === target));
+    if (menu.querySelectorAll('button')[index].disabled)
+      index = [...menu.querySelectorAll('button')].findIndex(button => !button.disabled);
+    highlight(index, focus);
   } else {
     ({ Notes: note, Settings: $('appearance'), Clock: $('page'), Timer: $('toggle') })[screen].focus({ preventScroll: true });
   }
@@ -129,19 +176,24 @@ function show(name      , focus = true, previous                       = screen)
 function navigate(action            ) {
   if (screen === 'Boot') return;
   if (action === 'open') return $('menu').querySelectorAll('button')[position]?.click();
-  const count = $('menu').childElementCount;
-  if (count) highlight(move(position, action === 'up' ? -1 : 1, count), true);
+  const items = $('menu').querySelectorAll('button');
+  let index = position;
+  for (let i = 0; i < items.length; i++) {
+    index = move(index, action === 'up' ? -1 : 1, items.length);
+    if (!items[index].disabled) return highlight(index, true);
+  }
 }
 
 function boot() {
   clearTimeout(bootTimeout);
+  clearTimeout(refreshTimeout);
   screen = 'Boot';
   clock = timer();
   minutes.value = String(clock.minutes);
   $('running').hidden = true;
   $('splash').hidden = false;
   for (const button of navigation) button.disabled = true;
-  bootTimeout = window.setTimeout(() => show('Home', false), 850);
+  bootTimeout = window.setTimeout(() => render('Home', false, null), 850);
 }
 
 $('home').onclick = $('back').onclick = () => show('Home');
@@ -167,7 +219,7 @@ document.addEventListener('keydown', event => {
 note.value = state.note;
 note.oninput = () => {
   state.note = note.value;
-  persist();
+  persist(true);
 };
 
 for (const duration of durations) minutes.add(new Option(duration + ' min', String(duration)));
@@ -201,9 +253,7 @@ function tick() {
   }
 }
 
-if (profile.enabled.includes('storage')) {
-  showFeatures(profile);
-  $('saved').textContent = 'Local note';
-} else persist();
+refreshProfile();
+$('saved').textContent = profile.enabled.includes('storage') ? 'Local note' : 'In memory only';
 boot();
 setInterval(tick, 1000);

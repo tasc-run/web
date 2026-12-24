@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
-import { caretAt, homeRows, layoutFor, loadTextSize, saveTextSize, settingsRows } from '../caret.js';
+import { caretAt, homeRows, launcherRows, layoutFor, loadTextSize, saveTextSize, settingsRows } from '../caret.js';
 
-import { createUI, themes,            } from '../wasm/ui.js';
+import { createUI, themes,                            } from '../wasm/ui.js';
 
 const surface = document.getElementById('running') ;
 const values = document.getElementById('display-values') ;
@@ -9,13 +9,14 @@ const themeKey = 'tasc.core.theme';
 
 function applySize(size        ) {
   const layout = layoutFor(size);
-  const rows = homeRows(layout.size);
+  const rows = launcherRows(layout.size);
   const settings = settingsRows(layout.size);
   surface.style.setProperty('--toolbar', Math.max(44, layout.header) / 3.2 + '%');
   surface.style.setProperty('--footer', layout.footer / 3.2 + '%');
   surface.style.setProperty('--button-top', Math.min(266, layout.button) / 3.2 + '%');
   surface.style.setProperty('--menu-top', rows.top / 3.2 + '%');
-  surface.style.setProperty('--menu-height', rows.height / 2.4 + 'cqw');
+  surface.style.setProperty('--menu-height', homeRows(layout.size).height / 2.4 + 'cqw');
+  surface.style.setProperty('--launcher-height', rows.height / 2.4 + 'cqw');
   surface.style.setProperty('--settings-top', settings.top / 3.2 + '%');
   surface.style.setProperty('--settings-step', settings.step / 2.4 + 'cqw');
   surface.style.setProperty('--body-size', layout.size / 2.4 + 'cqw');
@@ -23,7 +24,7 @@ function applySize(size        ) {
   surface.style.setProperty('--caption-size', layout.caption / 2.4 + 'cqw');
 }
 
-export async function connectDisplay(canvas                   , editor                     , storage          ) {
+export async function connectDisplay(canvas                   , editor                     , lab          , storage          ) {
   // Restore the display before waiting for the renderer download.
   let { size, saved: sizeSaved } = loadTextSize(storage);
   let theme        = 'system', themeSaved = !!storage;
@@ -41,19 +42,30 @@ export async function connectDisplay(canvas                   , editor          
     return [1, 3, 5].map(i => Number.parseInt(hex.slice(i, i + 2), 16)).concat(255);
   };
   let state            = { page: 'Splash', selection: 0, note: '', storage: false, identity: 0 };
-  const response = await fetch(new URL('../wasm/ui.wasm?v=876d40cd83519fc6', import.meta.url));
+  const response = await fetch(new URL('../wasm/ui.wasm?v=60ac10934b8e05f5', import.meta.url));
   if (!response.ok) throw Error('Could not load the native display.');
   const render = await createUI(await response.arrayBuffer());
+  let timer                       ;
+  let pending                    ;
   paint();
   surface.hidden = false;
   function paint() {
+    if (lab.latency) {
+      pending ??= window.setTimeout(draw, lab.latency);
+    } else {
+      clearTimeout(pending);
+      draw();
+    }
+  }
+  function draw() {
+    pending = undefined;
     const display = { theme, saved: sizeSaved && themeSaved };
     if (state.page === 'Settings') {
       const current = 'Text size ' + size + ' px. Theme ' + display.theme + '. ' +
         (display.saved ? 'Auto-save.' : 'Not saved.') + (state.selection ? ' Theme selected.' : ' Text size selected.');
       if (values.textContent !== current) values.textContent = current;
     }
-    const pixels = state.page === 'Notes' ? render({
+    const pixels = state.page === 'Timer' ? render.timer(timer, size) : state.page === 'Notes' ? render({
       text: editor.value, saved: state.note, available: state.storage, size,
       start: editor.selectionStart, end: editor.selectionEnd,
     }) : render.system(state, size, undefined, display);
@@ -103,17 +115,19 @@ export async function connectDisplay(canvas                   , editor          
       if (next.size !== size) {
         size = next.size;
         applySize(size);
-        sizeSaved = saveTextSize(storage, size);
+        sizeSaved = lab.storage === 'ready' && saveTextSize(storage, size);
       } else if (next.theme !== theme) {
         theme = next.theme;
         document.documentElement.dataset.theme = theme;
         try {
+          if (lab.storage !== 'ready') throw Error('Storage disabled');
           storage?.setItem(themeKey, theme);
           themeSaved = storage?.getItem(themeKey) === theme;
         } catch { themeSaved = false; }
       }
     },
-    update(next                       ) {
+    update(next                       , view            ) {
+      timer = view;
       state = next ?? { ...state, page: 'Splash', note: '' };
       paint();
     },

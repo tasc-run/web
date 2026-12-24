@@ -50,5 +50,10 @@ export async function createUI(binary             ) {
     return action <= 10 ? { size: ui.ui_adjust(action, size), theme }
       : { size, theme: themes[ui.ui_adjust(action, themes.indexOf(theme))] };
   }
-  return Object.assign(notes, { system, adjust });
+  function timer(view                       , size = 15) {
+    const flags = view ? +view.running | (+view.writable << 1) | (+!!view.error << 2) : 0;
+    ui.ui_timer(view?.remaining ?? 0, view?.duration ?? 0, flags, size);
+    return pixels;
+  }
+  return Object.assign(notes, { system, adjust, timer });
 }

@@ -9,6 +9,7 @@
   <link rel="icon" href="../symbol.svg">
   <link rel="stylesheet" href="../tokens.css">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../core/timer.css">
   <script type="module" src="./screen.js"></script>
 </head>
 <body>
@@ -28,7 +29,7 @@
               <button id="home" disabled aria-label="Home" title="Home · Alt + Enter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3 21 11V21H15V14H9V21H3Z"/></svg></button>
             </div>
             <h1 id="page" aria-live="polite" tabindex="-1">Home</h1>
-            <div id="menu"><button>Status</button><button>About</button><button>Notes</button><button>Settings</button></div>
+            <div id="menu"><button>Status</button><button>About</button><button>Notes</button><button>Settings</button><button>Timer</button></div>
             <section hidden id="display-settings" aria-label="Display">
               <button data-setting="text-prev">Previous text size</button>
               <button data-setting="text-next">Next text size</button>
@@ -37,6 +38,14 @@
               <output id="display-values" aria-live="polite"></output>
             </section>
             <p hidden id="details"></p>
+            <section id="timer-app" hidden aria-label="Timer">
+              <output id="countdown" role="timer"></output>
+              <button id="timer-previous" aria-label="Shorter preset">Previous</button>
+              <button id="timer-next" aria-label="Longer preset">Next</button>
+              <button id="timer-access" aria-pressed="false">Auto-save</button>
+              <button id="timer-toggle">Start</button>
+              <button id="timer-reset">Reset</button>
+            </section>
             <section hidden id="notes">
               <textarea id="note" aria-describedby="saved" inputmode="none" aria-label="Note" spellcheck="false" placeholder="Write a note…"></textarea>
               <p id="saved" role="status"></p>
@@ -59,6 +68,8 @@
       <details class="display-scale">
         <summary>Device &amp; display</summary>
         <p>3.1″ e-paper · 240 × 320 pixels<br>47.04 × 62.72 mm · 0.196 mm pitch · ≈130 ppi</p>
+        <p><strong>Panel · GDEQ031T10</strong><br>Black and white · up to 4 gray levels<br>Touch · CST328<br>Full and partial refresh</p>
+        <p><strong>Simulator</strong><br>1-bit black and white · full frames<br>Touch and keyboard input are simulated.</p>
         <div class="scale-options">
           <div role="group" aria-label="Device display scale">
             <button type="button" data-scale="fit" aria-pressed="false">Fit</button>
@@ -79,6 +90,7 @@
         </dl>
         <p>Simulated device. Hardware revision unverified.</p>
       </details>
+      <details class="hardware-lab" id="hardware-lab"><summary>Hardware lab</summary></details>
       <h3>Try it</h3>
       <p class="key-help">Open <strong>Settings</strong> from Home. Tap the arrows or press Enter to change text size and theme. Changes save automatically in this browser.</p>
       <dl>
@@ -87,7 +99,8 @@
         <div><dt>Up / down in menus</dt><dd><kbd>Alt</kbd> + <kbd>E</kbd> / <kbd>X</kbd></dd></div>
       </dl>
       <label class="native"><input id="native" type="checkbox"> Use phone keyboard in Notes</label>
-      <p>Home, Status, About, Notes and Settings share the firmware’s 240 × 320 display code and <a download href="../TascTerminal-Regular.ttf">Tasc Terminal</a>. Save a note, switch cores and reopen Notes. Both read the same 512-byte note in this browser.</p>
+      <p>Home, Status, About, Notes, Settings and Timer share the firmware’s 240 × 320 display code and <a download href="../TascTerminal-Regular.ttf">Tasc Terminal</a>. Save a note, switch cores and reopen Notes. Both read the same 512-byte note in this browser.</p>
+      <p>In Timer, use the arrows to change the preset and Enter to start or pause. Tap Auto-save to allow Timer to store its own progress. Leaving Timer pauses it.</p>
       <p class="caption">This runs the system logic compiled for your browser. To test ESP32-S3 firmware and App Manager, <a href="https://lab.tasc.run/">run QEMU locally</a>.</p>
       <a class="mode" href="../">Explore cartridges <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12H21M14 5L21 12L14 19"/></svg></a>
     </aside>
