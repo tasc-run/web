@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import './scale.js';
-import { bindDisplay, connectDisplay } from './display.js';
+import { connectDisplay } from './display.js';
 import { startCore,               } from '../wasm/driver.js';
 import { attachKeyboard } from '../keyboard.js';
 
@@ -80,7 +80,7 @@ async function start(kind          ) {
   status.textContent = 'Starting WebAssembly…';
   render();
   try {
-    display ??= await connectDisplay(element('frame')                     , editor);
+    display ??= await connectDisplay(element('frame')                     , editor, storage);
     device = await startCore(kind, storage);
   } catch {
     loading = false;
@@ -144,5 +144,4 @@ document.addEventListener('keydown', event => {
     : new Map([['ArrowUp','up'], ['ArrowDown','down'], ['Enter','open']]).get(event.key);
   if (key) { event.preventDefault(); send(key); }
 });
-bindDisplay(() => display?.paint());
 void start('rust');

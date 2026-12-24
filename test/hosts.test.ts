@@ -42,7 +42,11 @@ test('both browser engines instantiate from the public build', async () => {
   for (const command of ['text-prev', 'text-next', 'theme-prev', 'theme-next'])
     assert.ok(page.includes('data-setting="' + command + '"'));
   const cartridge = read('sim/index.html').toString();
-  for (const screen of [page, cartridge]) assert.match(screen, /aria-label="System text size"/);
+  for (const screen of [page, cartridge]) {
+    assert.doesNotMatch(screen, /id="(?:theme|text-size)"/);
+    assert.match(screen, /class="display-scale"/);
+  }
+  assert.match(cartridge, /<section id="settings"[^>]*>[\s\S]*?id="appearance"[\s\S]*?id="device-size"/);
   assert.match(cartridge, /href="\.\/cartridge\.css"/);
   assert.match(read('sim/cartridge.css').toString(), /Tasc Terminal/);
   assert.deepEqual(WebAssembly.Module.imports(ui.module), []);
