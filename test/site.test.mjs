@@ -8,6 +8,11 @@ const read = url => readFileSync(url, 'utf8');
 for (const path of ['index.html', 'docs/index.html']) {
   const page = new URL(path, root);
   const html = read(page);
+  test(path + ' links to its public URL and licensing information', () => {
+    const canonical = path === 'index.html' ? 'https://tasc.run/' : 'https://tasc.run/docs/';
+    assert.ok(html.includes('rel="canonical" href="' + canonical + '"'));
+    assert.ok(html.includes('href="https://github.com/tasc-run/web#license"'));
+  });
   test(path + ' has a language, a viewport, a single main heading and image alternatives', () => {
     assert.match(html, /<html lang="en">/);
     assert.match(html, /name="viewport"/);
