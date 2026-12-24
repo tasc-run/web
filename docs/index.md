@@ -21,7 +21,7 @@ Run `pnpm test` for a clean build and tests against the generated HTML, links, a
 
 The [layout](../src/layouts/Site.astro) loads the theme initializer before the CSS. It shares the header, navigation, native selector and footer across both pages. The [components](../src/components/) implement the theme selector, action, list row and status label in accessible HTML. The [Core control definitions](https://github.com/tasc-run/core/blob/main/src/ui/components.json) supply the geometry, fonts, focus rules and color roles. The Core SVGs show host-side designs for the future device. Browser input and embedded input have different implementations.
 
-With sibling checkouts, run `pnpm ui:sync` from [Workspace](https://github.com/tasc-run/workspace) after changing the Core metrics or palette. Review the generated `public/components.css` and commit it with Web. `pnpm check` in Workspace detects drift. A standalone Web checkout needs no sibling at build time.
+With sibling checkouts, run `pnpm ui:sync` from [Workspace](https://github.com/tasc-run/workspace) after changing the Core metrics or palette. Review the generated `public/components.css` and `src/components/arrows.json` and commit them with Web. The [Arrow component](../src/components/Arrow.astro) draws the same SVG paths on every platform so mobile emoji fonts cannot replace link icons. `pnpm check` in Workspace detects drift. A standalone Web checkout needs no sibling at build time.
 
 ## Check appearance
 

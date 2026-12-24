@@ -1,0 +1,22 @@
+---
+import arrows from './arrows.json';
+
+interface Props {
+  direction?: 'external' | 'forward';
+}
+
+const { direction = 'external' } = Astro.props;
+---
+<svg
+  class="arrow"
+  aria-hidden="true"
+  focusable="false"
+  viewBox={arrows.viewBox}
+  width="1em"
+  height="1em"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={arrows.strokeWidth}
+>
+  <path d={arrows[direction]} />
+</svg>

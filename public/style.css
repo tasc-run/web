@@ -70,9 +70,9 @@ h1 { font-size: clamp(2.5rem, 6.65vw, 5.35rem); line-height: .99; letter-spacing
   background: var(--ink);
   color: var(--paper);
 }
-.button span { font-size: var(--ui-arrow); line-height: 1 }
+.arrow { flex: none; vertical-align: -.1em }
+.button .arrow, .repos .arrow { width: var(--ui-arrow); height: var(--ui-arrow) }
 .button:hover { text-decoration: underline; text-decoration-color: var(--signal) }
-.button:hover span { color: inherit }
 figure img { width: 100%; height: auto; display: block }
 figcaption { padding-top: .65rem; gap: .6rem; color: var(--muted) }
 .block { grid-template-columns: 22fr 73fr; padding-block: clamp(3rem, 7vw, 6rem); border-top: 1px solid var(--ink) }
@@ -85,7 +85,6 @@ p { max-width: 66ch }
 .repos img { display: block; width: calc(var(--ui-row) - var(--ui-row-gap)); height: auto; color-scheme: inherit }
 .repos strong { font-weight: 500; font-size: var(--ui-row-font) }
 .repos span { color: var(--muted) }
-.repos a::after { content: '↗'; font-size: var(--ui-arrow) }
 .ink { color: var(--paper); background: var(--ink) }
 .ink .block { border-top: 0 }
 .ink p + p { margin-top: 1rem }
@@ -107,7 +106,7 @@ pre { background: var(--ink); color: var(--paper); padding: 1.15rem; overflow-x:
   .repos a { grid-template-columns: calc(var(--ui-row) - var(--ui-row-gap)) minmax(0, 1fr) auto; gap: .2rem var(--ui-row-gap) }
   .repos img { grid-row: 1 / 3 }
   .repos span { grid-area: 2 / 2 / 3 / 4; overflow-wrap: anywhere }
-  .repos a::after { grid-area: 1 / 3 }
+  .repos .arrow { grid-area: 1 / 3 }
   .label:not(.status) { font-size: .7rem }
 }
 @media (max-width: 560px) {

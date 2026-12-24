@@ -1,4 +1,5 @@
 ---
+import Arrow from '../components/Arrow.astro';
 import ThemeSelect from '../components/ThemeSelect.astro';
 
 interface Props {
@@ -33,7 +34,7 @@ const base = home ? '' : '../';
       <nav aria-label="Main">
         {home ? <a href="docs/">Docs</a> : <a href={base}>Home</a>}
         <a href="https://github.com/tasc-run/specs/blob/main/docs/roadmap.md">Roadmap</a>
-        <a href="https://github.com/tasc-run">GitHub <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/tasc-run">GitHub <Arrow /></a>
       </nav>
       <ThemeSelect />
     </header>

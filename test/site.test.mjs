@@ -82,3 +82,18 @@ test('the static output preserves the offline guide and needs no client framewor
   assert.deepEqual(commands.map(match => match[1].split('\n').length), [3, 2]);
   assert.match(doc, /field-notes: notes, clock/);
 });
+
+test('link arrows are monochrome vectors independent of emoji font support', () => {
+  for (const [file, count] of [['index.html', 11], ['docs/index.html', 2]]) {
+    const html = read(new URL(file, root));
+    assert.doesNotMatch(html, /[↗→]/u);
+    const arrows = [...html.matchAll(/<svg class="arrow"[^>]*>[^]*?<\/svg>/g)];
+    assert.equal(arrows.length, count);
+    for (const [icon] of arrows) {
+      assert.match(icon, /aria-hidden="true"/);
+      assert.match(icon, /stroke="currentColor"/);
+      assert.match(icon, /<path d="M/);
+    }
+  }
+  assert.doesNotMatch(read(new URL('style.css', root)), /[↗→]/u);
+});

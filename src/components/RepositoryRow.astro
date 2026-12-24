@@ -1,4 +1,6 @@
 ---
+import Arrow from './Arrow.astro';
+
 interface Props {
   repo: string;
   summary: string;
@@ -12,5 +14,6 @@ const name = tile[0].toUpperCase() + tile.slice(1);
     <img src={`identity/${tile}.svg`} width="72" height="72" loading="lazy" alt="" />
     <strong>{name}</strong>
     <span>{summary}</span>
+    <Arrow />
   </a>
 </li>
