@@ -51,10 +51,10 @@ test('the two downloads match the Calculator release names, ID and revision', ()
     const bytes = readFileSync(new URL('sim/' + file, dist));
     assert.equal(bytes.subarray(0, 4).toString(), 'TASC');
     assert.equal(bytes.subarray(16, 16 + bytes[7]).toString(), 'calculator');
-    assert.equal(bytes.readUInt32LE(12), i + 1);
+    assert.equal(bytes.readUInt32LE(12), i + 3);
     const module = new WebAssembly.Module(Uint8Array.from(bytes.subarray(56, -32)));
     const names = WebAssembly.Module.exports(module).map(entry => entry.name);
-    for (const name of ['tasc_event', 'tasc_data', 'tasc_clipboard', 'tasc_ui']) assert.ok(names.includes(name), name);
+    for (const name of ['tasc_event', 'tasc_data', 'tasc_clipboard', 'tasc_ui', 'tasc_sqlite']) assert.ok(names.includes(name), name);
     assert.ok(bytes[6] & 2, 'Calculator requests write access for persistent history');
   }
 });

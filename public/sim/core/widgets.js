@@ -4,8 +4,8 @@ import { layoutFor } from '../caret.js';
 
 // Only reviewed, content-pinned releases run on the browser's main thread.
 export const calculatorReleases = {
-  rust: { url: '../calculator.tasc?v=60226dca3904c290', pin: 'defe243f009446ebeaccee7494e4c439ec50da277f1b333bb53749d22417718c' },
-  go: { url: '../calculator-go.tasc?v=dceb86ae6cae7c6d', pin: '41a766ba4fadb8e21594e7c5e54e9a0636b22d3d5efaa3fc58ead8c6134a3c46' },
+  rust: { url: '../calculator.tasc?v=43178a4784066da1', pin: 'dcad6dc02a5461f8618679aa327086091f359edc01695ffc522f518e796b60b8' },
+  go: { url: '../calculator-go.tasc?v=ebd8b77b65ecf029', pin: '026d5cbfe7bfa79b828b854698da1a258996e2ff57c382d2be50146ec851203b' },
 }         ;
 
 function text(bytes            , offset        , limit        , padded = false) {
