@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: MPL-2.0
-// Browser hosts mirror the firmware's ordered SQL2 selection over the current
+// Browser hosts mirror the firmware's ordered SQL2/SQL3 selection over the current
 // private window. They never open a database or read another origin's rows.
 
-function layout(guest       ) {
-  const descriptor = new Uint8Array(guest.memory.buffer, guest.tasc_sqlite(), 164);
-  const fail = ()        => { throw Error('Invalid SQL2 schema'); };
+function parse(descriptor            ) {
+  const fail = ()        => { throw Error('Invalid SQLite schema'); };
   const version = descriptor[4], count = descriptor[5];
-  if (String.fromCharCode(...descriptor.subarray(0, 4)) !== 'SQL2' ||
-      !count || count > 4 || descriptor[6] || descriptor[7]) fail();
+  const magic = String.fromCharCode(...descriptor.subarray(0, 4));
+  const pages = magic === 'SQL3' ? descriptor[6] : 1;
+  if (descriptor.length !== 164 || !count || count > 4 || descriptor[7] ||
+      (magic === 'SQL3' ? pages < 2 || pages > 8 : magic !== 'SQL2' || descriptor[6])) fail();
   let cursor = 8, start = 0, last = 0;
   const tables          = [];
   function name(seen             ) {
@@ -37,15 +38,139 @@ function layout(guest       ) {
     start += rows * width;
   }
   if (version !== last || start > 512 || descriptor.subarray(cursor).some(Boolean)) fail();
-  return { tables, used: start, address: guest.tasc_data(), memory: guest.memory };
+  return { tables, used: start, pages, descriptor, end: cursor };
+}
+
+function layout(guest       ) {
+  const descriptor = new Uint8Array(guest.memory.buffer, guest.tasc_sqlite(), 164).slice();
+  return { ...parse(descriptor), address: guest.tasc_data(), memory: guest.memory };
+}
+
+// Older browser releases saved only the first 512 bytes, without a descriptor.
+// From SQL3 on we persist the schema and every window together in one record.
+function restore(bytes            , schema                    , rows            ) {
+  if (bytes.length === 512) {
+    if (schema && bytes.subarray(schema.used).some(Boolean)) throw Error('Invalid private rows');
+    rows.set(bytes);
+    return;
+  }
+  if (!schema || schema.pages === 1) throw Error('Cannot downgrade paged data');
+  const old = parse(bytes.subarray(0, 164));
+  const { descriptor, pages } = schema;
+  if (old.pages !== pages || bytes.length !== 164 + pages * 512 || old.end > schema.end ||
+      old.descriptor.subarray(8, old.end).some((b, i) => b !== descriptor[8 + i]) ||
+      (old.end !== schema.end && descriptor[old.end] <= old.descriptor[4]))
+    throw Error('Incompatible paged schema');
+  for (let i = 0; i < pages; i++) {
+    const start = 164 + 512 * i;
+    if (bytes.subarray(start + old.used, start + 512).some(Boolean)) throw Error('Invalid private rows');
+  }
+  rows.set(bytes.subarray(164));
+}
+
+function openRows(guest                , writable         , key        , storage        ) {
+  if (!guest.tasc_data || !guest.memory) return;
+  const descriptor = guest.tasc_sqlite && new Uint8Array(guest.memory.buffer, guest.tasc_sqlite(), 164).slice();
+  const address = guest.tasc_data(), memory = guest.memory;
+  const schema = descriptor && String.fromCharCode(...descriptor.subarray(0, 4)) !== 'SQL1'
+    ? { ...parse(descriptor), address, memory } : undefined;
+  const view = new Uint8Array(memory.buffer, address, 512);
+  const pages = schema?.pages ?? 1;
+  const header = pages > 1 ? 164 : 0;
+  const record = new Uint8Array(header + pages * 512);
+  if (header && schema) record.set(schema.descriptor);
+  let index = 0, saved                = null, migrate = false;
+  let persistent = !!storage && writable;
+  if (storage) {
+    try { saved = storage.getItem(key); }
+    catch { persistent = false; }
+  }
+  if (saved !== null) {
+    let paged = pages > 1;
+    try {
+      const bytes = Uint8Array.from(atob(saved), c => c.charCodeAt(0));
+      paged ||= bytes.length > 512;
+      restore(bytes, schema, record.subarray(header));
+      migrate = pages > 1 && (bytes.length === 512 || record.subarray(0, header).some((b, i) => bytes[i] !== b));
+      view.set(windowAt(0));
+    } catch (error) {
+      // Older single-window builds remain usable in memory if their data is
+      // corrupt. Never open a paged record with an incompatible guest.
+      if (paged) throw error;
+      persistent = false;
+    }
+  } else if (pages > 1) view.fill(0);
+  else windowAt(0).set(view);
+
+  function windowAt(page        ) {
+    const start = header + page * 512;
+    return record.subarray(start, start + 512);
+  }
+  function dirty() {
+    const current = windowAt(index);
+    return view.some((v, i) => v !== current[i]);
+  }
+  return {
+    schema,
+    get persistent() { return persistent; },
+    get index() { return index; },
+    change(next        ) {
+      if (!Number.isInteger(next) || next < 0 || next >= pages || dirty()) return -1;
+      view.set(windowAt(next));
+      index = next;
+      return index;
+    },
+    checkpoint() {
+      if (!writable || (storage && !persistent) || (!migrate && !dirty())) return;
+      if (schema && view.subarray(schema.used).some(Boolean)) throw Error('Invalid private rows');
+      const current = windowAt(index);
+      // The SDK preview keeps checkpoints in memory. In the simulator a failed
+      // or conflicting write leaves this window dirty until the app restarts.
+      if (storage) {
+        try {
+          if (storage.getItem(key) !== saved) throw Error('History changed in another tab');
+          const next = record.slice();
+          next.set(view, current.byteOffset);
+          const encoded = btoa(String.fromCharCode(...next));
+          storage.setItem(key, encoded);
+          saved = encoded;
+        } catch { persistent = false; return; }
+      }
+      current.set(view);
+      migrate = false;
+    },
+  };
 }
 
 // As in firmware, host work is bounded separately from Wasm execution.
 export function eventQueries(exports               ) {
-  const select = queryHost(exports);
-  let remaining = 0;
+  let select = queryHost(exports);
+  let remaining = 0, changes = 0;
+  let rows                             ;
+  function beginEvent() { remaining = 8; changes = 4; }
   return {
-    beginEvent() { remaining = 8; },
+    beginEvent,
+    open(writable         , key = '', storage        ) {
+      rows = openRows(exports()                  , writable, key, storage);
+      select = queryHost(exports, rows?.schema);
+    },
+    get persistent() { return rows?.persistent ?? false; },
+    run   (event         , checkpoint = true) {
+      beginEvent();
+      try {
+        const result = event();
+        if (checkpoint) rows?.checkpoint();
+        return result;
+      } finally { changes = remaining = 0; }
+    },
+    page(next        ) {
+      if (!rows?.schema || rows.schema.pages === 1) return -1;
+      if (next === -1 || next === rows.index) return rows.index;
+      if (!changes) return -1;
+      const result = rows.change(next);
+      if (result !== -1) changes--;
+      return result;
+    },
     query(...args                           ) {
       if (!remaining) return -1;
       remaining--;
@@ -54,8 +179,23 @@ export function eventQueries(exports               ) {
   };
 }
 
-export function queryHost(exports               ) {
-  let schema                                       ;
+// The event and both view fields share one host budget. Never checkpoint an
+// invalid frame or spend more guest calls when the browser redraws it.
+export function widgetEvents(guest             , queries                                 ,
+                             read                                           ) {
+  let state = 0;
+  return (event        , value = 0) => {
+    const frame = queries.run(() => {
+      const next = guest.tasc_event(event, value, state);
+      const field = (index        , limit        ) => read(guest.tasc_view(next, index) >>> 0, limit);
+      return { next, view: { value: field(3, 16), caption: field(4, 20) } };
+    }, event !== 0);
+    state = frame.next;
+    return frame.view;
+  };
+}
+
+export function queryHost(exports               , schema         ) {
   return (tableIndex        , columnIndex        , op        , value        , offset        )         => {
     try {
       schema ??= layout(exports()         );
