@@ -55,5 +55,17 @@ export async function createUI(binary             ) {
     ui.ui_timer(view?.remaining ?? 0, view?.duration ?? 0, flags, size);
     return pixels;
   }
-  return Object.assign(notes, { system, adjust, timer });
+  function device(selection        , size        , supported        , ready        , enabled        ) {
+    ui.ui_device(selection, size, supported, ready, enabled);
+    return pixels;
+  }
+  function power(selection        , size        , flags        , battery        ) {
+    ui.ui_power(selection, size, flags, battery);
+    return pixels;
+  }
+  function sleep(size        ) {
+    ui.ui_sleep(size);
+    return pixels;
+  }
+  return Object.assign(notes, { system, adjust, timer, device, power, sleep });
 }

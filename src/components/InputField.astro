@@ -1,0 +1,7 @@
+---
+interface Props { id: string; label: string; value: string; description?: string }
+const { id, label, value, description } = Astro.props;
+---
+<label class="ui-input">{label}
+  <textarea id={id} rows="3" aria-describedby={description} spellcheck="false">{value}</textarea>
+</label>

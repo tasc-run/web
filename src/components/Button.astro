@@ -1,0 +1,19 @@
+---
+import Arrow from './Arrow.astro';
+
+type Props =
+  | { href: string }
+  | { type: 'button' | 'reset' | 'submit'; target?: string; disabled?: boolean; secondary?: boolean };
+const props = Astro.props;
+---
+{'href' in props ? (
+  <a class="button" href={props.href}>
+    <slot />
+    <Arrow direction={props.href.startsWith('https://') ? 'external' : 'forward'} />
+  </a>
+) : (
+  <button class:list={['button', {secondary: props.secondary}]} type={props.type}
+    disabled={props.disabled} popovertarget={props.target}>
+    <slot />
+  </button>
+)}

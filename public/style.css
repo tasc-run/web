@@ -7,7 +7,7 @@
 * { box-sizing: border-box }
 body, figure, h1, h2, p { margin: 0 }
 a { color: inherit; text-underline-offset: .25em }
-a:focus-visible, pre:focus-visible, select:focus-visible { outline: var(--ui-focus-width) solid var(--focus); outline-offset: var(--ui-focus-offset) }
+:is(a, pre, select, button, input, textarea, summary):focus-visible { outline: var(--ui-focus-width) solid var(--focus); outline-offset: var(--ui-focus-offset) }
 a:hover { text-decoration-thickness: 2px }
 .skip { position: absolute; left: 1rem; top: -5rem; padding: .5rem; background: var(--paper) }
 .skip:focus { top: 1rem }
@@ -17,8 +17,8 @@ a:hover { text-decoration-thickness: 2px }
 .bar { padding-block: 1.4rem; border-bottom: 1px solid var(--ink); font-size: .86rem }
 header.bar { flex-wrap: wrap; gap: .85rem clamp(1.25rem, 4vw, 3rem) }
 nav { margin-left: auto; gap: clamp(.8rem, 3vw, 2.5rem) }
-.theme:not([hidden]) { display: flex; position: relative; align-items: center; gap: var(--ui-status-gap); font-size: var(--ui-font); color: var(--ink) }
-.theme::after {
+:is(.theme, .ui-select):not([hidden]) { display: flex; position: relative; align-items: center; gap: var(--ui-status-gap); font-size: var(--ui-font); color: var(--ink) }
+:is(.theme, .ui-select)::after {
   box-sizing: border-box;
   content: "";
   position: absolute;
@@ -29,7 +29,7 @@ nav { margin-left: auto; gap: clamp(.8rem, 3vw, 2.5rem) }
   background: var(--ink);
   pointer-events: none;
 }
-.theme select {
+:is(.theme, .ui-select) select {
   appearance: none;
   color: var(--ink);
   background: var(--paper);
@@ -42,10 +42,10 @@ nav { margin-left: auto; gap: clamp(.8rem, 3vw, 2.5rem) }
   cursor: pointer;
 }
 @media (forced-colors: active) {
-  .theme select { appearance: auto; padding-inline-end: 14px }
-  .theme::after { display: none }
+  :is(.theme, .ui-select) select { appearance: auto; padding-inline-end: 14px }
+  :is(.theme, .ui-select)::after { display: none }
 }
-.theme select:hover { border-color: var(--focus) }
+:is(.theme, .ui-select) select:hover { border-color: var(--focus) }
 nav a, .button, .repos a { text-decoration: none }
 nav a:hover, .repos a:hover strong { text-decoration: underline }
 .artwork { display: block; height: auto; color: var(--ink) }
@@ -156,4 +156,51 @@ pre { background: var(--ink); color: var(--paper); padding: 1.15rem; overflow-x:
   .actions { gap: .95rem }
   .label:not(.status) { letter-spacing: .025em }
   .brand .artwork { width: 3.7rem }
+}
+
+/* Native controls use the same metrics as the device, with browser focus and input. */
+.ui-stack, .ui-grid { display: grid; gap: var(--ui-stack-gap); grid-template-columns: minmax(0, 1fr) }
+.ui-grid { gap: var(--ui-grid-gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)) }
+.ui-select, .ui-toggle { min-height: var(--ui-height); justify-content: space-between }
+.ui-toggle { display: flex; align-items: center; gap: var(--ui-toggle-gap); cursor: pointer; flex-direction: row-reverse }
+.ui-toggle input { margin: 0; width: 1.2em; height: 1.2em; accent-color: var(--ink) }
+.ui-input { display: grid; gap: var(--ui-stack-gap) }
+.ui-input textarea {
+  width: 100%; color: var(--ink); background: var(--paper); resize: vertical;
+  min-height: var(--ui-height); padding: var(--ui-row-inset); font: inherit;
+  border: var(--ui-stroke) solid var(--ink); border-radius: var(--ui-radius);
+}
+button.button {
+  font-family: inherit; font-weight: 500; justify-content: center; cursor: pointer;
+  min-width: 0; border: var(--ui-stroke) solid var(--ink);
+}
+button.button.secondary { color: var(--ink); background: var(--paper) }
+button.button:disabled { color: var(--muted); border-color: var(--line); cursor: default; background: var(--paper); text-decoration: none }
+.ui-progress {
+  appearance: none; display: block; width: 100%; height: var(--ui-progress); border: none;
+  background: var(--line); color: var(--ink); accent-color: var(--ink);
+}
+.ui-progress::-webkit-progress-bar { background-color: var(--line) }
+.ui-progress::-webkit-progress-value { background-color: var(--ink) }
+.ui-progress::-moz-progress-bar { background-color: var(--ink) }
+.ui-dialog {
+  width: min(var(--ui-dialog), 90vw); max-height: 85dvh; margin: auto;
+  padding: var(--ui-dialog-inset); border: var(--ui-stroke) solid var(--ink);
+  color: var(--ink); background: var(--paper); border-radius: var(--ui-radius); font-size: var(--ui-font);
+}
+.ui-dialog::backdrop { background: color-mix(in srgb, var(--ink) 24%, transparent) }
+@font-face {
+  font-family: 'Tasc Terminal'; font-display: swap;
+  src: url('/sim/TascTerminal-Regular.ttf') format('truetype');
+}
+#note-preview {
+  margin-block: 1.25rem 1.75rem; padding: clamp(var(--ui-inset), 3vw, var(--ui-dialog-inset));
+  border: var(--ui-stroke) solid var(--line); border-radius: var(--ui-radius); font-size: var(--ui-font);
+}
+#preview-text { font: var(--terminal-type) 'Tasc Terminal', var(--mono) }
+#note-preview:has(#preview-invert:checked) #preview-text { background: var(--ink); color: var(--paper) }
+#preview-budget { font: var(--ui-status)/1.4 var(--mono); color: var(--muted) }
+#note-preview:has([aria-invalid="true"]) #preview-budget { color: var(--focus) }
+@media (forced-colors: active) {
+  .ui-progress { appearance: auto }
 }

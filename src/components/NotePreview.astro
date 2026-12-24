@@ -1,0 +1,37 @@
+---
+import Button from './Button.astro';
+import Dialog from './Dialog.astro';
+import Grid from './Grid.astro';
+import InputField from './InputField.astro';
+import Progress from './Progress.astro';
+import Select from './Select.astro';
+import Stack from './Stack.astro';
+import Text from './Text.astro';
+import terminal from './terminal.json';
+import Toggle from './Toggle.astro';
+
+const sample = 'Carry what matters.';
+const bytes = new TextEncoder().encode(sample).length;
+const limit = 512;
+---
+<form id="note-preview" autocomplete="off" aria-label="Note preview">
+  <Stack>
+    <Grid>
+      <Select label="Text size" id="preview-size" value={String(terminal.defaultSize)}
+        options={terminal.sizes.map(size => [String(size), size + ' px'])} />
+      <Toggle label="Invert preview" id="preview-invert" />
+    </Grid>
+    <InputField label="Try a line in Tasc Terminal" id="preview-text" value={sample} description="preview-budget" />
+    <Progress id="preview-usage" label="Note storage used" value={bytes} max={limit} />
+    <Text id="preview-budget">{bytes} / {limit} bytes</Text>
+    <Grid>
+      <Button type="button" target="note-storage">How notes fit</Button>
+      <Button type="reset" secondary>Reset preview</Button>
+    </Grid>
+  </Stack>
+</form>
+<Dialog id="note-storage" title="How notes fit">
+  <Text as="p">In Core, a note can use up to {limit} UTF-8 bytes. A plain Latin letter uses one byte, while “è” uses two. Changing text size affects how much fits on screen. It leaves the byte count unchanged.</Text>
+  <Text as="p">This preview keeps your writing on the page. It never saves to Notes or changes your device settings.</Text>
+</Dialog>
+<script is:inline type="module" src="/note-preview.js"></script>

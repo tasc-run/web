@@ -47,10 +47,10 @@ test('the public simulator ships both pinned Timer packages and display details'
 });
 
 test('the public simulator requests the matching revision of every Wasm binary', () => {
-  for (const kind of ['rust', 'tinygo', 'ui']) {
+  for (const kind of ['rust', 'tinygo', 'ui', 'panel']) {
     const bytes = read('sim/wasm/' + kind + '.wasm');
     const version = createHash('sha256').update(bytes).digest('hex').slice(0, 16);
-    const loader = read(kind === 'ui' ? 'sim/core/display.js' : 'sim/wasm/driver.js').toString();
+    const loader = read(kind === 'ui' || kind === 'panel' ? 'sim/core/display.js' : 'sim/wasm/driver.js').toString();
     assert.ok(loader.includes('/' + kind + '.wasm?v=' + version + "'"), kind);
   }
 });
@@ -63,7 +63,8 @@ test('both browser engines instantiate from the public build', async () => {
   const ui = await WebAssembly.instantiate(new Uint8Array(read('sim/wasm/ui.wasm')));
   assert.equal(typeof ui.instance.exports.ui_notes, 'function');
   assert.equal(typeof ui.instance.exports.ui_system, 'function');
-  assert.equal(typeof ui.instance.exports.ui_settings, 'function');
+  for (const name of ['ui_settings', 'ui_device', 'ui_power', 'ui_sleep'])
+    assert.equal(typeof ui.instance.exports[name], 'function');
   assert.equal(typeof ui.instance.exports.ui_adjust, 'function');
   assert.match(page, /<button>Settings<\/button>/);
   for (const command of ['text-prev', 'text-next', 'theme-prev', 'theme-next'])
@@ -86,10 +87,11 @@ test('both browser engines instantiate from the public build', async () => {
     if (typeof exports._initialize === 'function') exports._initialize();
     assert.equal((exports.tasc_identity as () => number)(), which + 1);
     assert.equal(typeof exports.tasc_step, 'function');
+    assert.equal(typeof exports.tasc_power, 'function');
     assert.equal(typeof exports.tasc_enabled, 'function');
     assert.equal(typeof exports.tasc_missing, 'function');
   }
-  for (const file of ['app.js', 'lab.js', 'core/events.js', 'device.js', 'profile.js', 'model.js', 'keyboard.js', 'core/display.js', 'core/scale.js', 'caret.js', 'wasm/ui.js', 'core/screen.js', 'wasm/driver.js']) {
+  for (const file of ['app.js', 'lab.js', 'wasm/panel.js', 'core/power.js', 'input.js', 'core/events.js', 'device.js', 'profile.js', 'model.js', 'keyboard.js', 'core/display.js', 'core/scale.js', 'caret.js', 'wasm/ui.js', 'core/screen.js', 'wasm/driver.js']) {
     assert.doesNotMatch(read('sim/' + file).toString(), /from ['"][^'"]+\.ts['"]/);
   }
   const catalog = JSON.parse(read('registry/index.json').toString());

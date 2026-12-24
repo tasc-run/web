@@ -1,7 +1,5 @@
-<label class="theme" hidden>Theme
-  <select id="theme">
-    <option value="system">System</option>
-    <option value="light">Light</option>
-    <option value="dark">Dark</option>
-  </select>
-</label>
+---
+import Select from './Select.astro';
+---
+<Select class="theme" id="theme" label="Theme" hidden
+  options={[['system', 'System'], ['light', 'Light'], ['dark', 'Dark']]} />

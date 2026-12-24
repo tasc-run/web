@@ -1,0 +1,15 @@
+---
+import Button from './Button.astro';
+import Stack from './Stack.astro';
+import Text from './Text.astro';
+
+interface Props { id: string; title: string }
+const { id, title } = Astro.props;
+---
+<dialog popover="auto" class="ui-dialog" id={id} aria-labelledby={id + '-title'}>
+  <Stack>
+    <Text as="strong" id={id + '-title'}>{title}</Text>
+    <slot />
+    <Button type="button" target={id}>Close</Button>
+  </Stack>
+</dialog>

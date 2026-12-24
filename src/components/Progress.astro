@@ -1,0 +1,5 @@
+---
+interface Props { id: string; label: string; value: number; max: number }
+const { id, label, value, max } = Astro.props;
+---
+<progress class="ui-progress" id={id} aria-label={label} value={value} max={max}></progress>

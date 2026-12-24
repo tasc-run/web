@@ -1,4 +1,6 @@
 ---
+import NotePreview from '../components/NotePreview.astro';
+import List from '../components/List.astro';
 import Site from '../layouts/Site.astro';
 import StatusLabel from '../components/StatusLabel.astro';
 import Action from '../components/Action.astro';
@@ -33,11 +35,11 @@ const topics = [
     <div class="guide-layout">
       <nav class="contents" aria-label="On this page">
         <p class="label">On this page</p>
-        <ol>
+        <List ordered>
           {topics.map(([id, name], i) => (
             <li><a href={'#' + id}><span class="label" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{name}</a></li>
           ))}
-        </ol>
+        </List>
       </nav>
 
       <div class="chapters">
@@ -53,11 +55,16 @@ const topics = [
           <p>Open <a href="https://sim.tasc.run/core/">Core in the browser</a> to run WebAssembly builds of the two Core implementations. Explore Status, About and Notes. Write a note in Rust, then switch to TinyGo to read the same text.</p>
           <h3 id="device">Check the simulated device</h3>
           <p>Look for <strong>LILYGO T-Deck Pro</strong> in the header or open <strong>About</strong> from Home in Core. Expand <strong>Device &amp; display</strong> to see which features work in this session. The <a href="https://github.com/tasc-run/core/tree/main/firmware/drivers">driver profile</a> describes the board. Core enables only services that are ready and allowed.</p>
-          <p>The <a href="https://wiki.lilygo.cc/products/t-deck-series/t-deck-pro/#product-parameters">reference device</a> has a 3.1-inch e-paper display and CST328 touch input. The <a href="https://www.good-display.com/product/959.html">black and white panel</a> supports up to four gray levels and partial refresh. Tasc currently draws full 240 × 320 frames at one bit per pixel. Touch and keyboard input are virtual.</p>
+          <p>The <a href="https://wiki.lilygo.cc/products/t-deck-series/t-deck-pro/#product-parameters">reference device</a> has a 3.1-inch e-paper display and CST328 touch input. The <a href="https://www.good-display.com/product/959.html">black and white panel</a> supports up to four gray levels and partial refresh. Tasc draws a 240 × 320 frame at one bit per pixel. Touch and keyboard input are virtual.</p>
+          <p>In System Core, open <strong>Settings / Device</strong>. Use <strong>Prev</strong> and <strong>Next</strong> to move through five pages. <strong>Display</strong> shows panel properties, <strong>Input</strong> lists controls and <strong>Services</strong> shows what apps can use. Check <strong>Sensors</strong> and <strong>Radios</strong> for availability before testing a feature.</p>
           <p>Apps can ask Core whether <code>epaper</code>, <code>touch</code>, <code>monochrome</code>, <code>grayscale</code>, <code>color</code> or <code>partial-refresh</code> is active. For example, an app that requires color cannot start here. One that makes color optional can use text or patterns instead.</p>
           <h3 id="hardware-lab">Try a hardware change</h3>
           <p>Expand <strong>Hardware lab</strong> in either browser mode. Try low battery, charging, an offline link, a lost GNSS fix or a slower display. The lab uses synthetic values in this tab. Choose <strong>Reset simulation</strong> to clear the overrides. In Cartridges you can also eject and reinsert the virtual cartridge.</p>
+          <p>In System Core, choose <strong>Buttons</strong> or <strong>Trackball</strong> under Virtual controller. Select <strong>Touch off</strong> and use the keyboard to navigate. Choose <strong>Partial preview</strong> under Panel updates and edit a note. After five updates to changed regions, the simulator redraws the whole frame. This is a preview of the refresh policy. Panel timing and ghosting still need hardware tests.</p>
           <p>Set storage to <strong>Full</strong> while editing a note. Your draft stays on screen. Restore storage and save it. If the browser itself blocks storage, Core keeps Settings available but cannot launch Notes or Timer. In Cartridges you can still write a temporary draft.</p>
+          <h3 id="power">Check power and sleep</h3>
+          <p>Open <strong>Settings / Power</strong> in System Core. Try <strong>Battery saver</strong> or switch <strong>Sensors</strong> between Allow and Block. Turn manual saving off and select <strong>5%</strong> under Battery in Hardware lab. Automatic saving starts at 10% or below when unplugged. Select <strong>Charging</strong> to leave automatic saving. Compare the available sensors under <strong>Device</strong>.</p>
+          <p>Choose <strong>Sleep now</strong>. Wake with a key or, when touch is enabled, a tap. Local QEMU has no real battery reading. An unknown charge level is not an empty battery.</p>
           <h3 id="timer">Run the same Timer on both cores</h3>
           <p>In <a href="https://sim.tasc.run/core/">System Core</a> open <strong>Home / Timer</strong>. Select a preset, enable auto-save and pause after a few seconds. In Hardware lab, switch the Timer package from Rust to Go. The saved time carries over. Grant write access again for the new release. Switch between Rust and TinyGo Core independently of the app language.</p>
           <p>Timer runs while open and restores paused. Its private progress is separate from Notes. The browser accepts the two pinned <a href="https://github.com/tasc-run/core/tree/main/experiments/timer-wasm">Timer packages</a>. Turn off the timer service in Hardware lab to see how Core handles a missing requirement.</p>
@@ -65,6 +72,8 @@ const topics = [
           <p>Open <strong>Settings</strong> below Notes on Home. Tap the arrows next to <strong>Text size</strong> to choose 12, 14, 15 or 17 px. The default is 15 px. <strong>Theme</strong> offers System, Light and Dark. System follows the appearance of the computer or phone running the simulator.</p>
           <p>On the simulated keyboard, press Alt then E or X to select a row. Press Enter to cycle through its values. Alt then Backspace returns to Home with Settings selected.</p>
           <p>The <a href="https://github.com/tasc-run/core/tree/main/firmware/fonts">Tasc Terminal</a> font, menu rows, titles and controls update immediately. Rust and TinyGo share these choices across restarts. The browser saves them locally and the firmware stores its own copy on virtual flash. If you see <strong>Not saved</strong>, a change may be lost at restart.</p>
+          <p>Try the same four sizes below. Invert the sample to check contrast or type a line to see how much storage it needs. This preview stays on the page and leaves your saved note untouched.</p>
+          <NotePreview />
           <p>The cartridge simulator shares your text preference in this browser. You can also change it under <strong>Text</strong> in Settings. Its HTML controls use the TrueType version of the font, so fine strokes can look different.</p>
           <p>Open <strong>Device &amp; display</strong> to adjust the whole device. At <strong>1:1</strong>, a panel pixel uses one CSS pixel when space allows. To estimate physical size, select <strong>Calibrate</strong> and match the line to 47.04 mm with a ruler. Refresh speed and contrast still need testing on the T-Deck Pro.</p>
           <p>These two builds share one browser-only note of up to 512 UTF-8 bytes, separate from the cartridge simulator and your local firmware. The browser runs the Core directly. To test the ESP32-S3 firmware and App Manager, follow the <a href="#firmware">local QEMU guide</a>.</p>

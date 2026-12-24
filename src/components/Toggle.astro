@@ -1,0 +1,7 @@
+---
+interface Props { id: string; label: string; checked?: boolean }
+const { id, label, checked } = Astro.props;
+---
+<label class="ui-toggle">
+  <input id={id} type="checkbox" checked={checked} />{label}
+</label>

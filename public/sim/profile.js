@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 import { adapters, board, featureMask, namesFor, resolveDevice,                             } from './device.js';
 
+import { power } from './core/power.js';
+
 // Browsers can expose localStorage while blocking reads or writes. Test a
 // separate key so probing never changes a note or an existing preference.
 export function storageReady(storage                                                      ) {
@@ -32,19 +34,29 @@ const prototype           = {
   missing: (enabled, required) => (required & ~enabled) >>> 0,
 };
 
-export function capabilities(storage         , core           , allowed                     = board.supported, lab           ) {
+export function capabilities(storage         , core           , allowed                     = board.supported, lab           , policy = 0) {
   const runtime = core ?? prototype;
   const adapter = core ? adapters.core : adapters.cartridges;
   const writable = storage && (!lab || lab.storage === 'ready');
   const ready            = adapter.filter(name => writable || name !== 'storage');
+  const supported            = [...board.supported];
   if (lab) {
+    if (lab.controller !== 'none') {
+      supported.push(lab.controller);
+      ready.push(lab.controller);
+      if (allowed === board.supported) allowed = supported;
+    }
+    if (lab.partial) ready.push('partial-refresh');
     if (lab.battery !== null) ready.push('battery');
     if (lab.online) ready.push('wifi');
     if (lab.gnss !== 'off') ready.push('gnss');
-    allowed = allowed.filter(name => (lab.timer || name !== 'timer') &&
+    allowed = allowed.filter(name => (lab.touch || name !== 'touch') && (lab.timer || name !== 'timer') &&
       (lab.sensors || (name !== 'gnss' && name !== 'imu')));
   }
-  const { enabled, unavailable, notReady, denied } = resolveDevice(board, ready, allowed, runtime);
+  if (policy & power.sensorsOff) allowed = allowed.filter(name => name !== 'gnss' && name !== 'imu');
+  if (policy & power.asleep)
+    allowed = allowed.filter(name => !['timer', 'clock', 'wifi', 'bluetooth', 'lora'].includes(name));
+  const { enabled, unavailable, notReady, denied } = resolveDevice({ ...board, supported }, ready, allowed, runtime);
   function check(app       ) {
     const required = featureMask(app.requires);
     const missing = namesFor(runtime.missing(enabled, required));
@@ -56,7 +68,7 @@ export function capabilities(storage         , core           , allowed         
     };
   }
   return {
-    enabled: namesFor(enabled),
+    enabled: namesFor(enabled), masks: { supported: featureMask(supported), ready: featureMask(ready), enabled },
     unavailable, notReady, denied,
     check,
     app: (name     ) => check(core && name === 'Notes' ? coreNotes :
@@ -73,7 +85,7 @@ export function showFeatures(profile                                 ) {
     const text = profile[key].map(name => {
       const label = labels[name] ?? name;
       if (profile.denied.includes(name)) return label + ' (blocked)';
-      if (key === 'enabled' && ['gnss', 'wifi', 'battery'].includes(name)) return label + ' (simulated)';
+      if (key === 'enabled' && ['gnss', 'wifi', 'battery', 'buttons', 'trackball', 'partial-refresh'].includes(name)) return label + ' (simulated)';
       return label;
     }).join(', ') || 'None';
     if (target.textContent !== text) target.textContent = text;

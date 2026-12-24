@@ -1,0 +1,16 @@
+---
+interface Props {
+  id: string;
+  label: string;
+  options: [string, string][];
+  value?: string;
+  hidden?: boolean;
+  class?: string;
+}
+const { id, label, options, value, hidden, class: className = 'ui-select' } = Astro.props;
+---
+<label class={className} hidden={hidden}>{label}
+  <select id={id}>
+    {options.map(([key, text]) => <option value={key} selected={key === value}>{text}</option>)}
+  </select>
+</label>

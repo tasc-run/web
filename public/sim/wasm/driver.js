@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Browser implementation of the caller side of firmware/main/core.h.
 
-const pages = ['Splash', 'Home', 'Status', 'About', 'Notes', 'Settings', 'Timer']         ;
+const pages = ['Splash', 'Home', 'Status', 'About', 'Notes', 'Settings', 'Timer', 'Device', 'Power', 'Sleep']         ;
 
 const key = 'tasc.core.note.v1';
 const encoder = new TextEncoder();
@@ -19,7 +19,7 @@ function encode(text        ) {
 
 export async function startCore(kind          , storage                , binary              ) {
   if (kind !== 'rust' && kind !== 'tinygo') throw Error('Unknown Core.');
-  const url = new URL(kind === 'rust' ? './rust.wasm?v=d2eb6a2d8827fe51' : './tinygo.wasm?v=0b825a9370295e69', import.meta.url);
+  const url = new URL(kind === 'rust' ? './rust.wasm?v=a9845783ea0cf21a' : './tinygo.wasm?v=66c0acb7923a2c25', import.meta.url);
   if (!binary) {
     const response = await fetch(url);
     if (!response.ok) throw Error('Could not load the WebAssembly Core.');
@@ -50,7 +50,8 @@ export async function startCore(kind          , storage                , binary 
   function snapshot()            {
     const page = pages[bytes[state]];
     const selection = bytes[state + 1]                          ;
-    if (!page || selection > (page === 'Settings' ? 1 : 4)) throw Error('Invalid Core state.');
+    const lastRow = page === 'Settings' ? 3 : page === 'Power' ? 2 : page === 'Sleep' ? 0 : 4;
+    if (!page || selection > lastRow) throw Error('Invalid Core state.');
     return { identity, page, selection, storage: bytes[state + 2] === 1, note: textAt(state + 3) };
   }
 
@@ -74,12 +75,13 @@ export async function startCore(kind          , storage                , binary 
     enabled: (supported        , ready        , allowed        ) =>
       wasm.tasc_enabled(supported, ready, allowed) >>> 0,
     missing: (enabled        , required        ) => wasm.tasc_missing(enabled, required) >>> 0,
+    power: (flags        , battery        ) => wasm.tasc_power(flags, battery) >>> 0,
     command(line        , adjust                                  ) {
       // Only save() can begin a write transaction.
       if (line.startsWith('write ') || line.startsWith('note ')) throw Error('Use the note editor.');
       const action = step(command, encode(line));
       if (action === restart) return reboot();
-      if (adjust && action >= 9 && action <= 12) adjust(action                 );
+      if (adjust && action >= 9 && action <= 14) adjust(action                 );
       else if (action !== show) throw Error('Command unavailable on this page.');
       return snapshot();
     },

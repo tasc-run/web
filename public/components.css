@@ -25,12 +25,24 @@
   --ui-row: 64px;
   --ui-row-font: 18px;
   --ui-row-gap: 14px;
+  --ui-row-inset: 12px;
+  --ui-toggle-gap: 6px;
+  --ui-stack-gap: 12px;
+  --ui-grid-gap: 14px;
+  --ui-progress: 5px;
+  --ui-dialog: 372px;
+  --ui-dialog-inset: 24px;
   --ui-status: 13px;
   --ui-marker: 10px;
   --ui-status-gap: 10px;
   --ui-focus-width: 2px;
+  --terminal-type: 15px/22px;
   --ui-focus-offset: 3px;
 }
+#note-preview:has(option[value="12"]:checked) { --terminal-type: 12px/18px }
+#note-preview:has(option[value="14"]:checked) { --terminal-type: 14px/21px }
+#note-preview:has(option[value="15"]:checked) { --terminal-type: 15px/22px }
+#note-preview:has(option[value="17"]:checked) { --terminal-type: 17px/25px }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --paper: #303638;

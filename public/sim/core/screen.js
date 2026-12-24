@@ -4,8 +4,10 @@ import { connectDisplay } from './display.js';
 import { startCore,               } from '../wasm/driver.js';
 import { attachKeyboard } from '../keyboard.js';
 import { capabilities, showFeatures, storageReady } from '../profile.js';
+import { attachController, navigate } from '../input.js';
+import { power, powerSettings } from './power.js';
 import { attachLab } from '../lab.js';
-import { featureMask } from '../device.js';
+import { features,              } from '../device.js';
 import { fetchTimer, openTimer,                            } from './events.js';
 
 const element = (id        ) => document.getElementById(id) ;
@@ -14,7 +16,10 @@ const choices = [...document.querySelectorAll                   ('[data-engine]'
 const menu = [...document.querySelectorAll                   ('#menu button')];
 const editor = element('note')                       ;
 let display                                                        ;
-const resetKeyboard = attachKeyboard(editor, send);
+const resetKeyboard = attachKeyboard(editor, line => {
+  const action = device && navigate(device.state.page, { source: 'button', action: line });
+  if (action) send(action);
+});
 const status = element('storage');
 let device                                                   ;
 let loading = false;
@@ -22,6 +27,11 @@ let store                     ;
 let guest                                                   ;
 let lastTick = 0;
 let release          = 'rust';
+let prefs = powerSettings();
+function powerFlags() {
+  const flags = device ? prefs.current(device, device.state.page === 'Sleep', lab) : 0;
+  return flags | (lab.sensors ? 0 : power.sensorsOff);
+}
 const lab = attachLab(() => {
   if (!device || loading) return;
   if (device.state.page === 'Timer' && !profile().app('Timer').compatible) {
@@ -39,8 +49,29 @@ const lab = attachLab(() => {
 const builds = document.createElement('fieldset');
 builds.innerHTML = '<legend>Timer package</legend><div><button data-guest="rust">Rust · v1</button><button data-guest="go">Go · v2</button></div>';
 element('hardware-lab').querySelector(':scope > button') .before(builds);
-function profile() { return capabilities(!!device?.state.storage, device, undefined, lab); }
-function enabled() { return featureMask(profile().enabled); }
+const controller = attachController(element('hardware-lab').querySelector('[data-lab=controller]') .closest('fieldset') , input => {
+  const action = device && navigate(device.state.page, input);
+  if (action) send(action);
+});
+controller('none');
+function profile() { return capabilities(!!device?.state.storage, device, undefined, lab, powerFlags()); }
+function enabled() { return profile().masks.enabled; }
+
+const sections                        = [
+  ['Display', ['display', 'epaper', 'monochrome', 'grayscale', 'color', 'partial-refresh']],
+  ['Input', ['keyboard', 'touch', 'buttons', 'trackball']],
+  ['Services', ['storage', 'clock', 'timer']],
+  ['Sensors', ['battery', 'gnss', 'imu']],
+  ['Radios', ['wifi', 'bluetooth', 'lora']],
+];
+function describeDevice(page        , masks                                     ) {
+  const [title, items] = sections[page];
+  return title + ' ' + (page + 1) + ' of ' + sections.length + '. ' + items.map(name => {
+    const bit = 1 << features.indexOf(name);
+    return name + ' ' + (!(masks.supported & bit) ? 'unsupported' : !(masks.ready & bit)
+      ? 'not ready' : masks.enabled & bit ? 'ready' : 'blocked');
+  }).join('. ');
+}
 function timerAction(action                      , value = 0) {
   if (!guest || device?.state.page !== 'Timer') return;
   try {
@@ -104,7 +135,23 @@ function feedback() {
   element('saved').textContent = size + ' / 512 bytes · ' + (editor.readOnly ? 'Read only' :
     size > 512 ? 'Too long' : invalid ? 'Invalid text' : dirty() ? size ? 'Unsaved' : 'Use Clear' : size ? 'Saved' : 'Empty note');
   const state = device?.state;
-  if (state && !loading) showFeatures(profile());
+  const services = profile();
+  const flags = powerFlags();
+  if (state && !loading) showFeatures(services);
+  lab.setPolicy(!!(flags & power.sensorsOff) && lab.sensors, !!(flags & power.asleep));
+  element('running').classList.toggle('no-touch', !lab.touch);
+  controller(lab.controller);
+  if (state?.page === 'Device') element('device-values').textContent = describeDevice(state.selection, services.masks);
+  if (state?.page === 'Power') {
+    document.querySelector('[data-setting=saver-toggle]') .setAttribute('aria-pressed', String(!!(flags & power.saver)));
+    document.querySelector('[data-setting=sensors-toggle]') .setAttribute('aria-pressed', String(!(flags & power.blockSensors)));
+    element('power-values').textContent = (lab.battery === null ? 'Battery unknown' :
+      lab.battery + '%' + (lab.charging ? ' charging' : ' battery')) +
+      (flags & power.saving ? flags & power.saver ? '. Saver on' : '. Auto saver' : '. Normal') +
+      (flags & power.sensorsOff ? '. Sensors off' : '. Sensors allowed') +
+      (flags & power.error ? '. Not saved.' : '.') +
+      ' Selected ' + ['Battery saver', 'Sensors', 'Sleep now'][state.selection] + '.';
+  }
   const timer = state?.page === 'Timer' ? guest?.view() : undefined;
   if (timer) {
     element('countdown').textContent = timer.remaining + ' seconds remaining, ' +
@@ -113,7 +160,7 @@ function feedback() {
     button('timer-previous').disabled = button('timer-next').disabled = timer.running;
     button('timer-access').setAttribute('aria-pressed', String(timer.writable));
   }
-  display?.update(loading ? undefined : state && { ...state, storage: state.storage && lab.storage === 'ready' }, timer);
+  display?.update(loading ? undefined : state && { ...state, storage: state.storage && lab.storage === 'ready' }, timer, { ...services.masks, flags });
 }
 
 function render(focus = false) {
@@ -140,6 +187,9 @@ function render(focus = false) {
   element('notes').hidden = state.page !== 'Notes';
   element('timer-app').hidden = state.page !== 'Timer';
   element('display-settings').hidden = state.page !== 'Settings';
+  element('power-settings').hidden = state.page !== 'Power';
+  element('inspector').hidden = state.page !== 'Device';
+  element('wake').hidden = state.page !== 'Sleep';
   const details = element('details');
   details.hidden = state.page !== 'Status' && state.page !== 'About';
   details.textContent = state.page === 'Status' ? name + ' Core. Runtime WebAssembly. Browser storage ' +
@@ -153,7 +203,10 @@ function render(focus = false) {
     editor.value = state.note;
     editor.setSelectionRange(state.note.length, state.note.length);
   }
-  status.textContent = state.page === 'Timer' ? 'Timer · ' + (release === 'go' ? 'Go v2' : 'Rust v1') +
+  status.textContent = state.page === 'Sleep' ? 'Asleep. Press a key or tap the display to wake.' :
+    state.page === 'Power' ? 'Auto saver starts at 10% or less when unplugged. Saver suspends sensor access.' :
+    state.page === 'Device' ? 'Use Prev and Next to inspect all five groups. Virtual inputs and services are listed in Hardware lab.' :
+    state.page === 'Timer' ? 'Timer · ' + (release === 'go' ? 'Go v2' : 'Rust v1') +
     '. Auto-save stores private progress. Leaving Timer pauses it.' :
     state.storage && lab.storage === 'ready' ? name + ' Core running locally. Your note stays in this browser.' :
     'Storage unavailable. Allow browser storage, then restart Core.';
@@ -174,6 +227,7 @@ async function start(kind          ) {
     display ??= await connectDisplay(element('frame')                     , editor, lab, storage);
     store = storageReady(storage) ? storage : undefined;
     device = await startCore(kind, store);
+    prefs = powerSettings(storage);
   } catch {
     loading = false;
     render();
@@ -193,8 +247,12 @@ function send(line        ) {
     if (line === 'down' || line === 'right') return timerAction('next');
     suspend();
   }
-  if (!['Home', 'Settings'].includes(device.state.page) && ['up', 'down', 'open'].includes(line)) return;
-  device.command(line, display?.adjust);
+  if (['up', 'down', 'open', 'left', 'right'].includes(line) &&
+      !['Home', 'Settings', 'Power', 'Device', 'Sleep'].includes(device.state.page)) return;
+  device.command(line, action => {
+    if (action === 13 || action === 14) prefs.toggle(action, lab.storage === 'ready');
+    else display?.adjust(action);
+  });
   if (device.state.page === 'Timer') { void launchTimer(); return; }
   if (device.state.page === 'Notes') {
     const notes = profile().app('Notes');
@@ -259,19 +317,30 @@ button('clear').onclick = () => { if (confirm('Clear the saved Core note and dis
 editor.oninput = feedback;
 window.addEventListener('beforeunload', event => { if (dirty()) event.preventDefault(); });
 document.addEventListener('keydown', event => {
+  if (device?.state.page !== 'Sleep' || event.repeat || event.isComposing || event.ctrlKey || event.metaKey ||
+      event.altKey || event.key === 'Tab' || (event.target instanceof Element && event.target.closest('aside,header'))) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  send('wake');
+}, true);
+element('keyboard').addEventListener('click', event => {
+  if (device?.state.page === 'Sleep') {
+    event.stopPropagation();
+    send('wake');
+  }
+}, true);
+document.addEventListener('keydown', event => {
   if (loading || event.isComposing || event.repeat || event.target instanceof HTMLSelectElement) return;
   if (event.target === editor && event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
     event.preventDefault();
     button('save').click();
     return;
   }
+  if (event.target instanceof Element && event.target.closest('aside,header')) return;
   if (event.key === 'Escape') { event.preventDefault(); send('back'); return; }
   if (event.target === editor || event.metaKey || event.ctrlKey || event.altKey) return;
   if (event.key === 'Enter' && event.target instanceof Element && event.target.closest('button,a')) return;
-  const horizontal = device?.state.page === 'Settings' || device?.state.page === 'Timer';
-  const key = horizontal && event.key === 'ArrowLeft' ? 'left'
-    : horizontal && event.key === 'ArrowRight' ? 'right'
-    : new Map([['ArrowUp','up'], ['ArrowDown','down'], ['Enter','open']]).get(event.key);
+  const key = device && navigate(device.state.page, { source: 'keyboard', key: event.key });
   if (key) { event.preventDefault(); send(key); }
 });
 void start('rust');

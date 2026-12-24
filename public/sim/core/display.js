@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
-import { caretAt, homeRows, launcherRows, layoutFor, loadTextSize, saveTextSize, settingsRows } from '../caret.js';
+import { caretAt, homeRows, launcherRows, layoutFor, loadTextSize, powerRows, saveTextSize, settingsRows } from '../caret.js';
 
 import { createUI, themes,                            } from '../wasm/ui.js';
+
+import { board } from '../device.js';
+import { createPanel } from '../wasm/panel.js';
+import { unknownBattery } from './power.js';
 
 const surface = document.getElementById('running') ;
 const values = document.getElementById('display-values') ;
@@ -17,6 +21,8 @@ function applySize(size        ) {
   surface.style.setProperty('--menu-top', rows.top / 3.2 + '%');
   surface.style.setProperty('--menu-height', homeRows(layout.size).height / 2.4 + 'cqw');
   surface.style.setProperty('--launcher-height', rows.height / 2.4 + 'cqw');
+  surface.style.setProperty('--power-top', powerRows(layout.size).top / 3.2 + '%');
+  surface.style.setProperty('--device-actions', layout.button / 3.2 + '%');
   surface.style.setProperty('--settings-top', settings.top / 3.2 + '%');
   surface.style.setProperty('--settings-step', settings.step / 2.4 + 'cqw');
   surface.style.setProperty('--body-size', layout.size / 2.4 + 'cqw');
@@ -36,13 +42,24 @@ export async function connectDisplay(canvas                   , editor          
   applySize(size);
 
   const ctx = canvas.getContext('2d') ;
-  const image = ctx.createImageData(240, 320);
+  const { width, height, bits, pitch } = board.display;
+  const image = ctx.createImageData(width, height);
+  const panelResponse = await fetch(new URL('../wasm/panel.wasm?v=213f5b3d1b3d4f33', import.meta.url));
+  if (!panelResponse.ok) throw Error('Could not load the panel adapter.');
+  const binary = await panelResponse.arrayBuffer();
+  const options = { width, height, bits, pitchUm: Math.round(pitch * 1000) };
+  const full = await createPanel(binary, options);
+  const partial = await createPanel(binary, { ...options, budget: 5 });
+  let hardware           = { supported: 0, ready: 0, enabled: 0, flags: 0 };
+  let force = true, lastPalette = '';
+  const refresh = document.getElementById('panel-update') ;
+  const frameMode = document.getElementById('frame-mode') ;
   const color = (token        ) => {
     const hex = getComputedStyle(surface).getPropertyValue(token).trim();
     return [1, 3, 5].map(i => Number.parseInt(hex.slice(i, i + 2), 16)).concat(255);
   };
   let state            = { page: 'Splash', selection: 0, note: '', storage: false, identity: 0 };
-  const response = await fetch(new URL('../wasm/ui.wasm?v=60ac10934b8e05f5', import.meta.url));
+  const response = await fetch(new URL('../wasm/ui.wasm?v=79dea3b538aff3fb', import.meta.url));
   if (!response.ok) throw Error('Could not load the native display.');
   const render = await createUI(await response.arrayBuffer());
   let timer                       ;
@@ -62,10 +79,13 @@ export async function connectDisplay(canvas                   , editor          
     const display = { theme, saved: sizeSaved && themeSaved };
     if (state.page === 'Settings') {
       const current = 'Text size ' + size + ' px. Theme ' + display.theme + '. ' +
-        (display.saved ? 'Auto-save.' : 'Not saved.') + (state.selection ? ' Theme selected.' : ' Text size selected.');
+        (display.saved ? 'Auto-save.' : 'Not saved.') + ' ' + ['Text size', 'Theme', 'Device', 'Power'][state.selection] + ' selected.';
       if (values.textContent !== current) values.textContent = current;
     }
-    const pixels = state.page === 'Timer' ? render.timer(timer, size) : state.page === 'Notes' ? render({
+    const pixels = state.page === 'Device' ? render.device(state.selection, size, hardware.supported, hardware.ready, hardware.enabled)
+      : state.page === 'Power' ? render.power(state.selection, size, hardware.flags, lab.battery ?? unknownBattery)
+      : state.page === 'Sleep' ? render.sleep(size)
+      : state.page === 'Timer' ? render.timer(timer, size) : state.page === 'Notes' ? render({
       text: editor.value, saved: state.note, available: state.storage, size,
       start: editor.selectionStart, end: editor.selectionEnd,
     }) : render.system(state, size, undefined, display);
@@ -74,14 +94,23 @@ export async function connectDisplay(canvas                   , editor          
     surface.classList.toggle('raster', !!pixels);
     if (!pixels) return;
     const ink = color('--ink'), paper = color('--paper');
+    const palette = [ink, paper, lab.partial].join('/');
+    const panel = lab.partial ? partial : full;
+    const frame = panel.present(pixels, force || palette !== lastPalette);
+    force = false;
+    lastPalette = palette;
+    frameMode.textContent = lab.partial ? 'simulated partial updates' : 'full frames';
+    if (frame.kind === 'skip') return;
+    refresh.textContent = frame.kind === 'full' ? 'Last update · Full frame' :
+      'Last update · ' + frame.width + ' × ' + frame.height + ' px · ' + frame.partials + ' of 5 partial updates';
     let offset = 0;
-    for (const byte of pixels) {
+    for (const byte of frame.pixels) {
       for (let mask = 128; mask; mask >>= 1) {
         image.data.set(byte & mask ? ink : paper, offset);
         offset += 4;
       }
     }
-    ctx.putImageData(image, 0, 0);
+    ctx.putImageData(image, 0, 0, frame.x, frame.y, frame.width, frame.height);
   }
 
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint);
@@ -90,8 +119,10 @@ export async function connectDisplay(canvas                   , editor          
   let viewportEnd = 0;
   function position(event              ) {
     const box = canvas.getBoundingClientRect();
-    return caretAt(editor.value, viewportEnd,
-      (event.clientX - box.left) * 240 / box.width, (event.clientY - box.top) * 320 / box.height, size);
+    const x = Math.max(0, Math.min(width - 1, Math.floor((event.clientX - box.left) * width / box.width)));
+    const y = Math.max(0, Math.min(height - 1, Math.floor((event.clientY - box.top) * height / box.height)));
+    const point = (lab.partial ? partial : full).point(x, y);
+    return point ? caretAt(editor.value, viewportEnd, point.x, point.y, size) : editor.selectionEnd;
   }
   editor.addEventListener('pointerdown', event => {
     if (state.page !== 'Notes' || !surface.classList.contains('raster') || event.button !== 0) return;
@@ -126,7 +157,9 @@ export async function connectDisplay(canvas                   , editor          
         } catch { themeSaved = false; }
       }
     },
-    update(next                       , view            ) {
+    update(next                       , view                       , services          ) {
+      hardware = services;
+      force ||= state.page === 'Sleep' && next?.page !== 'Sleep';
       timer = view;
       state = next ?? { ...state, page: 'Splash', note: '' };
       paint();

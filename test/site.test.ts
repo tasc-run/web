@@ -94,7 +94,7 @@ test('the static output preserves the offline guide and needs no client framewor
   for (const path of ['index.html', 'docs/index.html']) {
     const html = read(new URL(path, root));
     assert.deepEqual([...html.matchAll(/<script\b[^>]*src="([^"]+)"/g)].map(match => match[1]),
-      ['/theme.js']);
+      path === 'docs/index.html' ? ['/theme.js', '/note-preview.js'] : ['/theme.js']);
     assert.doesNotMatch(html, /<astro-island\b/);
     for (const asset of ['components.css', 'style.css', 'symbol.svg']) {
       assert.ok(html.includes('href="/' + asset + '"'), asset + ' must resolve at the root of each host');

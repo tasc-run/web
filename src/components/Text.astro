@@ -1,0 +1,5 @@
+---
+interface Props { as?: 'span' | 'p' | 'strong'; class?: string; id?: string }
+const { as: Tag = 'span', class: className, id } = Astro.props;
+---
+<Tag class={className} id={id}><slot /></Tag>
