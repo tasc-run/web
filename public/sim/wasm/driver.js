@@ -71,6 +71,9 @@ export async function startCore(kind          , storage                , binary 
   reboot();
   return {
     get state() { return snapshot(); },
+    enabled: (supported        , ready        , allowed        ) =>
+      wasm.tasc_enabled(supported, ready, allowed) >>> 0,
+    missing: (enabled        , required        ) => wasm.tasc_missing(enabled, required) >>> 0,
     command(line        , adjust                                  ) {
       // Only save() can begin a write transaction.
       if (line.startsWith('write ') || line.startsWith('note ')) throw Error('Use the note editor.');

@@ -43,6 +43,9 @@ test('both browser engines instantiate from the public build', async () => {
     assert.ok(page.includes('data-setting="' + command + '"'));
   const cartridge = read('sim/index.html').toString();
   for (const screen of [page, cartridge]) {
+    assert.match(screen, /class="device-model">LILYGO T-Deck Pro</);
+    assert.match(screen, /id="enabled-features"/);
+    assert.doesNotMatch(screen, /\{\{model\}\}/);
     assert.doesNotMatch(screen, /id="(?:theme|text-size)"/);
     assert.match(screen, /class="display-scale"/);
   }
@@ -56,8 +59,10 @@ test('both browser engines instantiate from the public build', async () => {
     if (typeof exports._initialize === 'function') exports._initialize();
     assert.equal((exports.tasc_identity as () => number)(), which + 1);
     assert.equal(typeof exports.tasc_step, 'function');
+    assert.equal(typeof exports.tasc_enabled, 'function');
+    assert.equal(typeof exports.tasc_missing, 'function');
   }
-  for (const file of ['app.js', 'model.js', 'keyboard.js', 'core/display.js', 'core/scale.js', 'caret.js', 'wasm/ui.js', 'core/screen.js', 'wasm/driver.js']) {
+  for (const file of ['app.js', 'device.js', 'profile.js', 'model.js', 'keyboard.js', 'core/display.js', 'core/scale.js', 'caret.js', 'wasm/ui.js', 'core/screen.js', 'wasm/driver.js']) {
     assert.doesNotMatch(read('sim/' + file).toString(), /from ['"][^'"]+\.ts['"]/);
   }
   const catalog = JSON.parse(read('registry/index.json').toString());
