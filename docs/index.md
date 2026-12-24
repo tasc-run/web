@@ -2,7 +2,7 @@
 
 Early development — establishing the foundations.
 
-Astro generates the [home page](../src/pages/index.astro) at `/` and the [host experiment guide](../src/pages/docs.astro) at `/docs/`. Each is a static HTML document. The only browser script is the [TypeScript theme picker](../src/theme.ts). The [static endpoint](../src/pages/theme.js.ts) strips the types at build time to serve `theme.js` before the first paint.
+Astro builds the [home page](../src/pages/index.astro), [documentation](../src/pages/docs.astro), [catalog](../src/pages/registry.astro) and [project pages](../src/data/subsystems.ts). Static snapshots in `public/sim/` contain the cartridge simulator and both WebAssembly Core builds. The [theme endpoint](../src/pages/theme.js.ts) emits JavaScript at build time.
 
 ## Run locally
 
@@ -19,26 +19,32 @@ Run `pnpm test` for a clean build and tests against the generated HTML, links, a
 
 ## Production
 
-[The public site](https://tasc.run) serves this static output through Cloudflare Workers Static Assets. [The guide](https://tasc.run/docs/) has its own page. The `www` hostname redirects to the apex and preserves paths and query strings.
+[Tasc](https://tasc.run) and the eleven [configured subdomains](../cloudflare.config.ts) use one static Worker. The [URL rewrite](../infra/rewrite.json) maps each selected host root to its own directory. It also maps simulator assets and Registry JSON. The old [guide URL](https://tasc.run/docs/) remains available with a canonical link to [Docs](https://docs.tasc.run/). The separate www redirect and private mail service are outside the rule.
 
-Each push to `main` starts the [production workflow](../.github/workflows/production.yml). GitHub Actions installs the locked dependencies and runs `pnpm test`, including Astro’s build. If the tests pass, `cf workers versions create ./dist` uploads the tested output using [the Worker configuration](../cloudflare.config.ts). The workflow matches the upload to the run and commit before activating it with `cf workers deployments create`. The final step compares both public pages with the tested HTML.
+Each push to `main` starts the [production workflow](../.github/workflows/production.yml). GitHub Actions installs the locked dependencies and runs `pnpm test`, including Astro’s build. If the tests pass, `cf workers versions create ./dist` uploads the tested output using [the Worker configuration](../cloudflare.config.ts). The workflow matches the upload to the run and commit before activating it with `cf workers deployments create`. The final step compares all public entry points, catalog data and simulator assets with the tested build.
 
 The GitHub environment `production` accepts only `main`. Its Cloudflare credential is scoped to the existing `tasc-web` Worker and exposed only to the deploy step. Manage domain changes separately. Check the [workflow history](https://github.com/tasc-run/web/actions/workflows/production.yml) for the commit and the first failing step before retrying a release.
 
+## Static snapshots and domains
+
+From a sibling Workspace checkout run `pnpm public:sync` to refresh the simulator from the allowlisted Core assets and copy the checked Registry JSON files. Review the diff and run `pnpm check`. Browser Core mode runs local WebAssembly. Lab is a guide to local QEMU. The deployment provisions no hosted emulator.
+
+Use `node tools/verify-live.mjs` after building the release to compare all host entry points and the deployed simulator and catalog files. Domain changes are separate from CI. Owners should compare live DNS records, custom domains and URL Rewrite Rules with the tracked configuration, review `cf workers versions create ./dist --dry-run` and `cf workers triggers deploy --prebuilt --dry-run` and apply only the intended changes. Never replace an unrelated zone ruleset.
+
 ## Shared controls
 
-The [layout](../src/layouts/Site.astro) loads the theme initializer before the CSS. It shares the header, navigation, native selector and footer across both pages. The [components](../src/components/) implement the theme selector, action, list row and status label in accessible HTML. The [Core control definitions](https://github.com/tasc-run/core/blob/main/src/ui/components.json) supply the geometry, fonts, focus rules and color roles. The Core SVGs show host-side designs for the future device. Browser input and embedded input have different implementations.
+The [layout](../src/layouts/Site.astro) loads the theme initializer before the CSS. It shares the header, navigation, native selector and footer across the Astro pages. The [components](../src/components/) implement the theme selector, action, list row and status label in accessible HTML. The [Core control definitions](https://github.com/tasc-run/core/blob/main/src/ui/components.json) supply the geometry, fonts, focus rules and color roles. The Core SVGs show host-side designs for the future device. Browser input and embedded input have different implementations.
 
 With sibling checkouts, run `pnpm ui:sync` from [Workspace](https://github.com/tasc-run/workspace) after changing the Core metrics or palette. Review the generated `public/components.css` and `src/components/arrows.json` and commit them with Web. The [Arrow component](../src/components/Arrow.astro) draws the same SVG paths on every platform so mobile emoji fonts cannot replace link icons. `pnpm check` in Workspace detects drift. A standalone Web checkout needs no sibling at build time.
 
 ## Check appearance
 
-Use the **Theme** menu in the header on either page. **System** follows changes
+Use the **Theme** menu in the header on a page. **System** follows changes
 to the operating system appearance. **Light** and **Dark** override it and store
 only the choice in local storage under `tasc.theme`. Switching back to System
 removes that entry. No preference is sent to a server.
 
-Choose Dark, open the other page, then change the system appearance. The selected
+Choose Dark, reload the same host, then change the system appearance. The selected
 theme should stay dark until you choose System. Repeat with Light and verify the
 focus ring with the keyboard. When storage is blocked, the picker still works for
 the current page. With JavaScript disabled, CSS follows the system and the menu

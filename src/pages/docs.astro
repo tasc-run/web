@@ -2,28 +2,132 @@
 import Site from '../layouts/Site.astro';
 import StatusLabel from '../components/StatusLabel.astro';
 import Action from '../components/Action.astro';
+
+const topics = [
+  ['simulator', 'Browser simulator'],
+  ['setup', 'Local setup'],
+  ['firmware', 'Firmware in QEMU'],
+  ['apps', 'App Manager'],
+  ['cartridges', 'Cartridge manifests'],
+  ['verification', 'Compatibility tests'],
+  ['hardware', 'Hardware & roadmap'],
+];
 ---
 <Site
-  title="Cartridge experiment — Tasc documentation"
-  description="Check a Tasc cartridge manifest offline using the experimental host tools."
+  title="Getting started — Tasc documentation"
+  description="Try cartridges and both Tasc cores in your browser, boot firmware in local QEMU, install a trusted .tasc package and inspect a cartridge offline."
+  canonical="https://docs.tasc.run/"
 >
-  <main id="main" class="frame manual">
-    <StatusLabel>Documentation / Host experiment</StatusLabel>
-    <h1>Inspect a cartridge.</h1>
-    <p class="lead">Check a set of application IDs on your computer. No board, account or package installation is required.</p>
-    <h2>01 / Get the examples</h2>
-    <p>Use Git and Node.js 22 or newer. From an empty directory, clone these three public repositories. This first step needs a network connection.</p>
-    <pre tabindex="0" aria-label="Clone the project repositories"><code>{`git clone https://github.com/tasc-run/core.git
+  <main id="main" class="frame guide">
+    <div class="guide-intro">
+      <StatusLabel>Documentation / Early development</StatusLabel>
+      <h1>Get started.</h1>
+      <p class="lead">Explore cartridges, compare the two cores in your browser or run the firmware locally. No physical board required.</p>
+      <div class="actions">
+        <Action href="https://sim.tasc.run/">Open simulator</Action>
+        <a href="https://sim.tasc.run/core/">Try both cores</a>
+        <a href="#setup">Set up locally</a>
+      </div>
+    </div>
+
+    <div class="guide-layout">
+      <nav class="contents" aria-label="On this page">
+        <p class="label">On this page</p>
+        <ol>
+          {topics.map(([id, name], i) => (
+            <li><a href={'#' + id}><span class="label" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{name}</a></li>
+          ))}
+        </ol>
+      </nav>
+
+      <div class="chapters">
+        <section aria-labelledby="simulator">
+          <h2 id="simulator">Browser simulator</h2>
+          <h3>Switch cartridges</h3>
+          <p>Start in <strong>Essential</strong>. Open Notes and type a line. Return home and select <strong>Focus</strong> under Cartridges. Start a timer, then reopen Notes. Your text stays with you while the timer runs. Switch back to Essential to see Clock.</p>
+          <p>Use the on-screen controls or the arrow keys to navigate. Enter opens a selection and Escape returns home. Inside Notes, Enter inserts a line break.</p>
+          <p>The <a href="https://github.com/tasc-run/core/tree/main/simulator">TypeScript simulator</a> stores the note, cartridge and theme in this browser when local storage is available. Reloading clears the timer. The simulator and the firmware below have separate storage.</p>
+          <h3>Compare Rust and TinyGo</h3>
+          <p>Open <a href="https://sim.tasc.run/core/">Core in the browser</a> to run WebAssembly builds of the two Core implementations. Explore Status, About and Notes. Write a note in Rust, then switch to TinyGo to read the same text.</p>
+          <p>These two builds share one browser-only note of up to 512 UTF-8 bytes, separate from the cartridge simulator and your local firmware. The browser runs the Core directly. To test the ESP32-S3 firmware and App Manager, follow the <a href="#firmware">local QEMU guide</a>.</p>
+        </section>
+
+        <section aria-labelledby="setup">
+          <h2 id="setup">Local setup</h2>
+          <p>Use Git, Node.js 22.23.4 or a newer even-numbered release and pnpm. Start with an empty directory. Keep the four repositories side by side. The first download needs a network connection.</p>
+          <pre tabindex="0" aria-label="Clone the four repositories"><code>{`git clone https://github.com/tasc-run/core.git
 git clone https://github.com/tasc-run/specs.git
-git clone https://github.com/tasc-run/registry.git`}</code></pre>
-    <h2>02 / Run the inspector offline</h2>
-    <p>Stay in the same directory. Check the draft rules against the shared test vectors, then inspect the Field Notes example.</p>
-    <pre tabindex="0" aria-label="Check vectors and inspect the example"><code>{`node core/src/inspect.mjs --vectors specs/cartridges/vectors.json
+git clone https://github.com/tasc-run/registry.git
+git clone https://github.com/tasc-run/workspace.git`}</code></pre>
+          <p>Run the rest of the commands from this parent directory. To serve the simulator locally with Node.js, run the command below and open <code>http://127.0.0.1:4177/</code>. Stop it with Ctrl+C.</p>
+          <pre tabindex="0" aria-label="Start the local browser simulator"><code>node core/simulator/server.ts</code></pre>
+          <p>For Docker setup and the full set of repositories, see the <a href="https://github.com/tasc-run/workspace/blob/main/docs/index.md">Workspace guide</a>.</p>
+        </section>
+
+        <section aria-labelledby="firmware">
+          <h2 id="firmware">Firmware in QEMU</h2>
+          <p>Start Docker Desktop or Docker Engine with a recent Docker Compose. The first run downloads the build tools and compiles the firmware. Allow several minutes and free disk space for the toolchain. The emulator runs locally. The <a href="https://lab.tasc.run/">Lab guide</a> covers the QEMU setup.</p>
+          <pre tabindex="0" aria-label="Start the firmware monitor with Rust"><code>pnpm --dir workspace firmware:screen</code></pre>
+          <p>Open <code>http://127.0.0.1:4178/</code>. The monitor reads the 240 × 320 monochrome display from the emulated firmware. Choose <strong>Open Notes</strong>, write a line, then select <strong>Save note</strong>. Restart the firmware and open Notes again to check the saved text.</p>
+          <h3>Choose a Core</h3>
+          <p>Rust is the reference implementation. Select <strong>TinyGo</strong> in the monitor to boot the experimental Core on the same virtual flash. You can also start it directly.</p>
+          <pre tabindex="0" aria-label="Start the firmware monitor with TinyGo"><code>pnpm --dir workspace firmware:screen --core tinygo</code></pre>
+          <p>Under <strong>Notes / WebAssembly</strong>, the Rust and Go buttons switch the bundled app without restarting the Core. Both versions use one shared note, up to 512 UTF-8 bytes. Either app can run on either Core.</p>
+          <p>Run <code>pnpm --dir workspace dev:stop</code> to stop the Workspace services. The monitor keeps its unencrypted virtual flash in <code>workspace/.qemu/screen.bin</code>. Stop the service before making a backup. Keep this file private.</p>
+        </section>
+
+        <section aria-labelledby="apps">
+          <h2 id="apps">App Manager</h2>
+          <p>With the local QEMU monitor running, generate two releases of the same Notes app and inspect the first package. Inspection checks its contents without running the module.</p>
+          <pre tabindex="0" aria-label="Generate and inspect the Field Notes releases"><code>{`pnpm --dir workspace app:examples
+pnpm --dir workspace app:inspect ../core/firmware/build/examples/field-notes-v1.tasc`}</code></pre>
+          <p class="caution"><strong>Use trusted files only.</strong> Every installed app can read your shared note. The digest checks file integrity. Tasc has no publisher verification or sandbox for untrusted code.</p>
+          <ol>
+            <li><strong>Install.</strong> In App Manager choose <code>core/firmware/build/examples/field-notes-v1.tasc</code>. Check the ID, revision, permissions and digest. Confirm Install to start the Rust app in read-only mode.</li>
+            <li><strong>Edit.</strong> Close the manager and grant <strong>Read &amp; write</strong>. Save a note. Only apps that request write access can receive it.</li>
+            <li><strong>Update.</strong> Choose <code>field-notes-v2.tasc</code> from the same directory. Check that the ID matches and the revision increases. Confirm Update to start the Go app. The note stays and write access resets. No firmware rebuild or reboot is needed.</li>
+            <li><strong>Reopen.</strong> Switch Core or restart, then choose Launch beside <code>field-notes</code>. Check the revision and the saved text.</li>
+            <li><strong>Remove.</strong> Choose Remove to free the slot. The note stays on the device even if you remove every app. Reinstall a trusted package to read it again.</li>
+          </ol>
+          <h3>Package your own build</h3>
+          <p>Each of the eight slots holds one app, including the two factory defaults. A <code>.tasc</code> file contains a header, one WebAssembly module and its digest. Only the experimental <code>tasc.notes.v0</code> interface is supported. Modules are limited to 64 KiB.</p>
+          <p>Start with the <a href="https://github.com/tasc-run/core/tree/main/experiments/notes-wasm">Rust and Go sources</a>. Copy a <a href="https://github.com/tasc-run/core/tree/main/firmware/apps">sample manifest</a> and choose a distinct ID. Run <code>pnpm --dir workspace app:pack MANIFEST MODULE OUTPUT</code> with paths relative to Workspace and a new output file. Keep the ID and raise the revision for each update.</p>
+          <p>See the <a href="https://github.com/tasc-run/specs/blob/main/rfcs/0002-app-package.md">package format draft</a> and the <a href="https://github.com/tasc-run/specs/blob/main/decisions/0004-local-app-manager.md">storage and recovery decision</a>.</p>
+        </section>
+
+        <section aria-labelledby="cartridges">
+          <h2 id="cartridges">Cartridge manifests</h2>
+          <p>Explore the <a href="https://registry.tasc.run/">registry preview</a> for sample metadata. A cartridge manifest lists application IDs in order. It contains no executable apps. Inspecting one never installs software.</p>
+          <p>After the <a href="#setup">initial checkout</a>, run these commands offline. The inspector needs only Node.js and the Core, Specs and Registry directories.</p>
+          <pre tabindex="0" aria-label="Check vectors and inspect the example"><code>{`node core/src/inspect.mjs --vectors specs/cartridges/vectors.json
 node core/src/inspect.mjs registry/cartridges/field-notes.json`}</code></pre>
-    <p>The second command should print <code>field-notes: notes, clock</code>. The manifest preserves the order of application IDs. It does not contain executable applications.</p>
-    <h2>03 / Try a change</h2>
-    <p>Copy <code>registry/cartridges/field-notes.json</code> to <code>trial.json</code> in your working directory. Reverse the two IDs and run <code>node core/src/inspect.mjs trial.json</code>. Now repeat one ID. The inspector should reject the duplicate.</p>
-    <p>These are small, experimental JSON files. The host tool reads each entire file into memory. Firmware, application installation and execution on a LILYGO T-Deck Pro remain unverified.</p>
-    <div class="actions"><Action href="https://github.com/tasc-run/specs/blob/main/rfcs/0001-cartridge-manifest.md">Read the draft RFC</Action><a href="https://github.com/tasc-run/.github/discussions">Ask a question</a></div>
+          <p>The second command should print <code>field-notes: notes, clock</code>. Copy the JSON file to <code>trial.json</code> in the parent directory. Reverse the IDs and run <code>node core/src/inspect.mjs trial.json</code>. Then repeat one ID. The inspector should reject the duplicate.</p>
+          <p>The tool reads each file into memory. Use small examples that follow the <a href="https://github.com/tasc-run/specs/blob/main/rfcs/0001-cartridge-manifest.md">cartridge draft</a>.</p>
+        </section>
+
+        <section aria-labelledby="verification">
+          <h2 id="verification">Compatibility tests</h2>
+          <p>Run the full suite on temporary virtual devices. It checks both cores, both app languages, navigation, permissions, updates, restarts and shared flash. Your monitor’s device image stays separate.</p>
+          <pre tabindex="0" aria-label="Verify both cores and app versions"><code>pnpm --dir workspace firmware:test</code></pre>
+          <p>For a shorter run use <code>pnpm --dir workspace firmware:manager</code> to test installation and recovery or <code>pnpm --dir workspace firmware:apps</code> for the bundled apps. Add <code>--core rust</code> or <code>--core tinygo</code> to test one firmware image. See the <a href="https://github.com/tasc-run/core/tree/main/experiments">measurements and test design</a>.</p>
+        </section>
+
+        <section aria-labelledby="hardware">
+          <h2 id="hardware">Hardware &amp; roadmap</h2>
+          <p>The LILYGO T-Deck Pro is the first reference device. Physical boot, display, keyboard, radios and power use still need validation. Keep emulator builds off physical boards. Follow the <a href="https://github.com/tasc-run/core/blob/main/docs/hardware/t-deck-pro.md">first-board protocol</a> and track <a href="https://github.com/tasc-run/core/issues/1">Core issue #1</a>.</p>
+          <p>The TSX compiler, compiled UI framework and SDK remain planned. Follow the <a href="https://github.com/orgs/tasc-run/projects/1">project roadmap</a> or propose a change through a <a href="https://github.com/tasc-run/specs/tree/main/rfcs">public RFC</a>.</p>
+          <h3>Across Tasc</h3>
+          <ul class="directory">
+            {['Core', 'Specs', 'Registry', 'Gateway', 'Link', 'Web', 'Workspace', 'Community'].map(name => (
+              <li><a href={`https://${name.toLowerCase()}.tasc.run/`}>{name}</a></li>
+            ))}
+          </ul>
+          <div class="actions">
+            <Action href="https://github.com/tasc-run/.github/discussions">Ask a question</Action>
+            <a href="#main">Back to top</a>
+          </div>
+        </section>
+      </div>
+    </div>
   </main>
 </Site>

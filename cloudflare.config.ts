@@ -3,7 +3,8 @@ export default {
   worker: {
     name: 'tasc-web',
     compatibilityDate: '2026-12-23',
-    domains: ['tasc.run'],
+    domains: ['tasc.run', ...['docs', 'sim', 'lab', 'core', 'specs', 'registry', 'link', 'gateway',
+      'workspace', 'web', 'community'].map(name => name + '.tasc.run')],
     workersDev: false,
     previewUrls: false,
   },

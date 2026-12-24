@@ -11,7 +11,7 @@ test('both pages load the same early theme initializer and labelled native menu'
   for (const path of ['index.html', 'docs/index.html']) {
     const html = read(path);
     const head = html.split('</head>')[0];
-    assert.match(head, /<script src="(?:\.\.\/)?theme\.js"><\/script>\s*<link rel="stylesheet"/);
+    assert.match(head, /<script src="\/theme\.js"><\/script>\s*<link rel="stylesheet"/);
     const menu = html.match(/<label class="theme" hidden>Theme\s*<select id="theme">([\s\S]+?)<\/select>\s*<\/label>/);
     assert.ok(menu, path);
     assert.deepEqual([...menu[1].matchAll(/<option value="(\w+)">(\w+)<\/option>/g)]

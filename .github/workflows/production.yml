@@ -44,18 +44,5 @@ jobs:
               | if length == 1 then [{version_id: .[0].id, percentage: 100}]
                 else error("Expected one matching upload") end')
           cf_cli workers deployments create --worker tasc-web --strategy percentage --versions "$versions"
-      - name: Compare live pages with the tested build
-        shell: bash
-        run: |
-          for path in '' 'docs/'; do
-            for attempt in {1..10}; do
-              if curl -fsS --max-time 10 "https://tasc.run/${path}?release=${GITHUB_SHA}" | cmp -s - "dist/${path}index.html"; then
-                break
-              fi
-              if [ "$attempt" = 10 ]; then
-                echo "::error::Public /${path} differs from the tested build"
-                exit 1
-              fi
-              sleep 3
-            done
-          done
+      - name: Verify the tested HTML, catalog and WebAssembly modules on all public hosts
+        run: node tools/verify-live.mjs

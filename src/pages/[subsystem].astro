@@ -1,0 +1,117 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Action from '../components/Action.astro';
+import Arrow from '../components/Arrow.astro';
+import Artwork from '../components/Artwork.astro';
+import StatusLabel from '../components/StatusLabel.astro';
+import { subsystems } from '../data/subsystems';
+import Site from '../layouts/Site.astro';
+
+export const getStaticPaths = (() => subsystems.map(page => ({
+  params: { subsystem: page.slug },
+  props: { page },
+}))) satisfies GetStaticPaths;
+
+interface Props {
+  page: (typeof subsystems)[number];
+}
+
+const { page } = Astro.props;
+const canonical = 'https://' + page.slug + '.tasc.run/';
+const repository = 'https://github.com/tasc-run/' + page.repo;
+---
+<Site title={page.name + ' — Tasc'} description={page.description} canonical={canonical}>
+  <main class="frame" id="main">
+    <header class="intro">
+      <div class="summary">
+        <StatusLabel>{page.status}</StatusLabel>
+        <h1>{page.name}</h1>
+        <p class="lead">{page.lead}</p>
+        <p class="sub">{page.description}</p>
+        <div class="actions">
+          <Action href={page.action[1]}>{page.action[0]}</Action>
+          <a href={repository}>View repository <Arrow /></a>
+        </div>
+      </div>
+      <div class="tile" aria-hidden="true">
+        {page.slug === 'lab' ? (
+          <svg class="artwork" viewBox="0 0 11 11">
+            <path fill="currentColor" d="M1 5h2v1H1zM3 2h1v4H3zM4 2h1v1H4zM5 2h1v2H5zM5 7h1v2H5zM6 8h1v1H6zM7 5h1v4H7zM8 5h2v1H8z"/>
+            <path fill="var(--signal)" d="M5 5h1v1H5z"/>
+          </svg>
+        ) : <Artwork file={'identity/' + page.slug + '.svg'} alt="" />}
+      </div>
+    </header>
+    <section class="block" aria-labelledby="exercise">
+      <h2 class="label" id="exercise">01 / {page.slug === 'community' ? 'Contribute' : 'Try it locally'}</h2>
+      <div class="example">
+        <p class="statement">{page.task}</p>
+        <p>{page.setup}</p>
+        <pre tabindex="0" aria-label={page.slug === 'community' ? 'Issue outline' : 'Terminal commands'}><code>{page.example}</code></pre>
+        <p>{page.result}</p>
+        <p class="detail">{page.boundary}</p>
+      </div>
+    </section>
+    <section class="block" aria-labelledby="related">
+      <h2 class="label" id="related">02 / Explore</h2>
+      <ul>
+        {page.links.map(([text, href]) => (
+          <li><a href={href}><span>{text}</span><Arrow /></a></li>
+        ))}
+      </ul>
+    </section>
+  </main>
+</Site>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: clamp(2rem, 7vw, 6rem);
+    align-items: center;
+    padding-block: clamp(3rem, 6vw, 6rem);
+  }
+  .sub { max-width: 52ch }
+  .tile {
+    position: relative;
+    width: min(100%, 22rem);
+    justify-self: center;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+  }
+  .tile :global(.artwork) { width: 90%; height: auto }
+  .tile::before, .tile::after {
+    content: '';
+    position: absolute;
+    width: 7%;
+    height: 7%;
+    border: 0 solid var(--ink);
+  }
+  .tile::before { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px }
+  .tile::after { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px }
+  .example { min-width: 0; max-width: 46rem; overflow-wrap: anywhere }
+  pre { margin: 1.4rem 0; border-left: .24rem solid var(--signal); font-size: .93rem }
+  .detail { margin-top: 1rem; color: var(--muted) }
+  ul { padding: 0; margin: 0; list-style: none }
+  li + li { border-top: 1px solid var(--line) }
+  li a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: var(--ui-row);
+    padding-block: .9rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  li a:hover span { text-decoration: underline }
+  @media (max-width: 860px) {
+    .block { grid-template-columns: minmax(0, 1fr) }
+    .intro { position: relative; display: block; padding-block: 2rem 2.5rem }
+    .tile { position: absolute; top: 2rem; right: 0; width: clamp(3.2rem, 14vw, 7rem) }
+    .summary :global(.status), h1 { max-width: 78% }
+    h1 { font-size: clamp(1.95rem, 10.6vw, 4.5rem); margin-block: .4em .5em }
+    pre { padding: .9rem; font-size: .9rem }
+  }
+</style>

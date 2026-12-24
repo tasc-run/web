@@ -6,11 +6,11 @@ import Action from '../components/Action.astro';
 import RepositoryRow from '../components/RepositoryRow.astro';
 
 const repositories = [
-  { repo: 'core', summary: 'Operating system, runtime, compiler, UI and SDK' },
+  { repo: 'core', summary: 'Firmware, WebAssembly runtime and browser simulator' },
   { repo: 'specs', summary: 'Open specifications and protocols' },
-  { repo: 'registry', summary: 'Applications, components and cartridges' },
-  { repo: 'gateway', summary: 'Personal AI, MCP and synchronization' },
-  { repo: 'link', summary: 'Companion applications' },
+  { repo: 'registry', summary: 'Sample cartridge catalog and indexing tools' },
+  { repo: 'gateway', summary: 'Offline synchronization experiment' },
+  { repo: 'link', summary: 'Companion protocol and local sync preview' },
   { repo: 'web', summary: 'Public website and documentation' },
   { repo: 'workspace', summary: 'Multi-repository development environment' },
   { repo: '.github', summary: 'Contributing, governance and project discussions' },
@@ -18,7 +18,7 @@ const repositories = [
 ---
 <Site
   title="tasc. — One device. Many identities."
-  description="An open-source platform for modular, programmable personal computing. Explore the early Tasc experiments and help shape the specifications."
+  description="Try Tasc cartridges, run the Rust and TinyGo cores in your browser and test trusted WebAssembly apps in local QEMU."
 >
   <main id="main">
     <section class="frame hero" aria-labelledby="headline">
@@ -27,7 +27,7 @@ const repositories = [
         <h1 id="headline">One device. <br>Many identities.</h1>
         <p class="lead">The open personal computing platform.</p>
         <p class="sub">Open by design. Offline first. Modular by nature. Intelligent when needed.</p>
-        <div class="actions"><Action href="docs/">Try the experiment</Action><a href="#ecosystem">Explore the platform</a></div>
+        <div class="actions"><Action href="https://sim.tasc.run/">Open simulator</Action><a href="https://sim.tasc.run/core/">Try both cores</a></div>
       </div>
       <figure>
         <Artwork file="device.svg" alt="Concept drawing of a handheld device with a portrait display and compact keyboard." />
@@ -48,7 +48,16 @@ const repositories = [
       <h2 class="label" id="ecosystem">02 / Ecosystem</h2>
       <div>
         <p class="statement">Early development — establishing the foundations.</p>
-        <p>Today, you can check a small cartridge manifest on your computer. The IDs in the example stand for applications that do not ship with it. The repositories below describe the intended scope of each subsystem.</p>
+        <div class="columns trials">
+          <div>
+            <h3 class="label">In your browser</h3>
+            <p>Switch cartridges in the <a href="https://sim.tasc.run/">simulator</a> or run the <a href="https://sim.tasc.run/core/">Rust and TinyGo cores</a> as WebAssembly. Visit the <a href="https://registry.tasc.run/">registry preview</a> to see how a cartridge lists its apps.</p>
+          </div>
+          <div>
+            <h3 class="label">On your computer</h3>
+            <p><a href="https://docs.tasc.run/#firmware">Run the firmware locally</a> in QEMU with Rust or TinyGo. Install a trusted WebAssembly version of Notes, then <a href="https://docs.tasc.run/#apps">update it</a> without rebuilding the firmware.</p>
+          </div>
+        </div>
         <ul class="repos">
           {repositories.map(repository => <RepositoryRow {...repository} />)}
         </ul>

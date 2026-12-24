@@ -1,0 +1,125 @@
+---
+import Action from '../components/Action.astro';
+import Arrow from '../components/Arrow.astro';
+import Artwork from '../components/Artwork.astro';
+import StatusLabel from '../components/StatusLabel.astro';
+import Site from '../layouts/Site.astro';
+
+const canonical = 'https://registry.tasc.run/';
+const files = import.meta.glob<string>('/public/registry/**/*.json', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+});
+const index: { experimental: boolean; cartridges: { id: string; manifest: string }[] } =
+  JSON.parse(files['/public/registry/index.json']);
+const cartridges = index.cartridges.map(({ id, manifest }) => {
+  const source = files['/public/registry/' + manifest];
+  const data: { id: string; format: string; applications: string[] } = JSON.parse(source);
+  if (data.id !== id || manifest !== 'cartridges/' + id + '.json') {
+    throw new Error('Registry entry does not match cartridge ' + id);
+  }
+  const name = id.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+  return { ...data, manifest, name, source: source.trim() };
+});
+const sample = cartridges[0];
+---
+<Site
+  title="Registry — Tasc"
+  description="Read the Tasc cartridge catalog, inspect the application IDs in each JSON manifest and verify the examples offline."
+  canonical={canonical}
+>
+  <main class="frame" id="main">
+    <header class="intro">
+      <div>
+        <StatusLabel>{index.experimental ? 'Experimental catalog' : 'Cartridge catalog'}</StatusLabel>
+        <h1>Registry</h1>
+        <p class="lead">What goes in a cartridge?</p>
+        <p class="sub">A cartridge is an ordered list of application IDs. Explore a sample manifest, read the JSON and check it on your own computer.</p>
+        <div class="actions">
+          <Action href="#catalog">Browse cartridges</Action>
+          <a href={canonical + 'index.json'}>Open index.json <Arrow /></a>
+        </div>
+      </div>
+      <figure aria-hidden="true">
+        <Artwork file="identity/registry.svg" alt="" />
+        <figcaption class="label"><span>Catalog index</span><span>{String(cartridges.length).padStart(2, '0')} {cartridges.length === 1 ? 'entry' : 'entries'}</span></figcaption>
+      </figure>
+    </header>
+    <section class="block" aria-labelledby="catalog">
+      <h2 class="label" id="catalog">01 / Cartridges</h2>
+      <div class="entries">
+        {cartridges.map(item => (
+          <article>
+            <h3 class="statement">{item.name}</h3>
+            <div class="manifest">
+              <div>
+                <p class="label">Application order</p>
+                <ol>
+                  {item.applications.map((id, i) => (
+                    <li><span class="label" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><code>{id}</code></li>
+                  ))}
+                </ol>
+              </div>
+              <div>
+                <p class="label">{item.format}</p>
+                <pre tabindex="0" aria-label={item.name + ' manifest'}><code>{item.source}</code></pre>
+                <a href={canonical + item.manifest}>Open {item.id}.json <Arrow /></a>
+              </div>
+            </div>
+          </article>
+        ))}
+        <p class="note">These IDs describe a selection. The manifest contains no executable code and grants no permissions. To try the apps together, choose Essential in the <a href="https://sim.tasc.run/">browser simulator</a>.</p>
+      </div>
+    </section>
+    <section class="block" aria-labelledby="verify">
+      <h2 class="label" id="verify">02 / Verify offline</h2>
+      <div>
+        <p class="statement">Read the manifest with Core.</p>
+        <p>Check out <a href="https://github.com/tasc-run/core">Core</a> and <a href="https://github.com/tasc-run/registry">Registry</a> side by side. From their parent directory, use Node.js 22.23.4 or newer. The inspector runs offline.</p>
+        <pre tabindex="0" aria-label="Inspect the cartridge"><code>node core/src/inspect.mjs registry/{sample.manifest}</code></pre>
+        <p>The expected output preserves the order of the IDs.</p>
+        <samp>{sample.id}: {sample.applications.join(', ')}</samp>
+        <p>The <a href="https://docs.tasc.run/#apps">App Manager walkthrough</a> uses a separate <code>.tasc</code> file with the same example name. Each package carries a single WebAssembly module for the local firmware. This catalog distributes only the JSON examples.</p>
+        <div class="actions">
+          <Action href="https://docs.tasc.run/#cartridges">Cartridge guide</Action>
+          <a href="https://specs.tasc.run/">Read the drafts <Arrow /></a>
+        </div>
+      </div>
+    </section>
+  </main>
+</Site>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: clamp(2rem, 7vw, 6rem);
+    align-items: center;
+    padding-block: clamp(3rem, 6vw, 6rem);
+  }
+  .sub { max-width: 48ch }
+  figure { width: min(100%, 19rem); justify-self: center }
+  figcaption { border-top: 1px solid var(--line) }
+  .block { grid-template-columns: minmax(0, 22fr) minmax(0, 73fr); overflow-wrap: anywhere }
+  h3 { margin-top: 0 }
+  article + article { border-top: 1px solid var(--line); padding-top: 2rem; margin-top: 2rem }
+  .manifest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 6% }
+  .manifest .label { color: var(--muted) }
+  ol { padding: 0; margin: .8rem 0 0; list-style: none }
+  li { border-top: 1px solid var(--line); display: flex; align-items: center; gap: 1.25rem; min-height: var(--ui-row) }
+  li code { font-size: 1.1rem }
+  .manifest pre { margin-top: .8rem }
+  .manifest a { font-size: var(--ui-font) }
+  pre { margin: 1.4rem 0; font-size: .92rem; border-left: .24rem solid var(--signal) }
+  .note { margin-top: 2.25rem; color: var(--muted) }
+  samp { display: block; padding: 1rem 0; margin-bottom: 1.5rem; border-bottom: 1px solid var(--line); font: .9rem/1.5 var(--mono) }
+  @media (max-width: 860px) {
+    .block, .manifest { grid-template-columns: minmax(0, 1fr); gap: 1.5rem }
+    .intro { display: block; position: relative; padding-block: 2rem 2.5rem }
+    .intro :global(.status), h1 { max-width: 78% }
+    figure { position: absolute; top: 2rem; right: 0; width: clamp(3.2rem, 16vw, 8rem) }
+    figcaption { display: none }
+    pre { padding: .9rem; font-size: .9rem }
+  }
+</style>

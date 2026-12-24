@@ -11,7 +11,7 @@ const tile = repo === '.github' ? 'community' : repo;
 const name = tile[0].toUpperCase() + tile.slice(1);
 ---
 <li>
-  <a href={`https://github.com/tasc-run/${repo}`}>
+  <a href={`https://${tile}.tasc.run/`}>
     <Artwork file={`identity/${tile}.svg`} alt="" />
     <strong>{name}</strong>
     <span>{summary}</span>

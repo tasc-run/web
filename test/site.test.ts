@@ -9,7 +9,7 @@ for (const path of ['index.html', 'docs/index.html']) {
   const page = new URL(path, root);
   const html = read(page);
   test(path + ' links to its public URL and licensing information', () => {
-    const canonical = path === 'index.html' ? 'https://tasc.run/' : 'https://tasc.run/docs/';
+    const canonical = path === 'index.html' ? 'https://tasc.run/' : 'https://docs.tasc.run/';
     assert.ok(html.includes('rel="canonical" href="' + canonical + '"'));
     assert.ok(html.includes('href="https://github.com/tasc-run/web#license"'));
   });
@@ -24,7 +24,7 @@ for (const path of ['index.html', 'docs/index.html']) {
 
   test(path + ' local resources and fragments resolve inside dist/', () => {
     for (const [, target] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
-      const url = new URL(target, page);
+      const url = target.startsWith('/') ? new URL('.' + target, root) : new URL(target, page);
       if (url.protocol === 'https:') continue;
       assert.ok(url.href.startsWith(root.href), target);
       if (url.pathname.endsWith('/')) url.pathname += 'index.html';
@@ -38,11 +38,11 @@ test('each ecosystem link pairs the correct decorative tile with a visible title
   const html = read(new URL('index.html', root));
   const list = html.match(/<ul class="repos">([\s\S]*?)<\/ul>/)?.[1];
   assert.ok(list, 'Missing repository list');
-  const links = [...list.matchAll(/<a href="https:\/\/github\.com\/tasc-run\/([^"]+)">([\s\S]*?)<\/a>/g)];
-  const expected = new Set(['core', 'specs', 'registry', 'gateway', 'link', 'web', 'workspace', '.github']);
+  const links = [...list.matchAll(/<a href="https:\/\/([a-z]+)\.tasc\.run\/">([\s\S]*?)<\/a>/g)];
+  const expected = new Set(['core', 'specs', 'registry', 'gateway', 'link', 'web', 'workspace', 'community']);
   for (const [, repo, body] of links) {
     assert.ok(expected.delete(repo), 'Unexpected or duplicate repository ' + repo);
-    const tile = repo === '.github' ? 'community' : repo;
+    const tile = repo;
     const art = body.match(/<svg class="artwork"[^>]+>/)?.[0];
     assert.ok(art, repo);
     assert.ok(art.includes('data-asset="identity/' + tile + '.svg"'), repo);
@@ -94,18 +94,54 @@ test('the static output preserves the offline guide and needs no client framewor
   for (const path of ['index.html', 'docs/index.html']) {
     const html = read(new URL(path, root));
     assert.deepEqual([...html.matchAll(/<script\b[^>]*src="([^"]+)"/g)].map(match => match[1]),
-      [path === 'index.html' ? 'theme.js' : '../theme.js']);
+      ['/theme.js']);
     assert.doesNotMatch(html, /<astro-island\b/);
-    assert.match(html, /href="(?:\.\.\/)?components\.css"/);
+    for (const asset of ['components.css', 'style.css', 'symbol.svg']) {
+      assert.ok(html.includes('href="/' + asset + '"'), asset + ' must resolve at the root of each host');
+    }
   }
   const doc = read(new URL('docs/index.html', root));
-  const commands = [...doc.matchAll(/<pre\b[^>]*><code>([^<]+)<\/code><\/pre>/g)];
-  assert.deepEqual(commands.map(match => match[1].split('\n').length), [3, 2]);
+  const commands = [...doc.matchAll(/<pre\b[^>]*><code>([^<]+)<\/code><\/pre>/g)].map(match => match[1]);
+  assert.deepEqual(commands, [
+    ['core', 'specs', 'registry', 'workspace'].map(repo => 'git clone https://github.com/tasc-run/' + repo + '.git').join('\n'),
+    'node core/simulator/server.ts',
+    'pnpm --dir workspace firmware:screen',
+    'pnpm --dir workspace firmware:screen --core tinygo',
+    'pnpm --dir workspace app:examples\npnpm --dir workspace app:inspect ../core/firmware/build/examples/field-notes-v1.tasc',
+    'node core/src/inspect.mjs --vectors specs/cartridges/vectors.json\nnode core/src/inspect.mjs registry/cartridges/field-notes.json',
+    'pnpm --dir workspace firmware:test',
+  ]);
   assert.match(doc, /field-notes: notes, clock/);
 });
 
+test('public entry points distinguish the browser simulator, registry preview and local firmware', () => {
+  const home = read(new URL('index.html', root));
+  const doc = read(new URL('docs/index.html', root));
+  for (const html of [home, doc]) {
+    for (const host of ['tasc.run', 'sim.tasc.run', 'sim.tasc.run/core', 'registry.tasc.run']) {
+      assert.ok(html.includes('href="https://' + host + '/"'), host);
+    }
+    assert.doesNotMatch(html, /href="https?:\/\/127\.0\.0\.1/);
+    assert.match(html, /registry preview/i);
+    assert.match(html, /QEMU/);
+  }
+  assert.ok(home.includes('href="https://docs.tasc.run/"'));
+  for (const [, id] of home.matchAll(/href="https:\/\/docs\.tasc\.run\/#([^"]+)"/g)) {
+    assert.ok(doc.includes('id="' + id + '"'), 'Missing guide section ' + id);
+  }
+  assert.match(doc, /Use trusted files only/);
+  assert.match(doc, /browser-only note of up to 512 UTF-8 bytes/);
+  assert.match(doc, /The emulator runs locally/);
+  for (const host of ['core', 'specs', 'registry', 'gateway', 'link', 'web', 'workspace', 'community', 'lab']) {
+    assert.ok(doc.includes('href="https://' + host + '.tasc.run/"'), host);
+  }
+  assert.match(doc, /tasc\.notes\.v0/);
+  assert.match(doc, /first-board protocol/);
+  assert.match(doc, /field-notes-v2\.tasc/);
+});
+
 test('link arrows are monochrome vectors independent of emoji font support', () => {
-  for (const [file, count] of [['index.html', 11], ['docs/index.html', 2]] as const) {
+  for (const [file, count] of [['index.html', 11], ['docs/index.html', 3]] as const) {
     const html = read(new URL(file, root));
     assert.doesNotMatch(html, /[↗→]/u);
     const arrows = [...html.matchAll(/<svg class="arrow"[^>]*>[^]*?<\/svg>/g)];

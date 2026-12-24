@@ -6,11 +6,12 @@ import ThemeSelect from '../components/ThemeSelect.astro';
 interface Props {
   title: string;
   description: string;
+  canonical?: string;
 }
 
-const { title, description } = Astro.props;
-const home = Astro.url.pathname === '/';
-const base = home ? '' : '../';
+const { title, description, canonical = new URL(Astro.url.pathname, Astro.site).href } = Astro.props;
+const home = 'https://tasc.run/';
+const docs = 'https://docs.tasc.run/';
 ---
 <!doctype html>
 <html lang="en">
@@ -19,21 +20,22 @@ const base = home ? '' : '../';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <title>{title}</title>
-    <link rel="canonical" href={new URL(home ? '/' : '/docs/', Astro.site)} />
+    <link rel="canonical" href={canonical} />
     <meta name="description" content={description} />
-    <link rel="icon" href={base + 'symbol.svg'} type="image/svg+xml" />
-    <script is:inline src={base + 'theme.js'}></script>
-    <link rel="stylesheet" href={base + 'components.css'} />
-    <link rel="stylesheet" href={base + 'style.css'} />
+    <link rel="icon" href="/symbol.svg" type="image/svg+xml" />
+    <script is:inline src="/theme.js"></script>
+    <link rel="stylesheet" href="/components.css" />
+    <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="frame bar">
-      <a class="brand" href={base || './'}>
+      <a class="brand" href={home}>
         <Artwork file="wordmark.svg" alt="tasc." />
       </a>
       <nav aria-label="Main">
-        {home ? <a href="docs/">Docs</a> : <a href={base}>Home</a>}
+        {canonical !== home && <a href={home}>Home</a>}
+        {canonical !== docs && <a href={docs}>Docs</a>}
         <a href="https://github.com/tasc-run/specs/blob/main/docs/roadmap.md">Roadmap</a>
         <a href="https://github.com/tasc-run">GitHub <Arrow /></a>
       </nav>

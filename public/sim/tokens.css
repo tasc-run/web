@@ -1,0 +1,10 @@
+:root {
+    --face:Helvetica Neue, Helvetica, Arial, sans-serif;--control:44px;--radius:3px;
+    --inset:14px;--chevron:14px;
+    --ring:2px;--offset:3px;
+    color-scheme:light;--paper:#f7f6ef;--ink:#303638;--accent:#ff5626;--muted:#4a504e;--line:#c4c5bd;--focus:#a72a00;
+  }
+  :root[data-theme="dark"] {color-scheme:dark;--paper:#303638;--ink:#f7f6ef;--accent:#ff5626;--muted:#c0c5bf;--line:#5e6566;--focus:#ff805a;}
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="system"] {color-scheme:dark;--paper:#303638;--ink:#f7f6ef;--accent:#ff5626;--muted:#c0c5bf;--line:#5e6566;--focus:#ff805a;}
+  }

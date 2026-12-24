@@ -1,0 +1,27 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import config from '../cloudflare.config.ts';
+
+const targets = config.worker.domains.map(host => [host + '/', host === 'tasc.run' ? 'index.html' : host.split('.')[0] + '/index.html']);
+targets.push(['tasc.run/docs/', 'docs/index.html'], ['sim.tasc.run/core/', 'sim/core/index.html'],
+  ['registry.tasc.run/index.json', 'registry/index.json'], ['registry.tasc.run/cartridges/field-notes.json', 'registry/cartridges/field-notes.json']);
+for (const path of ['wasm/tinygo.wasm', 'wasm/rust.wasm', 'app.js', 'model.js', 'wasm/driver.js', 'core/screen.js', 'style.css', 'tokens.css']) {
+  targets.push(['sim.tasc.run/' + path, 'sim/' + path]);
+}
+const release = process.env.GITHUB_SHA ?? 'local';
+await Promise.all(targets.map(async ([target, path]) => {
+  const expected = readFileSync(join(import.meta.dirname, '../dist', path));
+  for (let attempt = 0; attempt < 15; attempt++) {
+    try {
+      const res = await fetch('https://' + target + '?release=' + release, { redirect: 'error', signal: AbortSignal.timeout(10000) });
+      if (!res.ok) throw Error('HTTP ' + res.status);
+      if (path.endsWith('.wasm') && !res.headers.get('content-type')?.startsWith('application/wasm')) throw Error('Wrong Wasm MIME');
+      if (!expected.equals(Buffer.from(await res.arrayBuffer()))) throw Error('Unexpected contents');
+      console.log('Verified', target);
+      return;
+    } catch (error) {
+      if (attempt === 14) throw Error(target + ' · ' + error.message);
+      await new Promise(resolve => setTimeout(resolve, 4000));
+    }
+  }
+}));

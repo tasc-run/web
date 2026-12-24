@@ -1,0 +1,9 @@
+{
+  "experimental": true,
+  "cartridges": [
+    {
+      "id": "field-notes",
+      "manifest": "cartridges/field-notes.json"
+    }
+  ]
+}

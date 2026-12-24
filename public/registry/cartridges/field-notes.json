@@ -1,0 +1,5 @@
+{
+  "format": "tasc.cartridge.v0",
+  "id": "field-notes",
+  "applications": ["notes", "clock"]
+}

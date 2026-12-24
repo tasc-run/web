@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import config from '../cloudflare.config.ts';
+
+const read = (file: string) => readFileSync(join(import.meta.dirname, '..', 'dist', file));
+const rules = JSON.parse(readFileSync(new URL('../infra/rewrite.json', import.meta.url), 'utf8'));
+const domains = new Set(config.worker.domains);
+
+test('one distinct static entry point per public Worker domain', () => {
+  assert.equal(domains.size, 12);
+  for (const host of domains) {
+    const dir = host === 'tasc.run' ? '' : host.split('.')[0];
+    if (dir) assert.ok(rules[0].expression.includes('"' + host + '"'));
+    const html = read(join(dir, 'index.html')).toString();
+    assert.ok(html.includes('rel="canonical" href="https://' + host + '/"'), host);
+    for (const [, href] of html.matchAll(/href="(https:\/\/[\w.-]+\.tasc\.run\/[^"]*)"/g)) {
+      const url = new URL(href);
+      assert.ok(domains.has(url.hostname), href);
+      const target = url.hostname.split('.')[0] + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : '');
+      const asset = read(target);
+      if (url.hash) assert.ok(asset.includes('id="' + url.hash.slice(1) + '"'), href);
+    }
+  }
+  for (const host of ['www.tasc.run', 'inbox.tasc.run']) {
+    assert.ok(!domains.has(host) && !rules[0].expression.includes(host));
+  }
+});
+
+test('both browser engines instantiate from the public build', async () => {
+  const page = read('sim/core/index.html').toString();
+  assert.ok(page.includes('wasm-unsafe-eval') && page.includes('src="./screen.js"'));
+  for (const [which, kind] of ['rust', 'tinygo'].entries()) {
+    const module = await WebAssembly.compile(new Uint8Array(read('sim/wasm/' + kind + '.wasm')));
+    const { exports } = await WebAssembly.instantiate(module, {env: {abort() { throw Error('abort'); }}});
+    if (typeof exports._initialize === 'function') exports._initialize();
+    assert.equal((exports.tasc_identity as () => number)(), which + 1);
+    assert.equal(typeof exports.tasc_step, 'function');
+  }
+  for (const file of ['app.js', 'model.js', 'core/screen.js', 'wasm/driver.js']) {
+    assert.doesNotMatch(read('sim/' + file).toString(), /from ['"][^'"]+\.ts['"]/);
+  }
+  const catalog = JSON.parse(read('registry/index.json').toString());
+  for (const { id, manifest } of catalog.cartridges) {
+    assert.equal(JSON.parse(read('registry/' + manifest).toString()).id, id);
+  }
+});

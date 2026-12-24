@@ -1,0 +1,16 @@
+[
+  {
+    "ref": "tasc_public_subdomains",
+    "description": "Route Tasc public hostnames to tested static directories",
+    "expression": "(http.host in {\"docs.tasc.run\" \"sim.tasc.run\" \"lab.tasc.run\" \"core.tasc.run\" \"specs.tasc.run\" \"registry.tasc.run\" \"link.tasc.run\" \"gateway.tasc.run\" \"workspace.tasc.run\" \"web.tasc.run\" \"community.tasc.run\"} and http.request.uri.path eq \"/\") or (http.host eq \"sim.tasc.run\") or (http.host eq \"registry.tasc.run\" and (http.request.uri.path eq \"/index.json\" or starts_with(http.request.uri.path, \"/cartridges/\")))",
+    "action": "rewrite",
+    "action_parameters": {
+      "uri": {
+        "path": {
+          "expression": "concat(\"/\", strip_suffix(http.host, \".tasc.run\"), http.request.uri.path)"
+        }
+      }
+    },
+    "enabled": true
+  }
+]
