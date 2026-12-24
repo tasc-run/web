@@ -21,7 +21,7 @@ Run `pnpm test` for a clean build and tests against the generated HTML, links, a
 
 [The public site](https://tasc.run) serves this static output through Cloudflare Workers Static Assets. [The guide](https://tasc.run/docs/) has its own page. The `www` hostname redirects to the apex and preserves paths and query strings.
 
-Each push to `main` starts the [production workflow](../.github/workflows/production.yml). GitHub Actions installs the locked dependencies and runs `pnpm test`, including Astro’s build. If the tests pass, `npx --yes cf@1.1.0 deploy ./dist` publishes that same output using [the Worker configuration](../cloudflare.config.ts). The final step compares both public pages with the tested HTML.
+Each push to `main` starts the [production workflow](../.github/workflows/production.yml). GitHub Actions installs the locked dependencies and runs `pnpm test`, including Astro’s build. If the tests pass, `cf workers versions create ./dist` uploads the tested output using [the Worker configuration](../cloudflare.config.ts). The workflow matches the upload to the run and commit before activating it with `cf workers deployments create`. The final step compares both public pages with the tested HTML.
 
 The GitHub environment `production` accepts only `main`. Its Cloudflare credential is scoped to the existing `tasc-web` Worker and exposed only to the deploy step. Manage domain changes separately. Check the [workflow history](https://github.com/tasc-run/web/actions/workflows/production.yml) for the commit and the first failing step before retrying a release.
 

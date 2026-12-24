@@ -32,7 +32,18 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx --yes cf@1.1.0 deploy ./dist
+        shell: bash
+        run: |
+          cf_cli() { npx --yes cf@1.1.0 "$@"; }
+          tag="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          cf_cli workers versions create ./dist --tag "$tag" --message "$GITHUB_SHA"
+          # Select this run's upload, even if another version was created meanwhile.
+          versions=$(cf_cli workers versions list --worker tasc-web | jq -ce \
+            --arg tag "$tag" --arg sha "$GITHUB_SHA" '
+              [.[] | select(.annotations["workers/tag"] == $tag and .annotations["workers/message"] == $sha)]
+              | if length == 1 then [{version_id: .[0].id, percentage: 100}]
+                else error("Expected one matching upload") end')
+          cf_cli workers deployments create --worker tasc-web --strategy percentage --versions "$versions"
       - name: Compare live pages with the tested build
         shell: bash
         run: |
