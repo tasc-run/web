@@ -31,6 +31,11 @@ test('one distinct static entry point per public Worker domain', () => {
 test('both browser engines instantiate from the public build', async () => {
   const page = read('sim/core/index.html').toString();
   assert.ok(page.includes('wasm-unsafe-eval') && page.includes('src="./screen.js"'));
+  assert.ok(page.includes('href="../TascTerminal-Regular.ttf"'));
+  assert.equal(read('sim/TascTerminal-Regular.ttf').readUInt32BE(), 0x00010000);
+  const ui = await WebAssembly.instantiate(new Uint8Array(read('sim/wasm/ui.wasm')));
+  assert.equal(typeof ui.instance.exports.ui_notes, 'function');
+  assert.deepEqual(WebAssembly.Module.imports(ui.module), []);
   for (const [which, kind] of ['rust', 'tinygo'].entries()) {
     const module = await WebAssembly.compile(new Uint8Array(read('sim/wasm/' + kind + '.wasm')));
     const { exports } = await WebAssembly.instantiate(module, {env: {abort() { throw Error('abort'); }}});
@@ -38,7 +43,7 @@ test('both browser engines instantiate from the public build', async () => {
     assert.equal((exports.tasc_identity as () => number)(), which + 1);
     assert.equal(typeof exports.tasc_step, 'function');
   }
-  for (const file of ['app.js', 'model.js', 'keyboard.js', 'core/screen.js', 'wasm/driver.js']) {
+  for (const file of ['app.js', 'model.js', 'keyboard.js', 'core/display.js', 'core/scale.js', 'caret.js', 'wasm/ui.js', 'core/screen.js', 'wasm/driver.js']) {
     assert.doesNotMatch(read('sim/' + file).toString(), /from ['"][^'"]+\.ts['"]/);
   }
   const catalog = JSON.parse(read('registry/index.json').toString());

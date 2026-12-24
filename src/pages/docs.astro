@@ -51,6 +51,9 @@ const topics = [
           <p>The <a href="https://github.com/tasc-run/core/tree/main/simulator">TypeScript simulator</a> stores the note, cartridge and theme in this browser when local storage is available. Reloading clears the timer. The simulator and the firmware below have separate storage.</p>
           <h3>Compare Rust and TinyGo</h3>
           <p>Open <a href="https://sim.tasc.run/core/">Core in the browser</a> to run WebAssembly builds of the two Core implementations. Explore Status, About and Notes. Write a note in Rust, then switch to TinyGo to read the same text.</p>
+          <h3>Try the native Notes screen</h3>
+          <p>Press <strong>N</strong>, type a few lines and change <strong>Notes text</strong> to 12, 14, 15 or 17 px. The title, status and buttons scale with the note. The default is 15 px. The browser and the firmware share the same 240 × 320 monochrome renderer and <a href="https://github.com/tasc-run/core/tree/main/firmware/fonts">Tasc Terminal</a> font.</p>
+          <p>Open <strong>Display</strong> to adjust the whole device. At <strong>1:1</strong>, a panel pixel uses one CSS pixel when space allows. To estimate physical size, select <strong>Calibrate</strong> and match the line to 47.04 mm with a ruler. Refresh speed and contrast still need testing on the T-Deck Pro.</p>
           <p>These two builds share one browser-only note of up to 512 UTF-8 bytes, separate from the cartridge simulator and your local firmware. The browser runs the Core directly. To test the ESP32-S3 firmware and App Manager, follow the <a href="#firmware">local QEMU guide</a>.</p>
         </section>
 
@@ -70,6 +73,7 @@ git clone https://github.com/tasc-run/workspace.git`}</code></pre>
           <h2 id="firmware">Firmware in QEMU</h2>
           <p>Start Docker Desktop or Docker Engine with a recent Docker Compose. The first run downloads the build tools and compiles the firmware. Allow several minutes and free disk space for the toolchain. The emulator runs locally. The <a href="https://lab.tasc.run/">Lab guide</a> covers the QEMU setup.</p>
           <pre tabindex="0" aria-label="Start the firmware monitor with Rust"><code>pnpm --dir workspace firmware:screen</code></pre>
+          <p>To compare Notes on Rust and TinyGo, run <code>pnpm --dir workspace firmware:ui</code>. It boots both cores on temporary flash and compares each complete frame with the browser renderer, including all four text sizes.</p>
           <p>Open <code>http://127.0.0.1:4178/</code>. The monitor reads the 240 × 320 monochrome display from the emulated firmware. Choose <strong>Open Notes</strong>, write a line, then select <strong>Save note</strong>. Restart the firmware and open Notes again to check the saved text.</p>
           <h3>Choose a Core</h3>
           <p>Rust is the reference implementation. Select <strong>TinyGo</strong> in the monitor to boot the experimental Core on the same virtual flash. You can also start it directly.</p>

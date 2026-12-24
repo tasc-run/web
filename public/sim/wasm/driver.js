@@ -17,12 +17,15 @@ function encode(text        ) {
   return bytes;
 }
 
-export async function startCore(kind          , storage                ) {
+export async function startCore(kind          , storage                , binary              ) {
   if (kind !== 'rust' && kind !== 'tinygo') throw Error('Unknown Core.');
   const url = new URL(kind === 'rust' ? './rust.wasm' : './tinygo.wasm', import.meta.url);
-  const response = await fetch(url);
-  if (!response.ok) throw Error('Could not load the WebAssembly Core.');
-  const { instance } = await WebAssembly.instantiate(await response.arrayBuffer(), {
+  if (!binary) {
+    const response = await fetch(url);
+    if (!response.ok) throw Error('Could not load the WebAssembly Core.');
+    binary = await response.arrayBuffer();
+  }
+  const { instance } = await WebAssembly.instantiate(binary, {
     env: { abort() { throw Error('Core stopped. Restart the simulator.'); } },
   });
   const wasm = instance.exports                          ;

@@ -1,6 +1,7 @@
 ---
 import Artwork from '../components/Artwork.astro';
 import Arrow from '../components/Arrow.astro';
+import Explore from '../components/Explore.astro';
 import ThemeSelect from '../components/ThemeSelect.astro';
 
 interface Props {
@@ -34,7 +35,8 @@ const docs = 'https://docs.tasc.run/';
         <Artwork file="wordmark.svg" alt="tasc." />
       </a>
       <nav aria-label="Main">
-        {canonical !== home && <a href={home}>Home</a>}
+        <Explore canonical={canonical} />
+        {canonical !== home && <a class="home" href={home}>Home</a>}
         {canonical !== docs && <a href={docs}>Docs</a>}
         <a href="https://github.com/tasc-run/specs/blob/main/docs/roadmap.md">Roadmap</a>
         <a href="https://github.com/tasc-run">GitHub <Arrow /></a>
@@ -49,3 +51,13 @@ const docs = 'https://docs.tasc.run/';
     </footer>
   </body>
 </html>
+<style is:global>
+  header.bar { position: relative }
+  header.bar nav { flex-wrap: wrap }
+  @media (max-width: 740px) {
+    header.bar nav { order: 1; width: 100%; justify-content: space-between }
+  }
+  @media (max-width: 380px) {
+    header.bar nav .home { display: none }
+  }
+</style>

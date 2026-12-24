@@ -32,7 +32,7 @@ export const subsystems: Subsystem[] = [
     setup: 'Check out Core and Workspace side by side. With Docker Compose running, use pnpm from the Workspace directory.',
     example: 'pnpm firmware:screen --core rust',
     result: 'Open 127.0.0.1:4178 in your browser. Save a note, choose TinyGo, then open Notes again. The new firmware reads the same virtual flash. Use App Manager to change the app independently of the Core.',
-    boundary: 'Browser Core runs the Rust and TinyGo logic as WebAssembly. Status, About and Notes run locally in your browser with separate storage from QEMU. The physical display, keyboard and power system of the LILYGO T-Deck Pro still need validation.',
+    boundary: 'Browser Core runs the Rust and TinyGo logic as WebAssembly. Notes shares its renderer and Tasc Terminal font with the firmware. Browser storage stays separate from QEMU. The physical display, keyboard and power system of the LILYGO T-Deck Pro still need validation.',
     links: [
       ['Boot the ESP32-S3 in QEMU', 'https://lab.tasc.run/'],
       ['Install a local app', docs + '#apps'],

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import './core/scale.js';
 import {
                             cartridges, isCartridge, homeItems, move, preferences,
   load, save, timer, durations, remaining, toggle, countdown,
