@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import './scale.js';
-import { connectDisplay } from './display.js';
+import { bindDisplaySize, connectDisplay } from './display.js';
 import { startCore,               } from '../wasm/driver.js';
 import { attachKeyboard } from '../keyboard.js';
 
@@ -148,4 +148,5 @@ document.addEventListener('keydown', event => {
   const key = new Map([['ArrowUp','up'], ['ArrowDown','down'], ['Enter','open']]).get(event.key);
   if (key) { event.preventDefault(); send(key); }
 });
+bindDisplaySize(() => display?.paint());
 void start('rust');

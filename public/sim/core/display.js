@@ -3,19 +3,11 @@ import { bindTextSize, caretAt, homeRows } from '../caret.js';
 
 import { createUI } from '../wasm/ui.js';
 
-export async function connectDisplay(canvas                   , editor                     ) {
-  const response = await fetch(new URL('../wasm/ui.wasm', import.meta.url));
-  if (!response.ok) throw Error('Could not load the native display.');
-  const render = await createUI(await response.arrayBuffer());
-  const ctx = canvas.getContext('2d') ;
-  const image = ctx.createImageData(240, 320);
-  const surface = document.getElementById('running') ;
-  const color = (token        ) => {
-    const hex = getComputedStyle(surface).getPropertyValue(token).trim();
-    return [1, 3, 5].map(i => Number.parseInt(hex.slice(i, i + 2), 16)).concat(255);
-  };
-  const textSize = document.getElementById('text-size')                     ;
-  let state            = { page: 'Splash', selection: 0, note: '', storage: false, identity: 0 };
+const textSize = document.getElementById('text-size')                     ;
+const surface = document.getElementById('running') ;
+
+export function bindDisplaySize(refresh            ) {
+  // Restore and bind the preference before waiting for the renderer download.
   bindTextSize(textSize, layout => {
     const rows = homeRows(layout.size);
     surface.style.setProperty('--toolbar', Math.max(44, layout.header) / 3.2 + '%');
@@ -26,8 +18,24 @@ export async function connectDisplay(canvas                   , editor          
     surface.style.setProperty('--body-size', layout.size / 2.4 + 'cqw');
     surface.style.setProperty('--title-size', layout.title / 2.4 + 'cqw');
     surface.style.setProperty('--caption-size', layout.caption / 2.4 + 'cqw');
-    paint();
+    refresh();
   });
+  textSize.disabled = false;
+}
+
+export async function connectDisplay(canvas                   , editor                     ) {
+  const ctx = canvas.getContext('2d') ;
+  const image = ctx.createImageData(240, 320);
+  const color = (token        ) => {
+    const hex = getComputedStyle(surface).getPropertyValue(token).trim();
+    return [1, 3, 5].map(i => Number.parseInt(hex.slice(i, i + 2), 16)).concat(255);
+  };
+  let state            = { page: 'Splash', selection: 0, note: '', storage: false, identity: 0 };
+  const response = await fetch(new URL('../wasm/ui.wasm', import.meta.url));
+  if (!response.ok) throw Error('Could not load the native display.');
+  const render = await createUI(await response.arrayBuffer());
+  paint();
+  surface.hidden = false;
   function paint() {
     const size = Number(textSize.value);
     const pixels = state.page === 'Notes' ? render({
