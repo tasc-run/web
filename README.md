@@ -10,7 +10,7 @@ The [Tasc website](https://tasc.run), [documentation](https://docs.tasc.run/), [
 
 **Early development — establishing the foundations.**
 
-Astro builds the main site, documentation, lab and eight project pages. The [browser Core mode](https://sim.tasc.run/core/) runs Rust and TinyGo as WebAssembly. Web hosts snapshots from Core and Registry. Notes stay in browser storage. ESP32-S3 emulation and installation of trusted Notes packages require local QEMU.
+Astro builds the main site, documentation, lab and eight project pages. The [browser Core mode](https://sim.tasc.run/core/) runs Rust and TinyGo as WebAssembly. Web hosts snapshots from Core and Registry. Notes stay in browser storage. Timer runs pinned Rust and Go packages with private browser storage. The Hardware lab uses virtual inputs. ESP32-S3 emulation and installation through App Manager require local QEMU.
 
 ## Development
 
@@ -33,7 +33,7 @@ Run `pnpm build` to generate `dist/` and `pnpm preview` to serve the built site.
 ## License
 
 Original Web code, tests and code examples are under [Apache 2.0](LICENSE).
-Simulator code and binaries under `public/sim/` come from [Core](https://github.com/tasc-run/core/tree/85e5d41/simulator) under [MPL 2.0](LICENSES/MPL-2.0.txt). See the [build instructions](https://github.com/tasc-run/core/tree/85e5d41/simulator/wasm). Original catalog metadata in `public/registry/` retains [Registry's CC0 dedication](https://github.com/tasc-run/registry#license). Brand assets remain reserved.
+Simulator code and binaries under `public/sim/` come from [Core](https://github.com/tasc-run/core/tree/0dc1f8cb646381498b8e76ea5218d34dc0329a35/simulator) under [MPL 2.0](LICENSES/MPL-2.0.txt). See the [build instructions](https://github.com/tasc-run/core/tree/0dc1f8cb646381498b8e76ea5218d34dc0329a35/simulator/wasm). The [Timer guests and build instructions](https://github.com/tasc-run/core/tree/0dc1f8cb646381498b8e76ea5218d34dc0329a35/experiments/timer-wasm) share this license. Original catalog metadata in `public/registry/` retains [Registry's CC0 dedication](https://github.com/tasc-run/registry#license). Brand assets remain reserved.
 The generated [UI stylesheet](public/components.css) carries
 [Core theme values](https://github.com/tasc-run/core/blob/main/src/themes.json)
 and [component metrics](https://github.com/tasc-run/core/blob/main/src/ui/components.json).

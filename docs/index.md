@@ -27,7 +27,7 @@ The GitHub environment `production` accepts only `main`. Its Cloudflare credenti
 
 ## Static snapshots and domains
 
-From a sibling Workspace checkout run `pnpm public:sync` to refresh the simulator from the allowlisted Core assets and copy the checked Registry JSON files. Review the diff and run `pnpm check`. Browser Core mode runs local WebAssembly. Lab is a guide to local QEMU. The deployment provisions no hosted emulator.
+From a sibling Workspace checkout run `pnpm public:sync` to refresh the simulator from the allowlisted Core assets and copy the checked Registry JSON files. Review the diff and run `pnpm check`. Browser Core mode runs local WebAssembly. Both Timer releases have content-versioned URLs. The loader verifies their pinned digests before instantiation. The Hardware lab simulates device conditions in the tab. Lab is a guide to local QEMU. The deployment provisions no hosted emulator.
 
 Use `node tools/verify-live.mjs` after building the release to compare all host entry points and the deployed simulator and catalog files. Domain changes are separate from CI. Owners should compare live DNS records, custom domains and URL Rewrite Rules with the tracked configuration, review `cf workers versions create ./dist --dry-run` and `cf workers triggers deploy --prebuilt --dry-run` and apply only the intended changes. Never replace an unrelated zone ruleset.
 
