@@ -19,7 +19,7 @@ function encode(text        ) {
 
 export async function startCore(kind          , storage                , binary              ) {
   if (kind !== 'rust' && kind !== 'tinygo') throw Error('Unknown Core.');
-  const url = new URL(kind === 'rust' ? './rust.wasm' : './tinygo.wasm', import.meta.url);
+  const url = new URL(kind === 'rust' ? './rust.wasm?v=066185c375904378' : './tinygo.wasm?v=708e8bf91f12c88a', import.meta.url);
   if (!binary) {
     const response = await fetch(url);
     if (!response.ok) throw Error('Could not load the WebAssembly Core.');

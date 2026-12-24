@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import config from '../cloudflare.config.ts';
 
@@ -11,9 +12,12 @@ for (const path of ['TascTerminal-Regular.ttf', 'wasm/ui.wasm', 'wasm/tinygo.was
 const release = process.env.GITHUB_SHA ?? 'local';
 await Promise.all(targets.map(async ([target, path]) => {
   const expected = readFileSync(join(import.meta.dirname, '../dist', path));
+  const query = path.endsWith('.wasm')
+    ? '?v=' + createHash('sha256').update(expected).digest('hex').slice(0, 16)
+    : '?release=' + release;
   for (let attempt = 0; attempt < 15; attempt++) {
     try {
-      const res = await fetch('https://' + target + '?release=' + release, { redirect: 'error', signal: AbortSignal.timeout(10000) });
+      const res = await fetch('https://' + target + query, { redirect: 'error', signal: AbortSignal.timeout(10000) });
       if (!res.ok) throw Error('HTTP ' + res.status);
       if (path.endsWith('.wasm') && !res.headers.get('content-type')?.startsWith('application/wasm')) throw Error('Wrong Wasm MIME');
       if (!expected.equals(Buffer.from(await res.arrayBuffer()))) throw Error('Unexpected contents');

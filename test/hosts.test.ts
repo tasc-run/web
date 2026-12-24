@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import config from '../cloudflare.config.ts';
 
@@ -25,6 +26,15 @@ test('one distinct static entry point per public Worker domain', () => {
   }
   for (const host of ['www.tasc.run', 'inbox.tasc.run']) {
     assert.ok(!domains.has(host) && !rules[0].expression.includes(host));
+  }
+});
+
+test('the public simulator requests the matching revision of every Wasm binary', () => {
+  for (const kind of ['rust', 'tinygo', 'ui']) {
+    const bytes = read('sim/wasm/' + kind + '.wasm');
+    const version = createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+    const loader = read(kind === 'ui' ? 'sim/core/display.js' : 'sim/wasm/driver.js').toString();
+    assert.ok(loader.includes('/' + kind + '.wasm?v=' + version + "'"), kind);
   }
 });
 
