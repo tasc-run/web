@@ -10,7 +10,7 @@ export async function createUI(binary             ) {
   const input = new Uint8Array(ui.memory.buffer, ui.ui_input(), 513);
   const pixels = new Uint8Array(ui.memory.buffer, ui.ui_frame(), 240 * 320 / 8);
   // Return a borrowed view, valid until the next render on this instance.
-  return ({ text, saved, size = 15, start = text.length, end = text.length, writable = true, available = true }      ) => {
+  const notes = ({ text, saved, size = 15, start = text.length, end = text.length, writable = true, available = true }      ) => {
     if (text.length > 512 || controls.test(text) || !text.isWellFormed() ||
         !Number.isInteger(start) || !Number.isInteger(end) || start < 0 || start > end ||
         end > text.length || !text.slice(0, start).isWellFormed() || !text.slice(0, end).isWellFormed()) return;
@@ -23,4 +23,21 @@ export async function createUI(binary             ) {
       encoder.encode(text.slice(0, end)).length, flags, size);
     return pixels;
   };
+  // The firmware adapter supplies real readings. The browser only reports its own runtime.
+  function system(state           , size = 15, firmware                                     ) {
+    const page = ['Splash', 'Home', 'Status', 'About'].indexOf(state.page);
+    if (page < 0) throw Error('Expected a system page');
+    let detail = 0, target = 0;
+    if (firmware) {
+      const a = encoder.encode(firmware.detail + '\0'), b = encoder.encode(firmware.target + '\0');
+      if (a.length + b.length > input.length) throw Error('Invalid system details');
+      input.set(a);
+      input.set(b, a.length);
+      detail = input.byteOffset;
+      target = detail + a.length;
+    }
+    ui.ui_system(page, state.selection, size, state.identity, +state.storage, detail, target);
+    return pixels;
+  }
+  return Object.assign(notes, { system });
 }

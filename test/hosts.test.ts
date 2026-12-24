@@ -35,6 +35,11 @@ test('both browser engines instantiate from the public build', async () => {
   assert.equal(read('sim/TascTerminal-Regular.ttf').readUInt32BE(), 0x00010000);
   const ui = await WebAssembly.instantiate(new Uint8Array(read('sim/wasm/ui.wasm')));
   assert.equal(typeof ui.instance.exports.ui_notes, 'function');
+  assert.equal(typeof ui.instance.exports.ui_system, 'function');
+  const cartridge = read('sim/index.html').toString();
+  for (const screen of [page, cartridge]) assert.match(screen, /aria-label="System text size"/);
+  assert.match(cartridge, /href="\.\/cartridge\.css"/);
+  assert.match(read('sim/cartridge.css').toString(), /Tasc Terminal/);
   assert.deepEqual(WebAssembly.Module.imports(ui.module), []);
   for (const [which, kind] of ['rust', 'tinygo'].entries()) {
     const module = await WebAssembly.compile(new Uint8Array(read('sim/wasm/' + kind + '.wasm')));

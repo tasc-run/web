@@ -5,7 +5,7 @@ import config from '../cloudflare.config.ts';
 const targets = config.worker.domains.map(host => [host + '/', host === 'tasc.run' ? 'index.html' : host.split('.')[0] + '/index.html']);
 targets.push(['tasc.run/docs/', 'docs/index.html'], ['sim.tasc.run/core/', 'sim/core/index.html'],
   ['registry.tasc.run/index.json', 'registry/index.json'], ['registry.tasc.run/cartridges/field-notes.json', 'registry/cartridges/field-notes.json']);
-for (const path of ['TascTerminal-Regular.ttf', 'wasm/ui.wasm', 'wasm/tinygo.wasm', 'wasm/rust.wasm', 'app.js', 'model.js', 'keyboard.js', 'wasm/driver.js', 'core/display.js', 'core/scale.js', 'caret.js', 'wasm/ui.js', 'core/screen.js', 'style.css', 'tokens.css']) {
+for (const path of ['TascTerminal-Regular.ttf', 'wasm/ui.wasm', 'wasm/tinygo.wasm', 'wasm/rust.wasm', 'app.js', 'model.js', 'keyboard.js', 'wasm/driver.js', 'core/display.js', 'core/scale.js', 'caret.js', 'wasm/ui.js', 'core/screen.js', 'style.css', 'cartridge.css', 'tokens.css']) {
   targets.push(['sim.tasc.run/' + path, 'sim/' + path]);
 }
 const release = process.env.GITHUB_SHA ?? 'local';
