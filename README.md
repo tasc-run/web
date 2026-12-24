@@ -2,7 +2,7 @@
 
 # Tasc / Web
 
-Tasc public website and documentation, with a guide to running the first experiments locally.
+The [Tasc website](https://tasc.run) and [getting-started guide](https://tasc.run/docs/) explain how to run the first experiments locally.
 
 [Documentation](docs/index.md) · [Roadmap](https://github.com/orgs/tasc-run/projects/1) · [Discussions](https://github.com/tasc-run/.github/discussions) · [Contributing](https://github.com/tasc-run/.github/blob/main/CONTRIBUTING.md)
 
