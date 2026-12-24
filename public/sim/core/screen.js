@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import './scale.js';
-import { bindDisplaySize, connectDisplay } from './display.js';
+import { bindDisplay, connectDisplay } from './display.js';
 import { startCore,               } from '../wasm/driver.js';
 import { attachKeyboard } from '../keyboard.js';
 
@@ -11,23 +11,11 @@ const menu = [...document.querySelectorAll                   ('#menu button')];
 const editor = element('note')                       ;
 let display                                                        ;
 const resetKeyboard = attachKeyboard(editor, send);
-const picker = element('theme')                     ;
 const status = element('storage');
 let device                                                   ;
 let loading = false;
 let storage                     ;
 try { storage = window.localStorage; } catch { /* The Core reports unavailable storage. */ }
-const themeKey = 'tasc.core.theme';
-try { picker.value = storage?.getItem(themeKey) || 'system'; } catch { /* Keep system theme. */ }
-function theme() {
-  document.documentElement.dataset.theme = picker.value || 'system';
-  display?.paint();
-}
-picker.onchange = () => {
-  theme();
-  try { storage?.setItem(themeKey, picker.value); } catch { /* Session only. */ }
-};
-theme();
 
 function dirty() {
   return device?.state.page === 'Notes' && editor.value !== device.state.note;
@@ -67,8 +55,9 @@ function render(focus = false) {
   element('page').textContent = state.page;
   element('menu').hidden = !home;
   element('notes').hidden = state.page !== 'Notes';
+  element('display-settings').hidden = state.page !== 'Settings';
   const details = element('details');
-  details.hidden = home || state.page === 'Notes';
+  details.hidden = state.page !== 'Status' && state.page !== 'About';
   details.textContent = state.page === 'Status' ? name + ' Core. Runtime WebAssembly. Browser storage ' +
     (state.storage ? 'ready.' : 'unavailable.') : 'Tasc. Runtime WebAssembly. Target Browser.';
   for (const [i, item] of menu.entries()) {
@@ -105,8 +94,8 @@ async function start(kind          ) {
 
 function send(line        ) {
   if (!device || loading || !discard()) return;
-  if (device.state.page !== 'Home' && ['up', 'down', 'open'].includes(line)) return;
-  device.command(line);
+  if (!['Home', 'Settings'].includes(device.state.page) && ['up', 'down', 'open'].includes(line)) return;
+  device.command(line, display?.adjust);
   render(true);
 }
 
@@ -125,9 +114,14 @@ for (const item of choices) item.onclick = () => start(item.dataset.engine      
 for (const [index, item] of menu.entries()) {
   item.onclick = () => {
     if (!device || loading) return;
-    if (device.state.selection !== index) device.command((device.state.selection + 1) % 3 === index ? 'down' : 'up');
+    const distance = (index - device.state.selection + menu.length) % menu.length;
+    const steps = Math.min(distance, menu.length - distance);
+    for (let i = 0; i < steps; i++) device.command(steps === distance ? 'down' : 'up');
     send('open');
   };
+}
+for (const item of document.querySelectorAll                   ('[data-setting]')) {
+  item.onclick = () => send(item.dataset.setting );
 }
 for (const id of ['home', 'back']) button(id).onclick = () => send(id);
 button('restart').onclick = () => device ? send('reboot') : start('rust');
@@ -145,8 +139,10 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape') { event.preventDefault(); send('back'); return; }
   if (event.target === editor || event.metaKey || event.ctrlKey || event.altKey) return;
   if (event.key === 'Enter' && event.target instanceof Element && event.target.closest('button,a')) return;
-  const key = new Map([['ArrowUp','up'], ['ArrowDown','down'], ['Enter','open']]).get(event.key);
+  const key = device?.state.page === 'Settings' && event.key === 'ArrowLeft' ? 'left'
+    : device?.state.page === 'Settings' && event.key === 'ArrowRight' ? 'right'
+    : new Map([['ArrowUp','up'], ['ArrowDown','down'], ['Enter','open']]).get(event.key);
   if (key) { event.preventDefault(); send(key); }
 });
-bindDisplaySize(() => display?.paint());
+bindDisplay(() => display?.paint());
 void start('rust');

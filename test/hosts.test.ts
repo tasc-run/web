@@ -36,6 +36,11 @@ test('both browser engines instantiate from the public build', async () => {
   const ui = await WebAssembly.instantiate(new Uint8Array(read('sim/wasm/ui.wasm')));
   assert.equal(typeof ui.instance.exports.ui_notes, 'function');
   assert.equal(typeof ui.instance.exports.ui_system, 'function');
+  assert.equal(typeof ui.instance.exports.ui_settings, 'function');
+  assert.equal(typeof ui.instance.exports.ui_adjust, 'function');
+  assert.match(page, /<button>Settings<\/button>/);
+  for (const command of ['text-prev', 'text-next', 'theme-prev', 'theme-next'])
+    assert.ok(page.includes('data-setting="' + command + '"'));
   const cartridge = read('sim/index.html').toString();
   for (const screen of [page, cartridge]) assert.match(screen, /aria-label="System text size"/);
   assert.match(cartridge, /href="\.\/cartridge\.css"/);

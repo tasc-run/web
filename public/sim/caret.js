@@ -11,18 +11,28 @@ export const layoutFor = (size        ) => layouts.find(l => l.size === size) ??
 export function homeRows(size        ) {
   const { header } = layoutFor(size);
   const height = 26 + header / 2;
-  const step = height + 8;
-  return { top: Math.floor((320 - 2 * step - height) / 2), height, step };
+  const step = height + 4;
+  return { top: Math.floor((320 - 3 * step - height) / 2), height, step };
 }
 
-export function bindTextSize(select                   , change                                          ) {
+export function settingsRows(size        ) {
+  const { height } = homeRows(size);
+  const step = height + 32;
+  return { top: Math.floor((320 - step - height) / 2) + 10, height, step };
+}
+
+export function bindTextSize(select                   , change                                                          ) {
   const key = 'tasc.system.text-size.v1';
-  try { select.value = String(layoutFor(Number(localStorage.getItem(key))).size); } catch { /* Session only. */ }
+  let saved = true;
+  try { select.value = String(layoutFor(Number(localStorage.getItem(key))).size); } catch { saved = false; }
   select.addEventListener('change', () => {
-    try { localStorage.setItem(key, select.value); } catch { /* Session only. */ }
-    change(layoutFor(Number(select.value)));
+    try {
+      localStorage.setItem(key, select.value);
+      saved = localStorage.getItem(key) === select.value;
+    } catch { saved = false; }
+    change(layoutFor(Number(select.value)), saved);
   });
-  change(layoutFor(Number(select.value)));
+  change(layoutFor(Number(select.value)), saved);
 }
 
 // Tasc Terminal advances one cell per scalar. The DOM uses UTF-16.

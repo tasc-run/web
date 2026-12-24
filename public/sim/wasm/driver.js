@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Browser implementation of the caller side of firmware/main/core.h.
 
-const pages = ['Splash', 'Home', 'Status', 'About', 'Notes']         ;
+const pages = ['Splash', 'Home', 'Status', 'About', 'Notes', 'Settings']         ;
 
 const key = 'tasc.core.note.v1';
 const encoder = new TextEncoder();
@@ -50,7 +50,7 @@ export async function startCore(kind          , storage                , binary 
   function snapshot()            {
     const page = pages[bytes[state]];
     const selection = bytes[state + 1]                          ;
-    if (!page || selection > 2) throw Error('Invalid Core state.');
+    if (!page || selection > (page === 'Settings' ? 1 : 3)) throw Error('Invalid Core state.');
     return { identity, page, selection, storage: bytes[state + 2] === 1, note: textAt(state + 3) };
   }
 
@@ -71,12 +71,13 @@ export async function startCore(kind          , storage                , binary 
   reboot();
   return {
     get state() { return snapshot(); },
-    command(line        ) {
+    command(line        , adjust                                  ) {
       // Only save() can begin a write transaction.
       if (line.startsWith('write ') || line.startsWith('note ')) throw Error('Use the note editor.');
       const action = step(command, encode(line));
       if (action === restart) return reboot();
-      if (action !== show) throw Error('Command unavailable on this page.');
+      if (adjust && action >= 9 && action <= 12) adjust(action                 );
+      else if (action !== show) throw Error('Command unavailable on this page.');
       return snapshot();
     },
     save(text        ) {

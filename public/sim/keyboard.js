@@ -42,7 +42,8 @@ export function attachKeyboard(editor                     , navigate            
   const panel = document.getElementById('keyboard') ;
   const native = document.getElementById('native')                    ;
   const menu = document.getElementById('menu') ;
-  const inMenu = () => menu.getClientRects().length > 0;
+  const settings = document.getElementById('display-settings');
+  const inMenu = () => menu.getClientRects().length > 0 || !!settings?.getClientRects().length;
   const keys                      = [];
   let layer        = null;
 
@@ -83,7 +84,7 @@ export function attachKeyboard(editor                     , navigate            
     if (!editor.getClientRects().length) {
       if (key === 'Backspace') {
         document.getElementById('back') .click();
-      } else if (inMenu()) {
+      } else if (menu.getClientRects().length) {
         const items = [...menu.querySelectorAll('button')];
         const match = items.find(item => item.lastChild?.textContent?.toLowerCase().startsWith(text.toLowerCase()));
         match?.click();

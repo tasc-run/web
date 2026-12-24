@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 // This module adapts text input and the display buffer. All rasterization is in main/ui.c.
 
+export const themes = ['system', 'light', 'dark']         ;
+
 const encoder = new TextEncoder();
 const controls = /[\x00-\x09\x0b-\x1f\x7f-\x9f]/;
 
@@ -24,7 +26,12 @@ export async function createUI(binary             ) {
     return pixels;
   };
   // The firmware adapter supplies real readings. The browser only reports its own runtime.
-  function system(state           , size = 15, firmware                                     ) {
+  function system(state           , size = 15, firmware                                     ,
+                  display                                 ) {
+    if (state.page === 'Settings') {
+      ui.ui_settings(state.selection, size, themes.indexOf(display?.theme ?? 'system'), +(display?.saved === false));
+      return pixels;
+    }
     const page = ['Splash', 'Home', 'Status', 'About'].indexOf(state.page);
     if (page < 0) throw Error('Expected a system page');
     let detail = 0, target = 0;
@@ -39,5 +46,9 @@ export async function createUI(binary             ) {
     ui.ui_system(page, state.selection, size, state.identity, +state.storage, detail, target);
     return pixels;
   }
-  return Object.assign(notes, { system });
+  function adjust(action               , size        , theme       ) {
+    return action <= 10 ? { size: ui.ui_adjust(action, size), theme }
+      : { size, theme: themes[ui.ui_adjust(action, themes.indexOf(theme))] };
+  }
+  return Object.assign(notes, { system, adjust });
 }
