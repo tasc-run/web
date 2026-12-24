@@ -48,7 +48,8 @@ nav { margin-left: auto; gap: clamp(.8rem, 3vw, 2.5rem) }
 .theme select:hover { border-color: var(--focus) }
 nav a, .button, .repos a { text-decoration: none }
 nav a:hover, .repos a:hover strong { text-decoration: underline }
-.brand img { display: block; width: clamp(4rem, 9vw, 6.4rem); height: auto }
+.artwork { display: block; height: auto; color: var(--ink) }
+.brand .artwork { width: clamp(4rem, 9vw, 6.4rem) }
 .hero, .block, .columns { display: grid; gap: 5% }
 .hero { grid-template-columns: 54fr 44fr; align-items: center; padding-block: clamp(2rem, 4vw, 4.5rem); gap: 2% }
 .label, .manual h2 { font: 500 .72rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .055em }
@@ -73,7 +74,11 @@ h1 { font-size: clamp(2.5rem, 6.65vw, 5.35rem); line-height: .99; letter-spacing
 .arrow { flex: none; vertical-align: -.1em }
 .button .arrow, .repos .arrow { width: var(--ui-arrow); height: var(--ui-arrow) }
 .button:hover { text-decoration: underline; text-decoration-color: var(--signal) }
-figure img { width: 100%; height: auto; display: block }
+figure .artwork { width: 100%; --surface: var(--paper); --display: #303638 }
+html[data-theme="dark"] figure .artwork { --display: #272d2f }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) figure .artwork { --display: #272d2f }
+}
 figcaption { padding-top: .65rem; gap: .6rem; color: var(--muted) }
 .block { grid-template-columns: 22fr 73fr; padding-block: clamp(3rem, 7vw, 6rem); border-top: 1px solid var(--ink) }
 .block h2 { margin-top: .4rem }
@@ -82,7 +87,7 @@ figcaption { padding-top: .65rem; gap: .6rem; color: var(--muted) }
 p { max-width: 66ch }
 .repos { list-style: none; margin: 2.3rem 0 0; padding: 0 }
 .repos a { display: grid; grid-template-columns: calc(var(--ui-row) - var(--ui-row-gap)) minmax(7.5rem, 21%) minmax(0, 1fr) auto; align-items: center; min-height: var(--ui-row); border-top: var(--ui-stroke) solid var(--line); padding-block: .35rem; gap: var(--ui-row-gap) }
-.repos img { display: block; width: calc(var(--ui-row) - var(--ui-row-gap)); height: auto; color-scheme: inherit }
+.repos .artwork { width: calc(var(--ui-row) - var(--ui-row-gap)) }
 .repos strong { font-weight: 500; font-size: var(--ui-row-font) }
 .repos span { color: var(--muted) }
 .ink { color: var(--paper); background: var(--ink) }
@@ -104,7 +109,7 @@ pre { background: var(--ink); color: var(--paper); padding: 1.15rem; overflow-x:
   .hero figure { width: min(100%, 540px); justify-self: center }
   .actions { margin-top: 1.5rem }
   .repos a { grid-template-columns: calc(var(--ui-row) - var(--ui-row-gap)) minmax(0, 1fr) auto; gap: .2rem var(--ui-row-gap) }
-  .repos img { grid-row: 1 / 3 }
+  .repos .artwork { grid-row: 1 / 3 }
   .repos span { grid-area: 2 / 2 / 3 / 4; overflow-wrap: anywhere }
   .repos .arrow { grid-area: 1 / 3 }
   .label:not(.status) { font-size: .7rem }
@@ -118,5 +123,5 @@ pre { background: var(--ink); color: var(--paper); padding: 1.15rem; overflow-x:
   .bar, .actions { font-size: .8rem }
   .actions { gap: .95rem }
   .label:not(.status) { letter-spacing: .025em }
-  .brand img { width: 3.7rem }
+  .brand .artwork { width: 3.7rem }
 }

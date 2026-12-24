@@ -1,0 +1,34 @@
+---
+interface Props {
+  file: string;
+  alt: string;
+}
+
+const { file, alt } = Astro.props;
+// Only inline trusted artwork generated into public/ by the workspace.
+const files = import.meta.glob<string>(['/public/wordmark.svg', '/public/device.svg', '/public/identity/*.svg'], {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+});
+const source = files['/public/' + file];
+if (!source) throw new Error('Unknown artwork: ' + file);
+const parts = source.trim().match(/^<svg\b([^>]*)>([\s\S]*)<\/svg>$/);
+if (!parts) throw new Error('Invalid SVG: ' + file);
+const attrs = Object.fromEntries([...parts[1].matchAll(/([\w:-]+)="([^"]*)"/g)]
+  .map(([, key, value]) => [key, value]));
+delete attrs.role;
+if (file.startsWith('identity/')) attrs.width = attrs.height = '72';
+// Standalone SVGs have document-wide color rules. Inline copies use the page palette.
+const body = parts[2].replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, '');
+---
+<svg
+  class="artwork"
+  data-asset={file}
+  {...attrs}
+  role={alt ? 'img' : undefined}
+  aria-label={alt || undefined}
+  aria-hidden={alt ? undefined : 'true'}
+  focusable="false"
+  set:html={body}
+/>

@@ -1,4 +1,5 @@
 ---
+import Artwork from '../components/Artwork.astro';
 import Site from '../layouts/Site.astro';
 import StatusLabel from '../components/StatusLabel.astro';
 import Action from '../components/Action.astro';
@@ -29,7 +30,7 @@ const repositories = [
         <div class="actions"><Action href="docs/">Try the experiment</Action><a href="#ecosystem">Explore the platform</a></div>
       </div>
       <figure>
-        <img src="device.svg" alt="Concept drawing of a handheld device with a portrait display and compact keyboard." width="480" height="510">
+        <Artwork file="device.svg" alt="Concept drawing of a handheld device with a portrait display and compact keyboard." />
         <figcaption class="label"><span>Fig. 01 — Reference study</span><span>T-Deck Pro</span></figcaption>
       </figure>
     </section>

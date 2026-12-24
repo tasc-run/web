@@ -18,7 +18,7 @@ for (const path of ['index.html', 'docs/index.html']) {
     assert.match(html, /name="viewport"/);
     assert.equal(html.match(/<h1\b/g)?.length, 1);
     for (const [image] of html.matchAll(/<img\b[^>]*>/g)) {
-      assert.match(image, image.includes('src="identity/') ? / alt=""/ : / alt="[^"]+"/);
+      assert.match(image, / alt="[^"]+"/);
     }
   });
 
@@ -42,9 +42,10 @@ test('each ecosystem link pairs the correct decorative tile with a visible title
   for (const [, repo, body] of links) {
     assert.ok(expected.delete(repo), 'Unexpected or duplicate repository ' + repo);
     const tile = repo === '.github' ? 'community' : repo;
-    assert.ok(body.includes('src="identity/' + tile + '.svg"'), repo);
-    assert.match(body, /width="72" height="72"/);
-    assert.match(body, / alt=""/);
+    const art = body.match(/<svg class="artwork"[^>]+>/)?.[0];
+    assert.ok(art?.includes('data-asset="identity/' + tile + '.svg"'), repo);
+    assert.match(art, /width="72" height="72"/);
+    assert.match(art, /aria-hidden="true"/);
     assert.ok(body.includes('<strong>' + tile[0].toUpperCase() + tile.slice(1) + '</strong>'), repo);
   }
   assert.equal(expected.size, 0);
@@ -56,16 +57,31 @@ test('the experimental status and founding date are visible', () => {
   assert.ok(html.includes('Founded on December 23, 2026.'));
 });
 
-test('technical artwork and subsystem images follow the document color scheme', () => {
-  const page = read(new URL('index.html', root));
-  const images = [...page.matchAll(/<img src="([^"]+\.svg)"/g)].map(match => match[1]);
-  assert.equal(images.length, 10);
-  for (const file of images) {
-    const svg = read(new URL(file, root));
-    assert.match(svg, /prefers-color-scheme:\s*dark/, file);
-    assert.match(svg, /currentColor/, file);
-    assert.doesNotMatch(svg, /<pattern|url\(#grid\)|fill="null"/, file);
+test('all ten illustrations inherit the page palette, including the docs wordmark', () => {
+  for (const [file, count] of [['index.html', 10], ['docs/index.html', 1]]) {
+    const html = read(new URL(file, root));
+    const images = [...html.matchAll(/<svg class="artwork" data-asset="([^"]+)"[^>]*>[^]*?<\/svg>/g)];
+    assert.equal(images.length, count);
+    assert.doesNotMatch(html, /<img[^>]+src="[^"]+\.svg"/);
+    for (const [svg, asset] of images) {
+      const original = read(new URL(asset, root));
+      assert.ok(svg.includes(original.match(/<title>[^<]+<\/title>/)[0]), asset);
+      assert.match(svg, /currentColor/, asset);
+      assert.doesNotMatch(svg, /<style|prefers-color-scheme|<pattern|url\(#grid\)|fill="null"/, asset);
+      assert.match(svg, /focusable="false"/);
+    }
+    const logo = images.find(([, asset]) => asset === 'wordmark.svg')[0];
+    assert.match(logo, /role="img" aria-label="tasc\."/);
   }
+  const home = read(new URL('index.html', root));
+  assert.match(home, /role="img" aria-label="Concept drawing of a handheld device/);
+  assert.match(home, /fill="var\(--surface\)"/);
+  assert.match(home, /fill="var\(--display\)"/);
+  const css = read(new URL('style.css', root));
+  assert.match(css, /\.artwork \{[^}]*color: var\(--ink\)/);
+  assert.match(css, /figure \.artwork \{[^}]*--surface: var\(--paper\)/);
+  assert.match(css, /html\[data-theme="dark"\] figure \.artwork \{ --display: #272d2f/);
+  assert.match(css, /@media \(prefers-color-scheme: dark\) \{\s*html:not\(\[data-theme\]\) figure \.artwork/);
   assert.doesNotMatch(read(new URL('device.svg', root)), /<rect width="480" height="510"/);
 });
 

@@ -17,6 +17,12 @@ Open [the home page](http://127.0.0.1:4321/) and [the documentation](http://127.
 
 Run `pnpm test` for a clean build and tests against the generated HTML, links, artwork and preferences. Run `pnpm preview` to inspect that build. Use `pnpm exec astro preview stop` if Astro started a background preview. For static hosting, build with `pnpm build` and publish the contents of `dist/`. Files under `public/` are copied into that build as assets.
 
+## Production
+
+[The public site](https://tasc.run) serves this static output through Cloudflare Workers Static Assets. [The guide](https://tasc.run/docs/) has its own page. The `www` hostname redirects to the apex and preserves paths and query strings.
+
+The production build runs `pnpm test` on `main`, including Astro’s build. Only after a successful run should the deploy step run `npx --yes cf@1.1.0 deploy ./dist` using [the Worker configuration](../cloudflare.config.ts). This uses the tested assets without a second build. Keep credentials outside the repository. Check the current connection and release status in [the bootstrap report](https://github.com/tasc-run/workspace/blob/main/BOOTSTRAP_REPORT.md).
+
 ## Shared controls
 
 The [layout](../src/layouts/Site.astro) loads the theme initializer before the CSS. It shares the header, navigation, native selector and footer across both pages. The [components](../src/components/) implement the theme selector, action, list row and status label in accessible HTML. The [Core control definitions](https://github.com/tasc-run/core/blob/main/src/ui/components.json) supply the geometry, fonts, focus rules and color roles. The Core SVGs show host-side designs for the future device. Browser input and embedded input have different implementations.
@@ -42,4 +48,4 @@ Edit the Astro pages and components under `src/` and the layout styles in `publi
 
 The tests cover local links, image alternatives, page structure, theme preferences and contrast. Check external URLs separately and run the documentation example against the current Core, Specs and Registry checkouts before publishing.
 
-The device drawing, wordmark and subsystem images inherit the selected color scheme through their SVG styles. The diagram has no background plate. Check both manual modes against the opposite OS setting, and inspect the diagram and accent marks at narrow widths. Edit the device drawing in this repository. Regenerate the subsystem images and wordmark from Workspace.
+Astro embeds the trusted SVG paths at build time. The device drawing, wordmark and subsystem images use the page palette directly, including on mobile Safari. The standalone artwork preserves its own theme for independent viewing. The diagram has no background plate. Check both manual modes against the opposite OS setting, and inspect the diagram and accent marks at narrow widths. Edit the device drawing in this repository. Regenerate the subsystem images and wordmark from Workspace.

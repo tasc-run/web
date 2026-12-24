@@ -1,4 +1,5 @@
 ---
+import Artwork from '../components/Artwork.astro';
 import Arrow from '../components/Arrow.astro';
 import ThemeSelect from '../components/ThemeSelect.astro';
 
@@ -29,7 +30,7 @@ const base = home ? '' : '../';
     <a class="skip" href="#main">Skip to content</a>
     <header class="frame bar">
       <a class="brand" href={base || './'}>
-        <img src={base + 'wordmark.svg'} width="114" height="30" alt="tasc." />
+        <Artwork file="wordmark.svg" alt="tasc." />
       </a>
       <nav aria-label="Main">
         {home ? <a href="docs/">Docs</a> : <a href={base}>Home</a>}
