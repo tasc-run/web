@@ -2,7 +2,7 @@
 
 Early development — establishing the foundations.
 
-Astro generates the [home page](../src/pages/index.astro) at `/` and the [host experiment guide](../src/pages/docs.astro) at `/docs/`. Each is a static HTML document. The only browser script is the theme picker.
+Astro generates the [home page](../src/pages/index.astro) at `/` and the [host experiment guide](../src/pages/docs.astro) at `/docs/`. Each is a static HTML document. The only browser script is the [TypeScript theme picker](../src/theme.ts). The [static endpoint](../src/pages/theme.js.ts) strips the types at build time to serve `theme.js` before the first paint.
 
 ## Run locally
 

@@ -1,8 +1,10 @@
 (() => {
   const key = 'tasc.theme';
   const system = window.matchMedia('(prefers-color-scheme: dark)');
-  const normalize = value => value === 'light' || value === 'dark' ? value : 'system';
-  let preference = 'system';
+  type Preference = 'light' | 'dark' | 'system';
+  const normalize = (value: string | null): Preference =>
+    value === 'light' || value === 'dark' ? value : 'system';
+  let preference: Preference = 'system';
 
   function restore() {
     try {
@@ -24,7 +26,8 @@
   system.addEventListener('change', apply);
 
   document.addEventListener('DOMContentLoaded', () => {
-    const picker = document.getElementById('theme');
+    const picker = document.querySelector<HTMLSelectElement>('#theme');
+    if (!picker?.parentElement) return;
     picker.value = preference;
     picker.parentElement.hidden = false;
     picker.addEventListener('change', () => {
@@ -38,11 +41,11 @@
       }
     });
 
-    function refresh() {
+    const refresh = () => {
       restore();
       picker.value = preference;
       apply();
-    }
+    };
     window.addEventListener('storage', event => {
       if (event.key === key || event.key === null) refresh();
     });

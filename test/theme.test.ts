@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const read = file => readFileSync(new URL('../dist/' + file, import.meta.url), 'utf8');
+const read = (file: string) => readFileSync(new URL('../dist/' + file, import.meta.url), 'utf8');
 const script = read('theme.js');
 const css = read('components.css');
 
@@ -19,36 +19,35 @@ test('both pages load the same early theme initializer and labelled native menu'
   }
 });
 
-function load(storage, dark = false) {
-  const events = {};
-  const root = { dataset: {} };
-  const system = { matches: dark, addEventListener(name, fn) { assert.equal(name, 'change'); events.os = fn; } };
-  const picker = { parentElement: { hidden: true }, addEventListener(name, fn) { assert.equal(name, 'change'); events.select = fn; } };
-  const document = {
+type ThemeStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+function load(storage: ThemeStorage, dark = false) {
+  const root = { dataset: { theme: '' } };
+  const system = Object.assign(new EventTarget(), { matches: dark });
+  const picker = Object.assign(new EventTarget(), { value: '', parentElement: { hidden: true } });
+  const document = Object.assign(new EventTarget(), {
     documentElement: root,
-    getElementById(id) { assert.equal(id, 'theme'); return picker; },
-    addEventListener(name, fn) { events[name] = fn; },
-  };
-  const window = {
-    matchMedia(query) { assert.equal(query, '(prefers-color-scheme: dark)'); return system; },
-    addEventListener(name, fn) { events[name] = fn; },
-  };
+    querySelector(selector: string) { assert.equal(selector, '#theme'); return picker; },
+  });
+  const window = Object.assign(new EventTarget(), {
+    matchMedia(query: string) { assert.equal(query, '(prefers-color-scheme: dark)'); return system; },
+  });
   runInNewContext(script, { document, window, localStorage: storage });
   const initial = root.dataset.theme;
-  events.DOMContentLoaded();
+  document.dispatchEvent(new Event('DOMContentLoaded'));
   assert.equal(picker.parentElement.hidden, false);
   return {
-    initial, picker, events,
+    initial, picker, window,
     get theme() { return root.dataset.theme; },
-    choose(value) { picker.value = value; events.select(); },
-    toggleOS() { system.matches = !system.matches; events.os(); },
+    choose(value: string) { picker.value = value; picker.dispatchEvent(new Event('change')); },
+    toggleOS() { system.matches = !system.matches; system.dispatchEvent(new Event('change')); },
   };
 }
 
 test('system follows the OS, manual choices persist across pages and System clears the override', () => {
-  const store = new Map();
-  const storage = {
-    getItem: key => store.get(key),
+  const store = new Map<string, string>();
+  const storage: ThemeStorage = {
+    getItem: key => store.get(key) ?? null,
     setItem: (key, value) => store.set(key, value),
     removeItem: key => store.delete(key),
   };
@@ -66,12 +65,12 @@ test('system follows the OS, manual choices persist across pages and System clea
   docs.choose('light');
   docs.toggleOS();
   assert.equal(docs.theme, 'light');
-  home.events.storage({ key: 'tasc.theme' });
+  home.window.dispatchEvent(Object.assign(new Event('storage'), { key: 'tasc.theme' }));
   assert.equal(home.picker.value, 'light');
   docs.choose('system');
   assert.equal(docs.theme, 'dark');
   assert.equal(store.size, 0);
-  home.events.pageshow({ persisted: true });
+  home.window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
   assert.equal(home.picker.value, 'system');
 });
 
@@ -82,11 +81,13 @@ test('bad preferences and denied storage leave a usable local control', () => {
   assert.equal(page.theme, 'dark');
   page.choose('system');
   assert.equal(page.theme, 'light');
-  assert.equal(load({ getItem: () => 'invalid' }, true).picker.value, 'system');
+  assert.equal(load({ getItem: () => 'invalid', setItem: denied, removeItem: denied }, true).picker.value, 'system');
 });
 
-function luminance(hex) {
-  const [r, g, b] = hex.match(/../g).map(pair => {
+function luminance(hex: string) {
+  const pairs = hex.match(/../g);
+  assert.ok(pairs);
+  const [r, g, b] = pairs.map(pair => {
     const value = parseInt(pair, 16) / 255;
     return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
   });

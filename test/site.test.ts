@@ -3,7 +3,7 @@ import { readFileSync, statSync } from 'node:fs';
 import test from 'node:test';
 
 const root = new URL('../dist/', import.meta.url);
-const read = url => readFileSync(url, 'utf8');
+const read = (url: URL) => readFileSync(url, 'utf8');
 
 for (const path of ['index.html', 'docs/index.html']) {
   const page = new URL(path, root);
@@ -36,14 +36,16 @@ for (const path of ['index.html', 'docs/index.html']) {
 
 test('each ecosystem link pairs the correct decorative tile with a visible title', () => {
   const html = read(new URL('index.html', root));
-  const list = html.match(/<ul class="repos">([\s\S]*?)<\/ul>/)[1];
+  const list = html.match(/<ul class="repos">([\s\S]*?)<\/ul>/)?.[1];
+  assert.ok(list, 'Missing repository list');
   const links = [...list.matchAll(/<a href="https:\/\/github\.com\/tasc-run\/([^"]+)">([\s\S]*?)<\/a>/g)];
   const expected = new Set(['core', 'specs', 'registry', 'gateway', 'link', 'web', 'workspace', '.github']);
   for (const [, repo, body] of links) {
     assert.ok(expected.delete(repo), 'Unexpected or duplicate repository ' + repo);
     const tile = repo === '.github' ? 'community' : repo;
     const art = body.match(/<svg class="artwork"[^>]+>/)?.[0];
-    assert.ok(art?.includes('data-asset="identity/' + tile + '.svg"'), repo);
+    assert.ok(art, repo);
+    assert.ok(art.includes('data-asset="identity/' + tile + '.svg"'), repo);
     assert.match(art, /width="72" height="72"/);
     assert.match(art, /aria-hidden="true"/);
     assert.ok(body.includes('<strong>' + tile[0].toUpperCase() + tile.slice(1) + '</strong>'), repo);
@@ -58,19 +60,22 @@ test('the experimental status and founding date are visible', () => {
 });
 
 test('all ten illustrations inherit the page palette, including the docs wordmark', () => {
-  for (const [file, count] of [['index.html', 10], ['docs/index.html', 1]]) {
+  for (const [file, count] of [['index.html', 10], ['docs/index.html', 1]] as const) {
     const html = read(new URL(file, root));
     const images = [...html.matchAll(/<svg class="artwork" data-asset="([^"]+)"[^>]*>[^]*?<\/svg>/g)];
     assert.equal(images.length, count);
     assert.doesNotMatch(html, /<img[^>]+src="[^"]+\.svg"/);
     for (const [svg, asset] of images) {
       const original = read(new URL(asset, root));
-      assert.ok(svg.includes(original.match(/<title>[^<]+<\/title>/)[0]), asset);
+      const title = original.match(/<title>[^<]+<\/title>/)?.[0];
+      assert.ok(title, asset);
+      assert.ok(svg.includes(title), asset);
       assert.match(svg, /currentColor/, asset);
       assert.doesNotMatch(svg, /<style|prefers-color-scheme|<pattern|url\(#grid\)|fill="null"/, asset);
       assert.match(svg, /focusable="false"/);
     }
-    const logo = images.find(([, asset]) => asset === 'wordmark.svg')[0];
+    const logo = images.find(([, asset]) => asset === 'wordmark.svg')?.[0];
+    assert.ok(logo, 'Missing wordmark');
     assert.match(logo, /role="img" aria-label="tasc\."/);
   }
   const home = read(new URL('index.html', root));
@@ -100,7 +105,7 @@ test('the static output preserves the offline guide and needs no client framewor
 });
 
 test('link arrows are monochrome vectors independent of emoji font support', () => {
-  for (const [file, count] of [['index.html', 11], ['docs/index.html', 2]]) {
+  for (const [file, count] of [['index.html', 11], ['docs/index.html', 2]] as const) {
     const html = read(new URL(file, root));
     assert.doesNotMatch(html, /[↗→]/u);
     const arrows = [...html.matchAll(/<svg class="arrow"[^>]*>[^]*?<\/svg>/g)];
