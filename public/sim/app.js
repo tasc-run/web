@@ -3,6 +3,7 @@ import {
                             cartridges, isCartridge, homeItems, move, preferences,
   load, save, timer, durations, remaining, toggle, countdown,
 } from './model.js';
+import { attachKeyboard } from './keyboard.js';
 
 function $                                     (id        )    {
   const element = document.querySelector   ('#' + id);
@@ -17,6 +18,7 @@ const state = load(storage);
 const themes = [$                   ('theme'), $                   ('appearance')];
 const minutes = $                   ('minutes');
 const note = $                     ('note');
+const resetKeyboard = attachKeyboard(note);
 const navigation = ['up', 'down', 'open'].map(id => $                   (id));
 const back = $                   ('back');
 
@@ -67,6 +69,7 @@ function highlight(index        , focus         ) {
 }
 
 function show(name      , focus = true, previous                       = screen) {
+  resetKeyboard();
   clearTimeout(bootTimeout);
   screen = name;
   $('running').hidden = false;

@@ -38,7 +38,7 @@ test('both browser engines instantiate from the public build', async () => {
     assert.equal((exports.tasc_identity as () => number)(), which + 1);
     assert.equal(typeof exports.tasc_step, 'function');
   }
-  for (const file of ['app.js', 'model.js', 'core/screen.js', 'wasm/driver.js']) {
+  for (const file of ['app.js', 'model.js', 'keyboard.js', 'core/screen.js', 'wasm/driver.js']) {
     assert.doesNotMatch(read('sim/' + file).toString(), /from ['"][^'"]+\.ts['"]/);
   }
   const catalog = JSON.parse(read('registry/index.json').toString());
