@@ -19,7 +19,7 @@ function encode(text        ) {
 
 export async function startCore(kind          , storage                , binary              ) {
   if (kind !== 'rust' && kind !== 'tinygo') throw Error('Unknown Core.');
-  const url = new URL(kind === 'rust' ? './rust.wasm?v=7781f0b1b013d4cc' : './tinygo.wasm?v=f5d1735ad5679e96', import.meta.url);
+  const url = new URL(kind === 'rust' ? './rust.wasm?v=90e760be2479d6ec' : './tinygo.wasm?v=8334d5e73ff4fd43', import.meta.url);
   if (!binary) {
     const response = await fetch(url);
     if (!response.ok) throw Error('Could not load the WebAssembly Core.');
@@ -52,7 +52,7 @@ export async function startCore(kind          , storage                , binary 
   function snapshot()            {
     const page = pages[bytes[state]];
     const selection = bytes[state + 1]                          ;
-    const lastRow = page === 'Settings' || page === 'Device' ? 4 : page === 'Power' ? 2 : page === 'Sleep' ? 0 : 5;
+    const lastRow = page === 'Device' ? 4 : page === 'Power' ? 2 : page === 'Sleep' ? 0 : 5;
     if (!page || selection > lastRow) throw Error('Invalid Core state.');
     return { identity, page, selection, storage: bytes[state + 2] === 1, note: textAt(state + 3) };
   }

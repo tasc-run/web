@@ -63,12 +63,12 @@ export async function connectDisplay(canvas                   , editor          
     return [1, 3, 5].map(i => Number.parseInt(hex.slice(i, i + 2), 16)).concat(255);
   };
   let state            = { page: 'Splash', selection: 0, note: '', storage: false, identity: 0 };
-  const response = await fetch(new URL('../wasm/ui.wasm?v=752aa7482021ea99', import.meta.url));
+  const response = await fetch(new URL('../wasm/ui.wasm?v=8d4a7ffb718b7915', import.meta.url));
   if (!response.ok) throw Error('Could not load the native display.');
   const render = await createUI(await response.arrayBuffer());
   let timer                       ;
   let widget                                               ;
-  let calendar                          ;
+  let calendar                           ;
   let clock                       ;
   let pending                    ;
   paint();
@@ -83,16 +83,16 @@ export async function connectDisplay(canvas                   , editor          
   }
   function draw() {
     pending = undefined;
+    render.language(!!calendar?.it);
     const display = { theme, saved: sizeSaved && themeSaved };
     if (state.page === 'Settings') {
       const current = 'Text size ' + size + ' px. Theme ' + display.theme + '. ' +
-        (display.saved ? 'Auto-save.' : 'Not saved.') + ' ' + ['Text size', 'Theme', 'Device', 'Power', 'Date & time'][state.selection] + ' selected.';
+        (display.saved ? 'Auto-save.' : 'Not saved.') + ' ' + ['Text size', 'Theme', 'Device', 'Power', 'Date & time', 'Preferences'][state.selection] + ' selected.';
       if (values.textContent !== current) values.textContent = current;
     }
     const view = state.page === 'Timer' && widget ? widget.app.view() : undefined;
     const pixels = widget && view ? render.widgets(widget.app.descriptor, view.value, view.caption, widget.focus, size)
-      : calendar && state.page === 'Calendar' ? render.calendar(calendar.now, calendar.stamp, calendar.title,
-        calendar.hint, calendar.mode, calendar.lead, size)
+      : calendar && state.page === 'Calendar' ? render.sheet(calendar.lines, size)
       : clock && state.page === 'Clock' ? render.clock(clock.stamp, clock.zone, clock.hint, clock.mode, clock.automatic, size)
       : widget && state.page === 'Home' ? render.launcher(state.selection, size, widget.app.title)
       : state.page === 'Device' ? render.device(state.selection, size, hardware.supported, hardware.ready, hardware.enabled)
@@ -109,7 +109,8 @@ export async function connectDisplay(canvas                   , editor          
     if (calendar?.reminder) {
       if (['Home', 'Status', 'About', 'Device'].includes(state.page))
         render.reminder(calendar.reminder.title, calendar.reminder.stamp, size);
-      else if (['Timer', 'Notes', 'Settings', 'Power', 'Clock'].includes(state.page)) render.pending(size);
+      else if (['Timer', 'Notes', 'Settings', 'Power', 'Clock'].includes(state.page) ||
+               (state.page === 'Calendar' && calendar.page !== 3)) render.pending(size);
     }
     const ink = color('--ink'), paper = color('--paper');
     const palette = [ink, paper, lab.partial].join('/');
@@ -175,7 +176,7 @@ export async function connectDisplay(canvas                   , editor          
         } catch { themeSaved = false; }
       }
     },
-    update(next                       , view                       , services          , active                , agenda               , time            ) {
+    update(next                       , view                       , services          , active                , agenda                , time            ) {
       hardware = services;
       force ||= state.page === 'Sleep' && next?.page !== 'Sleep';
       widget = active;

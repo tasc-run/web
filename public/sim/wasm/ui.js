@@ -82,6 +82,13 @@ export async function createUI(binary             ) {
     ui.ui_launcher(selection, size, input.byteOffset);
     return pixels;
   }
+  function sheet(lines            , size        ) {
+    if (lines.length !== 768) throw Error('Invalid sheet');
+    new Uint8Array(ui.memory.buffer, ui.ui_input(), lines.length).set(lines);
+    ui.ui_sheet(ui.ui_input(), size);
+    return pixels;
+  }
+  function language(it         ) { ui.ui_language(+it); }
   function calendarText(offset        , value        , limit        ) {
     if (value.length > limit || /[^ -~]/.test(value)) throw Error('Invalid calendar field');
     input.set(encoder.encode(value + '\0'), offset);
@@ -97,12 +104,14 @@ export async function createUI(binary             ) {
     return pixels;
   }
   function reminder(title        , stamp        , size        ) {
-    ui.ui_reminder(calendarText(0, title, 14), calendarText(15, stamp, 16), size);
+    input.fill(0, 0, 80);
+    encoder.encodeInto(title, input.subarray(0, 79));
+    ui.ui_reminder(input.byteOffset, calendarText(80, stamp, 16), size);
     return pixels;
   }
   function clock(stamp        , zone        , hint        , mode        , automatic         , size        ) {
     ui.ui_clock(calendarText(0, stamp, 16), calendarText(17, zone, 9), calendarText(27, hint, 19), mode, +automatic, size);
     return pixels;
   }
-  return Object.assign(notes, { widgets, launcher, system, adjust, timer, device, power, sleep, calendar, pending, reminder, clock });
+  return Object.assign(notes, { widgets, launcher, system, sheet, language, adjust, timer, device, power, sleep, calendar, pending, reminder, clock });
 }
