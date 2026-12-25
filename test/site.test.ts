@@ -220,6 +220,12 @@ test('link arrows are monochrome vectors independent of emoji font support', () 
 test('encrypted storage is discoverable and the static simulator ships the complete guest flow', () => {
   for (const page of ['index.html', 'docs/index.html'])
     assert.ok(read(new URL(page, root)).includes('https://sim.tasc.run/core/?secure=1#cartridge-lab'));
+  for (const host of ['core', 'lab', 'community'])
+    assert.ok(read(new URL(host + '/index.html', root)).includes('href="https://docs.tasc.run/#secure-storage"'), host);
+  const docs = read(new URL('docs/index.html', root));
+  assert.ok(docs.includes('id="secure-storage"'));
+  for (const step of ['Use a cartridge as a guest', 'Unlock cartridge', 'pnpm firmware:secure-screen'])
+    assert.ok(docs.includes(step), step);
   const gate = read(new URL('sim/core/index.html', root));
   for (const id of ['secure-device', 'secure-private', 'guest-code', 'guest-image', 'guest-unlock'])
     assert.ok(gate.includes('id="' + id + '"'), id);
