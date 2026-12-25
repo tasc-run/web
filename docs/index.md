@@ -2,7 +2,9 @@
 
 Early development — establishing the foundations.
 
-Astro builds the [home page](../src/pages/index.astro), [documentation](../src/pages/docs.astro), [catalog](../src/pages/registry.astro) and [project pages](../src/data/subsystems.ts). Static snapshots in `public/sim/` contain the cartridge simulator and both WebAssembly Core builds. The [theme endpoint](../src/pages/theme.js.ts) emits JavaScript at build time.
+Astro builds the [home page](../src/pages/index.astro), [documentation](../src/pages/docs.astro), [UI catalog](../src/pages/ui.astro), [Registry preview](../src/pages/registry.astro) and [project pages](../src/data/subsystems.ts). Static snapshots in `public/sim/` contain the profile demo, both WebAssembly Core builds, the native renderer and reviewed app packages. The [theme endpoint](../src/pages/theme.js.ts) emits JavaScript at build time.
+
+Keep the [architecture overview](https://docs.tasc.run/#architecture) and [app guides](https://docs.tasc.run/#browser-apps) aligned with the published snapshots. Distinguish demonstrations in a browser, local firmware tests and [planned work](https://github.com/tasc-run/specs/blob/main/docs/roadmap.md). The Hardware lab uses virtual inputs. Physical board results require separate evidence.
 
 ## Run locally
 
@@ -27,19 +29,29 @@ The GitHub environment `production` accepts only `main`. Its Cloudflare credenti
 
 ## Static snapshots and domains
 
-From a sibling Workspace checkout run `pnpm public:sync` to refresh the simulator from the allowlisted Core assets and copy the checked Registry JSON files. Review the diff and run `pnpm check`. Browser Core mode runs local WebAssembly. Both Timer releases have content-versioned URLs. The loader verifies their pinned digests before instantiation. The Hardware lab simulates device conditions in the tab. Lab is a guide to local QEMU. The deployment provisions no hosted emulator.
+From a sibling Workspace checkout run `pnpm public:sync` to refresh the simulator from the allowlisted Core assets and copy the checked Registry JSON files. Review the diff, update the [source revision](../README.md#license) to match the published Core binaries and run `pnpm check`. Timer, Calculator, Ledger, Contacts and the Organizer packages use content-versioned URLs and pinned digests. [Lab](https://lab.tasc.run/) explains how to start QEMU locally. The deployment provisions no hosted emulator.
 
 Use `node tools/verify-live.mjs` after building the release to compare all host entry points and the deployed simulator and catalog files. Domain changes are separate from CI. Owners should compare live DNS records, custom domains and URL Rewrite Rules with the tracked configuration, review `cf workers versions create ./dist --dry-run` and `cf workers triggers deploy --prebuilt --dry-run` and apply only the intended changes. Never replace an unrelated zone ruleset.
 
+## Browser storage and cartridges
+
+The [profile demo](https://sim.tasc.run/) keeps a single note across Essential and Focus. [System Core](https://sim.tasc.run/core/) has two simulated devices with independent data. Rust and TinyGo see the same saved state on the selected device. Local QEMU has its own virtual flash.
+
+Use the [two-device walkthrough](https://docs.tasc.run/#virtual-cartridges) to check that Calendar, Clock and Tasks run from the cartridge and that ejection restores local data. Try [Calculator history](https://docs.tasc.run/#portable-sqlite) and [Contacts](https://docs.tasc.run/#portable-contacts) separately. These options open live SQLite databases on the cartridge. An uploaded SQLite attachment remains a passive file. Use sample data and back up the image before testing imports or upgrades.
+
+The [Registry manifest](https://registry.tasc.run/) only lists app IDs. A `.tasc` package contains one app. The lab exchanges `.tascart` images with the [local monitor](https://docs.tasc.run/#apps) through explicit export and import. No companion or Gateway participates.
+
 ## Shared controls
+
+[System templates](https://github.com/tasc-run/core/blob/main/src/ui/screens.tsx) and [app layouts](https://github.com/tasc-run/core/blob/main/examples/calculator/ui.tsx) use separate build-time TSX formats in Core. The native renderer draws system screens on both targets. The [app SDK](https://github.com/tasc-run/core/tree/main/sdk) accepts a stack with two text bindings and a grid of up to 20 buttons. Astro renders the website independently. See the [declarative UI guide](https://docs.tasc.run/#declarative-ui).
 
 The [layout](../src/layouts/Site.astro) loads the theme initializer before the CSS. It shares the header, navigation, native selector and footer across the Astro pages. The [components](../src/components/) implement the theme selector, action, list row and status label in accessible HTML. The [Core control definitions](https://github.com/tasc-run/core/blob/main/src/ui/components.json) supply the geometry, fonts, focus rules and color roles. The [component map](https://github.com/tasc-run/core/tree/main/src/ui) pairs the eleven native controls with their Astro equivalents. [NotePreview](../src/components/NotePreview.astro) uses the same four body sizes and line spacing as the native layout. It counts UTF-8 bytes locally, including line breaks. It never writes to the simulator. The site uses semantic HTML and the device uses the native bitmap renderer.
 
-With sibling checkouts, run `pnpm ui:sync` from [Workspace](https://github.com/tasc-run/workspace) after changing the Core metrics or palette. Review `public/components.css`, `src/components/terminal.json` and `src/components/arrows.json` in Web and `firmware/main/ui_contract.h` in Core. Commit generated changes in the corresponding repository. The [Arrow component](../src/components/Arrow.astro) draws the same SVG paths on every platform so mobile emoji fonts cannot replace link icons. `pnpm check` in Workspace detects drift. A standalone Web checkout needs no sibling at build time.
+With sibling checkouts, run `pnpm ui:sync` from [Workspace](https://github.com/tasc-run/workspace) after changing the Core metrics or palette. Review `public/components.css`, `src/components/terminal.json` and `src/components/arrows.json` in Web and the generated `firmware/main/ui_contract.h`, `firmware/main/ui_screens.h` and Cartridges display in Core. Commit generated changes in the corresponding repository. The [Arrow component](../src/components/Arrow.astro) draws the same SVG paths on every platform so mobile emoji fonts cannot replace link icons. `pnpm check` in Workspace detects drift. A standalone Web checkout needs no sibling at build time.
 
 ## Calculator and the UI catalog
 
-[The catalog](https://ui.tasc.run/) renders one WebAssembly guest through two views. The browser builds semantic buttons from the descriptors in [Calculator’s TSX view](https://github.com/tasc-run/core/blob/main/examples/calculator/ui.tsx). The 240 × 320 panel calls Core’s display module. [System Core](https://sim.tasc.run/core/?app=calculator) runs the same reviewed releases, with separate browser storage per origin. Neither page runs QEMU. The [private SQLite database](https://github.com/tasc-run/core/blob/main/docs/sqlite.md) belongs to the local firmware. Both Calculator downloads (Rust revision 5 and Go revision 6) include the same SQL2 schema. The browser query adapter uses typed comparisons over the current rows. Local QEMU runs the corresponding SQLite statements.
+[The catalog](https://ui.tasc.run/) renders one WebAssembly guest through two views. The browser builds semantic buttons from the descriptors in [Calculator’s TSX view](https://github.com/tasc-run/core/blob/main/examples/calculator/ui.tsx). The 240 × 320 panel calls Core’s display module. [System Core](https://sim.tasc.run/core/?app=calculator) runs the same reviewed releases, with separate browser storage per origin. Neither page runs QEMU. Both Calculator downloads (Rust revision 5 and Go revision 6) include the same SQL2 schema. The browser query adapter uses typed comparisons over the current rows. Local QEMU executes the corresponding statements in the [private SQLite database](https://github.com/tasc-run/core/blob/main/docs/sqlite.md).
 
 Rebuild both app releases with the [Core SDK](https://github.com/tasc-run/core/tree/main/sdk), verify the tests and update the reviewed digests in Core’s `simulator/core/widgets.ts` before syncing. The local browser history holds ten operations. Try `6 * 7 =`, copy 42, paste a decimal, reload and use **Older**. Switch app language and verify that **Use result** restores the value. Confirm that clearing history survives reload. Test clipboard denial with the manual input. Never paste from the system clipboard automatically.
 

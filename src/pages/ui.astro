@@ -109,11 +109,15 @@ const controls = [
       <div>
         <h3 class="statement">Eleven shared controls.</h3>
         <p>Astro uses HTML elements. The device draws pixels with Tasc Terminal. Choose a control to try it here, or look up the matching function in the <a href="https://github.com/tasc-run/core/blob/main/firmware/main/ui.md">native API <Arrow /></a>.</p>
+        <p>These controls belong to the system and website. See how <a href="https://docs.tasc.run/#declarative-ui">Core compiles TSX system screens</a> and which layouts the <a href="#sdk">app SDK</a> accepts.</p>
         <List class="control-index">
           {controls.map(([name, api, description, id]) => (
             <li><a href={'#' + id}><strong>{name}</strong><code>{api}</code><span>{description}</span><Arrow direction="forward" /></a></li>
           ))}
         </List>
+        <h3 id="system">System components</h3>
+        <p>Open <a href="https://sim.tasc.run/core/">System Core</a> and choose Settings. Each <code>LinkRow</code> combines a focus frame, a label and a chevron. Open Date &amp; time to try a <code>Stepper</code> for the time zone and two <code>InputRow</code> fields for manual entry.</p>
+        <p>In <a href="https://sim.tasc.run/core/?app=tasks">Tasks</a>, a sheet combines a title, eight rows and three action keys. Calendar and Clock reuse the same layout. These controls belong to the <a href="https://github.com/tasc-run/core/blob/main/src/ui/screens.tsx">system templates <Arrow /></a>.</p>
       </div>
     </section>
     <section class="block" aria-labelledby="sample-title">
@@ -128,7 +132,8 @@ const controls = [
       <h2 class="label" id="packages-title">03 / Packages</h2>
       <div>
         <h3 class="statement">Run it on either Core.</h3>
-        <p>Choose an app language here and select Rust or TinyGo separately in <a href="https://sim.tasc.run/core/?app=calculator">System Core <Arrow /></a>. On local QEMU firmware with SQL2 support, install revision 5 in <a href="https://docs.tasc.run/#apps">App Manager</a>, then update it with revision 6. Enable saving to keep the last ten operations in Calculator’s private database.</p>
+        <p>Choose an app language here and select Rust or TinyGo separately in <a href="https://sim.tasc.run/core/?app=calculator">System Core <Arrow /></a>. Each site keeps its own history. In System Core, you can also <a href="https://docs.tasc.run/#portable-sqlite">carry a separate history on a virtual cartridge</a>.</p>
+        <p>On local QEMU firmware with SQL2 support, install revision 5 in <a href="https://docs.tasc.run/#install-calculator">App Manager</a>, then update it with revision 6. Enable saving after each installation or update to keep the last ten operations in Calculator’s private database.</p>
         <List class="packages">
           <li><a href="/sim/calculator.tasc" download="calculator.tasc"><strong>Rust · v5</strong><span>calculator.tasc</span><Arrow direction="forward" /></a></li>
           <li><a href="/sim/calculator-go.tasc" download="calculator-go.tasc"><strong>Go · v6</strong><span>calculator-go.tasc</span><Arrow direction="forward" /></a></li>
@@ -140,12 +145,12 @@ const controls = [
       <h2 class="label" id="sdk-title">04 / SDK</h2>
       <div>
         <h3 class="statement">Build a keypad.</h3>
-        <p>The experimental TSX compiler accepts a stack with two text bindings and a grid of up to 20 buttons. The app handles actions in Rust or Go. The host manages focus and layout.</p>
+        <p>The experimental SDK compiles a stack with two text bindings and a grid of up to 20 buttons. See <a href="https://github.com/tasc-run/core/blob/main/examples/calculator/ui.tsx">Calculator’s TSX view</a>. The app handles actions in Rust or Go. The host manages focus and layout.</p>
         <p>From the <a href="https://github.com/tasc-run/core">Core checkout</a>, use the <a href="https://github.com/tasc-run/core/tree/main/sdk">SDK setup instructions</a> to prepare your toolchain. Try a Rust starter or replace <code>rust</code> with <code>go</code>.</p>
         <pre tabindex="0" aria-label="Create and preview an app"><code>{`sdk/tasc create counter --language rust
 sdk/tasc build counter
 sdk/tasc dev counter`}</code></pre>
-        <p>Modify <code>ui.tsx</code> to change the keypad. The development preview reloads the package when you save.</p>
+        <p>Modify <code>ui.tsx</code> to change the keypad. A successful rebuild restarts the local browser preview with empty state. To test permissions and persistence, <a href="https://github.com/tasc-run/core/tree/main/sdk#install-or-update">install the trusted package</a> in a running local QEMU monitor.</p>
       </div>
     </section>
   </main>

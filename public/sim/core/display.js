@@ -69,7 +69,7 @@ export async function connectDisplay(canvas                   , editor          
     return [1, 3, 5].map(i => Number.parseInt(hex.slice(i, i + 2), 16)).concat(255);
   };
   let state            = { page: 'Splash', selection: 0, note: '', storage: false, identity: 0 };
-  const response = await fetch(new URL('../wasm/ui.wasm?v=8d4a7ffb718b7915', import.meta.url));
+  const response = await fetch(new URL('../wasm/ui.wasm?v=05e7adf60824c79d', import.meta.url));
   if (!response.ok) throw Error('Could not load the native display.');
   const render = await createUI(await response.arrayBuffer());
   let timer                       ;

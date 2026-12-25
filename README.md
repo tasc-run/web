@@ -10,9 +10,12 @@ The [Tasc website](https://tasc.run), [documentation](https://docs.tasc.run/), [
 
 **Early development — establishing the foundations.**
 
-Astro builds the main site, documentation, lab, [UI catalog](https://ui.tasc.run/) and eight project pages. The [browser Core mode](https://sim.tasc.run/core/) runs Rust and TinyGo as WebAssembly. Web hosts snapshots from Core and Registry. Notes stay in browser storage. Timer and [Calculator](https://sim.tasc.run/core/?app=calculator) run pinned Rust and Go packages. Calculator keeps its last ten completed operations locally on each origin. The [UI catalog](https://ui.tasc.run/) runs the same guest behind HTML controls and the native bitmap. The Hardware lab uses virtual inputs. ESP32-S3 emulation and installation through App Manager require local QEMU.
+Astro builds the main site, docs, lab, [UI catalog](https://ui.tasc.run/) and eight project pages. Web hosts snapshots from Core and Registry.
 
-Try [the Notes preview](https://docs.tasc.run/#note-preview) to see how text size, contrast and UTF-8 storage work together. The Astro controls share [Core’s UI contract](https://github.com/tasc-run/core/tree/main/src/ui) with the native renderer.
+- **[System Core](https://sim.tasc.run/core/)** runs Rust or TinyGo as WebAssembly. Try the same Timer, Calculator, Ledger and Contacts packages as in local QEMU, or schedule a reminder in [Calendar](https://sim.tasc.run/core/?app=calendar). See the [app guides](https://docs.tasc.run/#browser-apps).
+- **[Virtual cartridges](https://docs.tasc.run/#virtual-cartridges)** carry reviewed Organizer apps and selected data between simulated devices. Try a portable note, agenda, Calculator history or address book with sample data. The separate [profile demo](https://sim.tasc.run/) switches between Essential and Focus.
+- **[Declarative UI](https://docs.tasc.run/#declarative-ui)** uses compiled TSX for system screens and a restricted grid format for app layouts. Compare Calculator’s HTML and native views in the UI catalog or [build a keypad](https://ui.tasc.run/#sdk). The website uses Astro and shares [Core’s control definitions](https://github.com/tasc-run/core/tree/main/src/ui).
+- **[Firmware lab](https://lab.tasc.run/)** explains local ESP32-S3 emulation and [App Manager](https://docs.tasc.run/#apps). Browser hardware inputs are simulated. Physical board validation remains on the [roadmap](https://github.com/tasc-run/specs/blob/main/docs/roadmap.md).
 
 ## Development
 
@@ -35,7 +38,7 @@ Run `pnpm build` to generate `dist/` and `pnpm preview` to serve the built site.
 ## License
 
 Original Web code, tests and code examples are under [Apache 2.0](LICENSE).
-Simulator code and binaries under `public/sim/` come from [Core](https://github.com/tasc-run/core/tree/b527907b5377a24f0cb37b387897c0b0cbddf1f2/simulator) under [MPL 2.0](LICENSES/MPL-2.0.txt). See the [build instructions](https://github.com/tasc-run/core/tree/b527907b5377a24f0cb37b387897c0b0cbddf1f2/simulator/wasm). The [Timer guests and build instructions](https://github.com/tasc-run/core/tree/b527907b5377a24f0cb37b387897c0b0cbddf1f2/experiments/timer-wasm) and [Calculator sources](https://github.com/tasc-run/core/tree/b527907b5377a24f0cb37b387897c0b0cbddf1f2/examples/calculator) share this license. Original catalog metadata in `public/registry/` retains [Registry's CC0 dedication](https://github.com/tasc-run/registry#license). Brand assets remain reserved.
+Simulator code and binaries under `public/sim/` come from [Core](https://github.com/tasc-run/core/tree/c610cdc73b382ca5d06e4cb3ee5208c96cba3944/simulator) under [MPL 2.0](LICENSES/MPL-2.0.txt). The [Tasc UI renderer](https://github.com/tasc-run/core/tree/c610cdc73b382ca5d06e4cb3ee5208c96cba3944/src/ui) builds from the system TSX templates and [native components](https://github.com/tasc-run/core/blob/c610cdc73b382ca5d06e4cb3ee5208c96cba3944/firmware/main/ui.md#verification). See the [build instructions for the two Core binaries](https://github.com/tasc-run/core/tree/c610cdc73b382ca5d06e4cb3ee5208c96cba3944/simulator/wasm). The [Timer guests](https://github.com/tasc-run/core/tree/c610cdc73b382ca5d06e4cb3ee5208c96cba3944/experiments/timer-wasm) and [example apps](https://github.com/tasc-run/core/tree/c610cdc73b382ca5d06e4cb3ee5208c96cba3944/examples) share this license. Original catalog metadata in `public/registry/` retains [Registry's CC0 dedication](https://github.com/tasc-run/registry#license). Brand assets remain reserved.
 The generated [UI stylesheet](public/components.css) carries
 [Core theme values](https://github.com/tasc-run/core/blob/main/src/themes.json)
 and [component metrics](https://github.com/tasc-run/core/blob/main/src/ui/components.json).

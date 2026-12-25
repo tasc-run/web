@@ -34,11 +34,12 @@ const prototype           = {
   missing: (enabled, required) => (required & ~enabled) >>> 0,
 };
 
-export function capabilities(storage         , core           , allowed                     = board.supported, lab           , policy = 0) {
+export function capabilities(storage         , core           , allowed                     = board.supported, lab           , policy = 0, protectedStorage = false) {
   const runtime = core ?? prototype;
   const adapter = core ? adapters.core : adapters.cartridges;
   const writable = storage && (!lab || lab.storage === 'ready');
   const ready            = adapter.filter(name => writable || name !== 'storage');
+  if (core && protectedStorage && writable && allowed.includes('storage')) ready.push('storage.protected');
   const supported            = [...board.supported];
   if (lab) {
     if (lab.controller !== 'none') {
@@ -78,7 +79,7 @@ export function capabilities(storage         , core           , allowed         
 
 export function showFeatures(profile                                 ) {
   const labels                                   = {
-    epaper: 'e-paper', 'partial-refresh': 'partial refresh', wifi: 'Wi-Fi', bluetooth: 'Bluetooth', gnss: 'GNSS', lora: 'LoRa', imu: 'IMU', battery: 'battery gauge',
+    'storage.protected': 'encrypted storage', epaper: 'e-paper', 'partial-refresh': 'partial refresh', wifi: 'Wi-Fi', bluetooth: 'Bluetooth', gnss: 'GNSS', lora: 'LoRa', imu: 'IMU', battery: 'battery gauge',
   };
   for (const key of ['enabled', 'unavailable']         ) {
     const target = document.getElementById(key + '-features') ;

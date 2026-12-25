@@ -34,6 +34,65 @@ for (const path of ['index.html', 'docs/index.html', 'ui/index.html']) {
   });
 }
 
+function section(html: string, id: string) {
+  const body = html.match(new RegExp('<section\\b[^>]*aria-labelledby="' + id + '"[^>]*>([\\s\\S]*?)</section>'))?.[1];
+  assert.ok(body && body.includes('id="' + id + '"'), 'Missing labelled section ' + id);
+  return body;
+}
+
+test('the feature index leads to four illustrated explanations and a separate roadmap', () => {
+  const home = read(new URL('index.html', root));
+  const index = home.match(/<nav\b[^>]*id="features"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+  assert.ok(index);
+  const diagrams = [
+    ['browser', /Timer/i, 'https://sim.tasc.run/core/'],
+    ['declarative-ui', /TSX/i, 'https://ui.tasc.run/#sdk'],
+    ['modular-os', /Rust.*TinyGo/i, 'https://docs.tasc.run/#architecture'],
+    ['cartridges', /cartridge/i, 'https://sim.tasc.run/core/#cartridge-lab'],
+  ] as const;
+  for (const [id, subject, href] of diagrams) {
+    assert.ok(index.includes('href="#' + id + '"'), id);
+    const body = section(home, id);
+    assert.ok(body.includes('href="' + href + '"'), href);
+    const image = body.match(/<svg\b[^>]*role="img"[^>]*>/)?.[0];
+    assert.ok(image, 'Missing illustration for ' + id);
+    assert.match(image.match(/aria-label="([^"]+)"/)?.[1] ?? '', subject, id);
+    assert.match(image, /stroke="currentColor"/);
+    assert.match(body, /<figcaption\b[^>]*>[\s\S]+?<\/figcaption>/);
+  }
+  const ids = [...home.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id);
+  assert.equal(new Set(ids).size, ids.length, 'Inline illustrations must not reuse document IDs');
+  assert.ok(index.includes('href="#roadmap"'));
+  const roadmap = section(home, 'roadmap');
+  assert.ok(roadmap.includes('href="https://docs.tasc.run/#hardware"'));
+  assert.match(roadmap, /T-Deck Pro[\s\S]*simulated/i);
+  assert.match(roadmap, /physical cartridges[^.]*roadmap/i);
+  assert.match(roadmap, /pairing[^.]*planned/i);
+  assert.ok(roadmap.includes('href="https://github.com/tasc-run/specs/blob/main/docs/roadmap.md"'));
+});
+
+test('the app guides cover homepage launches and distinguish system templates from guest layouts', () => {
+  const home = read(new URL('index.html', root));
+  const docs = read(new URL('docs/index.html', root));
+  const browser = section(home, 'browser');
+  const guides = section(docs, 'browser-apps');
+  for (const app of ['calendar', 'clock', 'tasks', 'calculator', 'contacts', 'ledger']) {
+    const launch = 'href="https://sim.tasc.run/core/?app=' + app + '"';
+    assert.ok(browser.includes(launch), launch);
+    assert.ok(guides.includes(launch) && guides.includes('href="#' + app + '"'), app);
+  }
+  assert.ok(guides.includes('href="#timer"'));
+  const architecture = section(docs, 'architecture');
+  assert.match(architecture, /WebAssembly/);
+  assert.match(architecture, /QEMU/);
+  assert.ok(architecture.includes('href="#apps"'));
+  const ui = section(docs, 'declarative-ui');
+  assert.ok(ui.includes('src/ui/screens.tsx'));
+  assert.ok(ui.includes('examples/calculator/ui.tsx'));
+  assert.ok(ui.includes('href="https://ui.tasc.run/#sdk"'));
+  assert.match(ui, /20 buttons/);
+});
+
 test('each ecosystem link pairs the correct decorative tile with a visible title', () => {
   const html = read(new URL('index.html', root));
   const list = html.match(/<ul class="repos">([\s\S]*?)<\/ul>/)?.[1];

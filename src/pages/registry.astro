@@ -35,7 +35,7 @@ const sample = cartridges[0];
         <StatusLabel>{index.experimental ? 'Experimental catalog' : 'Cartridge catalog'}</StatusLabel>
         <h1>Registry</h1>
         <p class="lead">What goes in a cartridge?</p>
-        <p class="sub">A cartridge is an ordered list of application IDs. Explore a sample manifest, read the JSON and check it on your own computer.</p>
+        <p class="sub">A catalog manifest lists application IDs in order. Explore the sample, read the JSON and check it on your own computer.</p>
         <div class="actions">
           <Action href="#catalog">Browse cartridges</Action>
           <a href={canonical + 'index.json'}>Open index.json <Arrow /></a>
@@ -69,7 +69,8 @@ const sample = cartridges[0];
             </div>
           </article>
         ))}
-        <p class="note">These IDs describe a selection. The manifest contains no executable code and grants no permissions. To try the apps together, choose Essential in the <a href="https://sim.tasc.run/">browser simulator</a>.</p>
+        <p class="note">These IDs describe a selection. The manifest contains no executable code and grants no permissions. To try Notes and Clock together, choose Essential in the <a href="https://sim.tasc.run/">profile demo</a>.</p>
+        <p>To run apps from a cartridge and carry an agenda between two devices, try the <a href="https://sim.tasc.run/core/#cartridge-lab">virtual cartridge lab</a>. It uses a separate <a href="https://docs.tasc.run/#virtual-cartridges">.tascart image</a> with reviewed packages and sample data.</p>
       </div>
     </section>
     <section class="block" aria-labelledby="verify">

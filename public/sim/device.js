@@ -2,7 +2,8 @@
 // Stable bit positions in a .tasc header and in the guest feature query. Append only.
 export const features = ['display', 'keyboard', 'touch', 'storage', 'clock', 'timer',
   'wifi', 'bluetooth', 'gnss', 'lora', 'imu', 'battery',
-  'epaper', 'monochrome', 'grayscale', 'color', 'partial-refresh', 'buttons', 'trackball']         ;
+  'epaper', 'monochrome', 'grayscale', 'color', 'partial-refresh', 'buttons', 'trackball',
+  'storage.protected']         ;
 
 export function featureMask(names                    ) {
   return names.reduce((mask, name) => {
@@ -31,7 +32,7 @@ export const board = {
   sensors: { gnss: 'MIA-M10Q', imu: 'BHI260AP' },
   supported: ['display', 'keyboard', 'touch', 'storage', 'clock', 'timer',
     'wifi', 'bluetooth', 'gnss', 'lora', 'imu', 'battery',
-    'epaper', 'monochrome', 'grayscale', 'partial-refresh'],
+    'epaper', 'monochrome', 'grayscale', 'partial-refresh', 'storage.protected'],
 }                                ;
 
 // These adapters expose virtual input and a framebuffer. No radio or sensor driver is active.

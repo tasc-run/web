@@ -1,5 +1,6 @@
 ---
 import Artwork from '../components/Artwork.astro';
+import FeatureDiagram from '../components/FeatureDiagram.astro';
 import List from '../components/List.astro';
 import Site from '../layouts/Site.astro';
 import StatusLabel from '../components/StatusLabel.astro';
@@ -7,8 +8,8 @@ import Action from '../components/Action.astro';
 import RepositoryRow from '../components/RepositoryRow.astro';
 
 const repositories = [
-  { repo: 'core', summary: 'Firmware, WebAssembly runtime and browser simulator' },
-  { repo: 'specs', summary: 'Open specifications and protocols' },
+  { repo: 'core', summary: 'Firmware, WebAssembly runtime, app SDK and simulator' },
+  { repo: 'specs', summary: 'File formats, protocols and design decisions' },
   { repo: 'registry', summary: 'Sample cartridge catalog and indexing tools' },
   { repo: 'gateway', summary: 'Offline synchronization experiment' },
   { repo: 'link', summary: 'Companion protocol and local sync preview' },
@@ -16,51 +17,99 @@ const repositories = [
   { repo: 'workspace', summary: 'Multi-repository development environment' },
   { repo: '.github', summary: 'Contributing, governance and project discussions' },
 ];
+const sections = [
+  ['browser', 'Browser apps'], ['declarative-ui', 'Declarative UI'],
+  ['modular-os', 'Modular OS'], ['cartridges', 'Virtual cartridges'], ['roadmap', 'Roadmap'],
+];
 ---
 <Site
   title="tasc. — One device. Many identities."
-  description="Try Tasc cartridges, run the Rust and TinyGo cores in your browser and test trusted WebAssembly apps in local QEMU."
+  description="Explore Tasc, an open-source modular OS for pocket computers. Run WebAssembly apps in your browser, try declarative Tasc UI and move data between virtual devices."
 >
   <main id="main">
     <section class="frame hero" aria-labelledby="headline">
       <div>
         <StatusLabel>Early development</StatusLabel>
         <h1 id="headline">One device. <br>Many identities.</h1>
-        <p class="lead">The open personal computing platform.</p>
-        <p class="sub">Open by design. Offline first. Modular by nature. Intelligent when needed.</p>
-        <div class="actions"><Action href="https://sim.tasc.run/">Open simulator</Action><a href="https://sim.tasc.run/core/">Try both cores</a></div>
+        <p class="lead">An open-source OS for pocket computers.</p>
+        <p class="sub">Choose the apps you need and keep your data offline. Try Tasc’s modular system in your browser and move your tools between devices on a virtual cartridge.</p>
+        <div class="actions"><Action href="https://sim.tasc.run/core/">Run apps in your browser</Action><a href="#features">Explore features</a></div>
       </div>
       <figure>
         <Artwork file="device.svg" alt="Concept drawing of a handheld device with a portrait display and compact keyboard." />
         <figcaption class="label"><span>Fig. 01 — Reference study</span><span>T-Deck Pro</span></figcaption>
       </figure>
     </section>
-    <section class="frame block" aria-labelledby="about">
-      <h2 class="label" id="about">01 / About</h2>
+    <nav class="frame index" id="features" aria-label="Features and roadmap">
+      {sections.map(([id, name], i) => <a href={'#' + id}><span class="label">0{i + 1}</span>{name}</a>)}
+    </nav>
+
+    <section class="frame feature" aria-labelledby="browser">
       <div>
-        <p class="statement">Tasc is an open-source platform for modular, programmable personal computing.</p>
-        <div class="columns">
-          <p>We’re designing an embedded operating system around installable WebAssembly applications, a compiled declarative UI framework, interchangeable software cartridges, personal AI services and extensible hardware.</p>
-          <p>The first reference device is the LILYGO T-Deck Pro, but Tasc is designed to evolve across multiple hardware platforms. Validation on the device is still ahead.</p>
+        <h2 class="label" id="browser">01 / Browser apps</h2>
+        <p class="statement">Start with a browser tab.</p>
+        <p>Set a reminder in <a href="https://sim.tasc.run/core/?app=calendar">Calendar</a>, make a checklist in <a href="https://sim.tasc.run/core/?app=tasks">Tasks</a> or set an alarm in <a href="https://sim.tasc.run/core/?app=clock">Clock</a>. System Core runs locally as WebAssembly, even without a physical device.</p>
+        <p>Timer, <a href="https://sim.tasc.run/core/?app=calculator">Calculator</a>, <a href="https://sim.tasc.run/core/?app=contacts">Contacts</a> and <a href="https://sim.tasc.run/core/?app=ledger">Ledger</a> use the same app packages in the browser and in firmware running on your computer. Each environment keeps its own data.</p>
+        <div class="actions"><a href="https://sim.tasc.run/core/">Open System Core</a><a href="https://lab.tasc.run/">Run firmware in QEMU</a></div>
+      </div>
+      <FeatureDiagram kind="browser" />
+    </section>
+
+    <section class="frame feature" aria-labelledby="declarative-ui">
+      <div>
+        <h2 class="label" id="declarative-ui">02 / Declarative UI</h2>
+        <p class="statement">Describe the screen once.</p>
+        <p>From <a href="https://docs.tasc.run/#declarative-ui">system screens</a> to Calculator, Tasc uses TSX to describe the controls on screen. Tasc UI handles layout, focus and drawing. The app handles the math in Rust or Go.</p>
+        <p>Calculator’s view is a stack of two text fields and a grid of buttons. Enter <code>6 * 7 =</code> in the UI catalog and watch the same app update the HTML controls and the 240 × 320 monochrome display.</p>
+        <div class="actions"><a href="https://ui.tasc.run/">Compare both displays</a><a href="https://ui.tasc.run/#sdk">Build a keypad</a></div>
+      </div>
+      <FeatureDiagram kind="ui" />
+    </section>
+
+    <section class="frame feature" aria-labelledby="modular-os">
+      <div>
+        <h2 class="label" id="modular-os">03 / Modular OS</h2>
+        <p class="statement">Change an app without rebuilding the OS.</p>
+        <p>Apps ask Core for services such as storage and timers. Core checks what the device can provide and what the app may use. In the <a href="https://docs.tasc.run/#hardware-lab">Hardware lab</a>, disable the timer service to see what happens when a requirement is missing.</p>
+        <p>Switch between the reference Rust Core and experimental TinyGo Core while keeping a saved note. In local QEMU, App Manager can install, update and remove trusted <code>.tasc</code> packages independently.</p>
+        <div class="actions"><a href="https://core.tasc.run/">Explore Core</a><a href="https://docs.tasc.run/#apps">Install an app</a><a href="https://docs.tasc.run/#architecture">See how it works</a></div>
+      </div>
+      <FeatureDiagram kind="system" />
+    </section>
+
+    <section class="frame feature" aria-labelledby="cartridges">
+      <div>
+        <h2 class="label" id="cartridges">04 / Virtual cartridges</h2>
+        <p class="statement">Take a task from one device to another.</p>
+        <p>Insert a virtual cartridge on device A. Save a task, eject the cartridge and open it on device B. Calendar, Clock and Tasks can run straight from the cartridge. Eject it to return to the device’s own agenda.</p>
+        <p>Choose what travels with you, from a note to <a href="https://docs.tasc.run/#portable-sqlite">Calculator history</a> or <a href="https://docs.tasc.run/#portable-contacts">Contacts</a>. Use sample data in the unencrypted demo. In the <a href="https://sim.tasc.run/">profile simulator</a>, switch between Essential and Focus to try different sets of tools.</p>
+        <div class="actions"><a href="https://sim.tasc.run/core/#cartridge-lab">Try two devices</a><a href="https://docs.tasc.run/#virtual-cartridges">Follow the walkthrough</a></div>
+      </div>
+      <FeatureDiagram kind="cartridge" />
+    </section>
+
+    <section class="frame block" aria-labelledby="roadmap">
+      <h2 class="label" id="roadmap">05 / Roadmap</h2>
+      <div>
+        <p class="statement">What’s next?</p>
+        <p>Early development — establishing the foundations.</p>
+        <div class="plans">
+          <h3>Hardware validation</h3>
+          <p>The LILYGO T-Deck Pro is the first reference device. Boot, e-paper refresh, keyboard, radios and power use still need <a href="https://docs.tasc.run/#hardware">physical tests</a>. The <a href="https://docs.tasc.run/#date-time">GPS clock</a> uses simulated inputs today.</p>
+          <h3>Everyday tools</h3>
+          <p>Plans include a Today screen that brings appointments and tasks together, widgets for different profiles, an offline daily review, maps and GPS track recording.</p>
+          <h3>Optional sync</h3>
+          <p><a href="https://link.tasc.run/">Link</a> and <a href="https://gateway.tasc.run/">Gateway</a> can compare sample records locally. Phone pairing, transfers over Bluetooth and Wi-Fi, a self-hosted gateway and opt-in AI services are planned.</p>
+          <h3>More ways to extend Tasc</h3>
+          <p>Physical cartridges, additional boards and third-party catalogs are on the roadmap. The <a href="https://registry.tasc.run/">registry preview</a> shows how a manifest lists apps today.</p>
         </div>
+        <div class="actions"><a href="https://github.com/tasc-run/specs/blob/main/docs/roadmap.md">Read the milestones</a><a href="https://github.com/orgs/tasc-run/projects/1">Track open work</a></div>
       </div>
     </section>
     <section class="frame block" aria-labelledby="ecosystem">
-      <h2 class="label" id="ecosystem">02 / Ecosystem</h2>
+      <h2 class="label" id="ecosystem">06 / Ecosystem</h2>
       <div>
-        <p class="statement">Early development — establishing the foundations.</p>
-        <div class="columns trials">
-          <div>
-            <h3 class="label">In your browser</h3>
-            <p>Move a <a href="https://sim.tasc.run/core/#cartridge-lab">virtual cartridge</a> between devices running the <a href="https://sim.tasc.run/core/">Rust and TinyGo cores</a>. Take your <a href="https://docs.tasc.run/#portable-sqlite">Calculator history</a> and <a href="https://docs.tasc.run/#portable-contacts">Contacts</a> with you or switch profiles in the <a href="https://sim.tasc.run/">simulator</a>. Schedule a reminder in <a href="https://sim.tasc.run/core/?app=calendar">Calendar</a>, set an alarm in <a href="https://sim.tasc.run/core/?app=clock">Clock</a> or make a checklist in <a href="https://sim.tasc.run/core/?app=tasks">Tasks</a>.</p>
-            <p>Explore <a href="https://ui.tasc.run/">Calculator in Tasc UI</a>, <a href="https://sim.tasc.run/core/?app=contacts">Contacts</a> and the <a href="https://docs.tasc.run/#hardware-lab">Hardware lab</a>. Try <a href="https://docs.tasc.run/#date-time">GPS time</a> or visit the <a href="https://registry.tasc.run/">registry preview</a>.</p>
-          </div>
-          <div>
-            <h3 class="label">On your computer</h3>
-            <p><a href="https://docs.tasc.run/#firmware">Run the firmware locally</a> in QEMU with Rust or TinyGo. <a href="https://docs.tasc.run/#apps">Install the Organizer apps</a> and switch Core to check that appointments, alarms and tasks survive a restart.</p>
-            <p>On compatible firmware, install, update and remove <code>.tasc</code> packages without rebuilding the system.</p>
-          </div>
-        </div>
+        <p class="statement">Explore the projects.</p>
         <List class="repos">
           {repositories.map(repository => <RepositoryRow {...repository} />)}
         </List>
@@ -68,7 +117,7 @@ const repositories = [
     </section>
     <section class="ink" aria-labelledby="manifesto">
       <div class="frame block">
-        <h2 class="label" id="manifesto">03 / Manifesto</h2>
+        <h2 class="label" id="manifesto">07 / Manifesto</h2>
         <div>
           <p class="statement">Personal computing should be personal again.</p>
           <p>Your device. Your applications. Your data.</p>
@@ -78,7 +127,7 @@ const repositories = [
       </div>
     </section>
     <section class="frame block" aria-labelledby="participate">
-      <h2 class="label" id="participate">04 / Get involved</h2>
+      <h2 class="label" id="participate">08 / Get involved</h2>
       <div>
         <p class="statement">What would you carry?</p>
         <p>Describe a set of tools you’d want to take offline. Tell us which apps belong together and what should happen when one is missing.</p>
@@ -87,3 +136,48 @@ const repositories = [
     </section>
   </main>
 </Site>
+
+<style>
+  .hero .sub { max-width: 46ch }
+  .index {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1.25rem;
+    padding-block: .6rem;
+    border-top: 1px solid var(--ink);
+  }
+  .index a {
+    display: flex;
+    gap: .65rem;
+    align-items: center;
+    min-height: var(--ui-height);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .index span { color: var(--muted) }
+  .index a:is(:hover, :focus-visible) { text-decoration: underline }
+  .index a:is(:hover, :focus-visible) span { color: var(--focus) }
+  .feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    gap: 7%;
+    align-items: center;
+    padding-block: clamp(3rem, 6vw, 5rem);
+    border-top: 1px solid var(--ink);
+  }
+  .feature h2 { margin-bottom: 1.2rem; scroll-margin-top: 2rem }
+  .feature .statement { font-size: clamp(2rem, 3.65vw, 3rem); max-width: 20ch; margin-bottom: 1.1rem }
+  .feature p:not(.statement) + p { margin-top: .8rem }
+  .feature .actions { margin-top: 1.5rem; gap: .75rem 1.3rem }
+  .plans { margin-top: 2rem; display: grid; grid-template-columns: 31% 1fr }
+  .plans > * { margin: 0; border-top: 1px solid var(--line); padding-block: 1rem }
+  .plans h3 { font-weight: 500; font-size: 1.08rem; line-height: 1.3; padding-right: 1rem; letter-spacing: -.025em }
+  @media (max-width: 940px) {
+    .index { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 0 .4rem }
+    .feature { grid-template-columns: minmax(0, 1fr); gap: 2rem }
+    .plans { display: block }
+    .plans h3 { padding-bottom: .5rem }
+    .plans p { padding-top: 0; border: 0 }
+  }
+</style>
