@@ -34,13 +34,14 @@ const prototype           = {
   missing: (enabled, required) => (required & ~enabled) >>> 0,
 };
 
-export function capabilities(storage         , core           , allowed                     = board.supported, lab           , policy = 0, protectedStorage = false) {
+export function capabilities(storage         , core           , allowed                     = board.supported, lab           , policy = 0, protectedStorage = false, virtualRadio = false) {
   const runtime = core ?? prototype;
   const adapter = core ? adapters.core : adapters.cartridges;
   const writable = storage && (!lab || lab.storage === 'ready');
   const ready            = adapter.filter(name => writable || name !== 'storage');
   if (core && protectedStorage && writable && allowed.includes('storage')) ready.push('storage.protected');
   const supported            = [...board.supported];
+  if (core && virtualRadio) ready.push('lora');
   if (lab) {
     if (lab.controller !== 'none') {
       supported.push(lab.controller);
@@ -86,7 +87,7 @@ export function showFeatures(profile                                 ) {
     const text = profile[key].map(name => {
       const label = labels[name] ?? name;
       if (profile.denied.includes(name)) return label + ' (blocked)';
-      if (key === 'enabled' && ['gnss', 'wifi', 'battery', 'buttons', 'trackball', 'partial-refresh'].includes(name)) return label + ' (simulated)';
+      if (key === 'enabled' && ['gnss', 'wifi', 'lora', 'battery', 'buttons', 'trackball', 'partial-refresh'].includes(name)) return label + ' (simulated)';
       return label;
     }).join(', ') || 'None';
     if (target.textContent !== text) target.textContent = text;

@@ -122,6 +122,7 @@ export function attachLab(changed                              , cartridge      
     power.capacityMah + ' mAh. Actual revision unverified.');
   refresh();
   return Object.assign(state, {
+    setGNSS(gnss                  ) { apply({ gnss }); },
     setPolicy(sensorsOff         , asleep         ) {
       if (suspended === sensorsOff && sleeping === asleep) return;
       suspended = sensorsOff;

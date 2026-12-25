@@ -158,6 +158,11 @@ const topics = [
             <li><a href="#calculator">Calculator</a></li>
             <li><a href="#ledger">Ledger</a></li>
             <li><a href="#timer">Timer</a></li>
+            <li><a href="#pack">Pack</a></li>
+            <li><a href="#units">Units</a></li>
+            <li><a href="#trail">Trail</a></li>
+            <li><a href="#mesh">Mesh</a></li>
+            <li><a href="#find-me">Find Me</a></li>
           </ul>
           <h3 id="calendar">Schedule a reminder</h3>
           <p>Open <strong>Home / Organizer</strong> in System Core. The simulator starts with three installed packages, <a href="https://sim.tasc.run/core/?app=calendar">Calendar</a>, <a href="https://sim.tasc.run/core/?app=clock">Clock</a> and <a href="https://sim.tasc.run/core/?app=tasks">Tasks</a>. They share 32 slots. Use sample data only. In standard mode, browser storage and local QEMU flash are separate and unencrypted. For protected profiles, try <a href="#secure-storage">Secure Storage</a>.</p>
@@ -168,6 +173,25 @@ const topics = [
           <p>Open <a href="https://sim.tasc.run/core/?app=clock">Clock</a> and allow access. Choose <strong>New</strong> to set an alarm. Choose <strong>Watch</strong> for the stopwatch, then <strong>Timer</strong> to enter 1–1,440 minutes. Choose <strong>World</strong> for the time in Rome, London, Tokyo, New York and Sydney.</p>
           <h3 id="tasks">Build a checklist</h3>
           <p>Open <a href="https://sim.tasc.run/core/?app=tasks">Tasks</a>, allow access and choose <strong>New</strong>. Enter a title and select <strong>No due</strong> on the date screen for an undated item. Or set a deadline, reminder and repeat. Use the right-hand action on the list to mark an item complete or reopen it.</p>
+          <h3 id="pack">Reuse a packing list</h3>
+          <p>In <a href="https://sim.tasc.run/core/?app=pack">Pack</a>, choose <strong>New</strong>, type <code>Passport</code> and press <strong>OK</strong>. Add a second item. Browse with the arrows and choose <strong>Chk</strong> to mark an item packed. The counter shows how many are ready. Choose <strong>Rst</strong> and confirm to start another trip with the same names. <strong>Esc</strong> cancels a reset or deletion.</p>
+          <p>Each list holds 16 items of up to 16 printable ASCII characters each. Use sample data. The standard demo keeps the list in browser storage on the selected device. In local QEMU, enable saving after installation or an update.</p>
+          <h3 id="units">Convert a distance</h3>
+          <p>Open <a href="https://sim.tasc.run/core/?app=units">Units</a>, choose <strong>km</strong> and enter <code>10</code>. Check for <code>6.214 mi</code>. Press <strong>S</strong> to convert the same input in the other direction. You can also convert weight, temperature, volume and length. Results round to the nearest thousandth.</p>
+          <h3 id="field-lab">Try the Field lab</h3>
+          <p>These browser tests use simulated positions and virtual messages. They never use your location, transmit over radio or contact emergency services. Use sample data and keep both devices in the same browser tab.</p>
+          <h4 id="trail">Read a sample position</h4>
+          <p>Open <a href="https://sim.tasc.run/core/?app=trail">Trail</a> and expand <strong>Field lab</strong>. Choose <strong>Debug on</strong> and select Rome, London or Tokyo. Check <strong>Lat</strong> and <strong>Lon</strong>. Samples expire after 30 seconds. Choose <strong>Lost</strong> or <strong>Expired</strong>, then press <strong>GPS</strong> to see the coordinate clear. Trail keeps no track history.</p>
+          <h4 id="mesh">Send a message from A to B</h4>
+          <ol>
+            <li>On Device A, open <a href="https://sim.tasc.run/core/?app=mesh">Mesh</a> and turn on debugging in Field lab. Choose Meshtastic (<strong>M</strong>) or MeshCore (<strong>C</strong>).</li>
+            <li>Select <strong>New</strong> and type <code>Meet at camp</code>. Press <strong>OK</strong> to review the message, then <strong>S</strong> to queue it. In Field lab, choose <strong>Deliver to B</strong> or <strong>Drop</strong> to test a failed transfer.</li>
+            <li>Switch to Device B in <strong>Virtual cartridge</strong>. Open Mesh, select the same network and press <strong>R</strong> to read the latest message. Repeat to page through longer messages.</li>
+          </ol>
+          <p>Drafts accept up to 16 printable ASCII characters. A queued message has no delivery guarantee. In the inbox, <strong>S</strong> checks the latest transmission status.</p>
+          <h4 id="find-me">Share a simulated position</h4>
+          <p>On A, open <a href="https://sim.tasc.run/core/?app=find-me">Find Me</a>. Turn on debugging in Field lab, select a sample fix and choose the network. Press <strong>K</strong> to review both coordinates. Press <strong>X</strong> to cancel or <strong>S</strong> to queue a test. Deliver it to B and read the segments in Mesh. Finish with <strong>Debug off</strong>.</p>
+          <p>Find Me is an experiment and cannot request rescue. Standalone radio operation on the reference board remains unimplemented. The experimental <a href="https://github.com/tasc-run/core/tree/main/tools/board/mesh">serial bridge</a> targets external companion radios and requires separate hardware validation.</p>
           <h3 id="preferences">Set language and notification preferences</h3>
           <p>In <strong>Settings / Preferences</strong>, choose English or Italian, 12- or 24-hour time, date order and the first day of the week. Some system screens still use English. Enter dates as <code>YYYYMMDD</code> and times as <code>HHMM</code> in either language.</p>
           <p><strong>Priority</strong> puts one category first. <strong>Quiet</strong> suppresses banners and automatic wake. <strong>Wake</strong> allows an alert to end simulated sleep while Core is running. Reminders stay inside Tasc. A closed tab cannot deliver them. Review overdue items when you reopen Core.</p>
