@@ -82,5 +82,27 @@ export async function createUI(binary             ) {
     ui.ui_launcher(selection, size, input.byteOffset);
     return pixels;
   }
-  return Object.assign(notes, { widgets, launcher, system, adjust, timer, device, power, sleep });
+  function calendarText(offset        , value        , limit        ) {
+    if (value.length > limit || /[^ -~]/.test(value)) throw Error('Invalid calendar field');
+    input.set(encoder.encode(value + '\0'), offset);
+    return input.byteOffset + offset;
+  }
+  function calendar(now        , stamp        , title        , hint        , mode        , lead        , size        ) {
+    ui.ui_calendar(calendarText(0, now, 16), calendarText(17, stamp, 16),
+      calendarText(34, title, 14), calendarText(49, hint, 16), mode, lead, size);
+    return pixels;
+  }
+  function pending(size        ) {
+    ui.ui_pending(size, 1);
+    return pixels;
+  }
+  function reminder(title        , stamp        , size        ) {
+    ui.ui_reminder(calendarText(0, title, 14), calendarText(15, stamp, 16), size);
+    return pixels;
+  }
+  function clock(stamp        , zone        , hint        , mode        , automatic         , size        ) {
+    ui.ui_clock(calendarText(0, stamp, 16), calendarText(17, zone, 9), calendarText(27, hint, 19), mode, +automatic, size);
+    return pixels;
+  }
+  return Object.assign(notes, { widgets, launcher, system, adjust, timer, device, power, sleep, calendar, pending, reminder, clock });
 }

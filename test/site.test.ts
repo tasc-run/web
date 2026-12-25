@@ -129,6 +129,9 @@ test('public entry points distinguish the browser simulator, registry preview an
   for (const [, id] of home.matchAll(/href="https:\/\/docs\.tasc\.run\/#([^"]+)"/g)) {
     assert.ok(doc.includes('id="' + id + '"'), 'Missing guide section ' + id);
   }
+  for (const html of [home, doc]) assert.ok(html.includes('href="https://sim.tasc.run/core/?app=calendar"'));
+  for (const id of ['date-time', 'calendar']) assert.ok(doc.includes('id="' + id + '"'));
+  assert.ok(doc.includes('pnpm firmware:calendar'));
   assert.match(doc, /Use trusted files only/);
   assert.match(doc, /browser-only note of up to 512 UTF-8 bytes/);
   assert.match(doc, /The emulator runs locally/);

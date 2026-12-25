@@ -17,14 +17,16 @@ export function homeRows(size        ) {
 
 export function launcherRows(size        ) {
   const { header } = layoutFor(size);
-  const height = Math.min(homeRows(size).height, Math.floor((320 - 2 * header) / 5));
-  return { top: Math.floor((320 - 5 * height) / 2), height, step: height };
+  const height = Math.min(homeRows(size).height, Math.floor((320 - 2 * header) / 6));
+  return { top: Math.floor((320 - 6 * height) / 2), height, step: height };
 }
 
-// Settings occupies four rows. Power reserves the first for the battery readout.
-export const settingsRows = homeRows;
+// Settings fits five actions. Power keeps one status row and three controls.
+export function settingsRows(_size        ) {
+  return { top: 56, height: 38, step: 42 };
+}
 export function powerRows(size        ) {
-  const { top, height, step } = settingsRows(size);
+  const { top, height, step } = homeRows(size);
   return { top: top + step, height, step };
 }
 
