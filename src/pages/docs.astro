@@ -56,7 +56,7 @@ const topics = [
           <h3 id="virtual-cartridges">Take a note and a task to another device</h3>
           <p>Open <a href="https://sim.tasc.run/core/#cartridge-lab">Virtual cartridge in System Core</a>. Device A and Device B have separate local storage. Choose Rust or TinyGo on either device. Use sample data only. The files are unencrypted.</p>
           <ol>
-            <li>On Device A, save a local note. Select <strong>Insert cartridge</strong> with the three source options checked. Save a different note and create a task in Tasks.</li>
+            <li>On Device A, save a local note. Select <strong>Insert cartridge</strong> with the three default sources checked. Save a different note and create a task in Tasks.</li>
             <li>Choose <strong>Eject</strong> and reopen Notes. You should see your original local note.</li>
             <li>Select <strong>Device B</strong>, switch Core and insert the cartridge. Check the portable note, approve Tasks and mark the task done.</li>
             <li>Eject and return to A. Insert again and check the completed task.</li>
@@ -64,6 +64,14 @@ const topics = [
           <p>Calendar, Clock and Tasks can run directly from the cartridge. To use a local installation, clear <strong>Use cartridge apps</strong>. Choose the note and agenda separately. The portable agenda includes appointments, alarms, timers and tasks. Ejecting restores your local reminders.</p>
           <p>Under <strong>Cartridge files</strong>, add a photo, offline map or standalone SQLite export. You can carry these files and download them on the other device. Each attachment can use up to 1.5 MiB within a 3 MiB encoded image. The simulator does not open these files as apps.</p>
           <p>To move between the browser and local QEMU, eject, <strong>Export</strong> the <code>.tascart</code> file and <strong>Import</strong> it in the other environment. Edit one copy at a time. See the <a href="https://github.com/tasc-run/core/blob/main/docs/virtual-cartridges.md">cartridge guide</a> for permissions, read-only media and backups.</p>
+          <h3 id="portable-sqlite">Carry Calculator history between devices</h3>
+          <p>In <a href="https://sim.tasc.run/core/#cartridge-lab">Virtual cartridge</a>, select <strong>Calculator history</strong> before insertion. You can leave the other sources unchecked. The app opens its own SQLite database on the cartridge. An empty cartridge starts with an empty history. Eject to return to the device’s local history.</p>
+          <ol>
+            <li>Insert on Device A with Rust. Open Calculator from the cartridge panel and enter <code>6 * 7 =</code>. Choose <strong>Older</strong> to check 42.</li>
+            <li>Eject and switch to Device B with TinyGo. Insert and open Calculator. Check 42, then press <strong>C</strong> and enter <code>12 + 3 =</code>.</li>
+            <li>Eject and return to A. Insert, open Calculator and press <strong>Older</strong> twice to see 15 and 42. With <strong>Read only</strong> selected, calculations leave the saved history intact.</li>
+          </ol>
+          <p><strong>Download SQLite</strong> saves a standalone copy while mounted. <strong>Export</strong> saves the entire cartridge after ejection. Keep a backup before the first database write. It upgrades the cartridge to version 2, which older builds cannot read. SQLite files added as attachments stay separate from the live database. <a href="https://github.com/tasc-run/specs/blob/main/decisions/0011-portable-sqlite.md">Read the storage contract</a>.</p>
           <h3 id="device">Check the simulated device</h3>
           <p>Look for <strong>LILYGO T-Deck Pro</strong> in the header or open <strong>About</strong> from Home in Core. Expand <strong>Device &amp; display</strong> to see which features work in this session. The <a href="https://github.com/tasc-run/core/tree/main/firmware/drivers">driver profile</a> describes the board. Core enables only services that are ready and allowed.</p>
           <p>The <a href="https://wiki.lilygo.cc/products/t-deck-series/t-deck-pro/#product-parameters">reference device</a> has a 3.1-inch e-paper display and CST328 touch input. The <a href="https://www.good-display.com/product/959.html">black and white panel</a> supports up to four gray levels and partial refresh. Tasc draws a 240 × 320 frame at one bit per pixel. Touch and keyboard input are virtual.</p>
@@ -100,7 +108,7 @@ const topics = [
           <h3 id="calculator">Try Calculator</h3>
           <p>Open <a href="https://ui.tasc.run/">Tasc UI</a> to compare the web keypad with the 240 × 320 device display. Type <code>12.5 * 4 =</code> and check that both show 50. Switch the app from Rust to Go and repeat. Each release starts a new calculation.</p>
           <p>Open <a href="https://sim.tasc.run/core/?app=calculator">Calculator in System Core</a> to try the same package in the simulator. The app language and the Core language are independent. Switch the active app back to Timer to restore its Home entry.</p>
-          <p>Calculator saves the last ten completed operations on each site separately. Use <strong>Older</strong> and <strong>Newer</strong> to browse, then <strong>Use result</strong> to continue calculating. Copy a result or paste a number with a comma or decimal point. The simulator also accepts H, J and R for history, and Y and V for copy and paste.</p>
+          <p>By default, Calculator saves the last ten completed operations separately on each site and simulated device. In System Core, choose a <a href="#portable-sqlite">portable SQLite history</a> to carry them with you. Use <strong>Older</strong> and <strong>Newer</strong> to browse, then <strong>Use result</strong> to continue calculating. Copy a result or paste a number with a comma or decimal point. The simulator also accepts H, J and R for history, and Y and V for copy and paste.</p>
           <p>The <a href="https://github.com/tasc-run/core/blob/main/examples/calculator/ui.tsx">Calculator view</a> uses a small TSX vocabulary. The SDK compiles a stack, two text bindings and a button grid into the app. Notes and Timer still use dedicated native views.</p>
           <h3 id="timer">Run the same Timer on both cores</h3>
           <p>In <a href="https://sim.tasc.run/core/">System Core</a> open <strong>Home / Timer</strong>. Select a preset, enable auto-save and pause after a few seconds. In Hardware lab, switch the Timer package from Rust to Go. The saved time carries over. Grant write access again for the new release. Switch between Rust and TinyGo Core independently of the app language.</p>
@@ -144,6 +152,7 @@ git clone https://github.com/tasc-run/workspace.git`}</code></pre>
         <section aria-labelledby="apps">
           <h2 id="apps">App Manager</h2>
           <h3>Try two devices in QEMU</h3>
+          <p>To try <a href="#portable-sqlite">portable Calculator history</a>, install Calculator on both devices in App Manager. Choose <strong>Calculator history</strong>, insert, then choose <strong>Open Calculator</strong> and <strong>Enable saving</strong>. Write access expires on ejection. Run <code>pnpm firmware:portable-db</code> to verify both Core orders against the frozen images.</p>
           <p>After building both images, run <code>pnpm firmware:portable</code> to check both directions with fresh virtual devices. The local monitor also has a <strong>Virtual cartridge</strong> panel. Eject before switching device, changing Core or installing a local package.</p>
           <h3>Install Organizer apps in local QEMU</h3>
           <p>In the local monitor, open <strong>App Manager / Organizer</strong>. Choose Calendar, Clock or Tasks, check the package ID, revision and digest, then choose <strong>Install</strong>. Repeat for the other apps. Open <strong>Home / Organizer</strong> to review permissions and try the <a href="#calendar">appointment exercise</a>.</p>

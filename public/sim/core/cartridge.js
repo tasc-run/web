@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { from64, to64, validateMedium, validateOptions,                                                } from '../media.js';
+import { calculatorSchema, from64, to64, validateMedium, validateOptions,                                                } from '../media.js';
 
 export const mediaKey = 'tasc.virtual.cartridge.v1';
 const noteKey = 'tasc.core.note.v1';
@@ -48,7 +48,7 @@ export function mount(storage       , snapshot        , options              , c
   }
   check();
   const grants = new Uint8Array(104);
-  function save(update                                                       ) {
+  function save(update                                                                     ) {
     check();
     if (options.readOnly) throw Error('Read-only cartridge.');
     const next = { ...medium, ...update, generation: medium.generation + 1 };
@@ -67,6 +67,34 @@ export function mount(storage       , snapshot        , options              , c
     get records() { check(); return from64(medium.organizer); },
     saveRecords(records            ) { save({ organizer: to64(records) }); },
     saveFiles(files                 ) { save({ files }); },
+    async calculatorDatabase()                       {
+      if (!options.database) throw Error('Calculator history was not selected.');
+      const { sqliteCodec } = await import('../wasm/sqlite.js');
+      const codec = await sqliteCodec();
+      const schema = calculatorSchema();
+      check();
+      let image = medium.databases?.calculator;
+      function current() {
+        check();
+        if (image !== medium.databases?.calculator) throw Error('Reopen Calculator to load the latest history.');
+      }
+      return {
+        readOnly: options.readOnly,
+        check: current,
+        read(descriptor) {
+          current();
+          if (descriptor.length !== schema.length || descriptor.some((b, i) => b !== schema[i]))
+            throw Error('Incompatible Calculator schema.');
+          return image ? codec.decode(schema, from64(image)) : new Uint8Array(512);
+        },
+        write(rows) {
+          current();
+          const next = to64(codec.encode(schema, rows));
+          save({ databases: { calculator: next } });
+          image = next;
+        },
+      };
+    },
     notes(local       ) {
       if (!options.note) return local;
       return {

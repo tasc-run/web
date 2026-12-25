@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 // Browser hosts mirror the firmware's ordered SQL2/SQL3 selection over the current
-// private window. They never open a database or read another origin's rows.
+// private window. The host chooses the backing store before the guest starts.
 
 function parse(descriptor            ) {
   const fail = ()        => { throw Error('Invalid SQLite schema'); };
@@ -68,7 +68,8 @@ function restore(bytes            , schema                    , rows            
   rows.set(bytes.subarray(164));
 }
 
-function openRows(guest                , writable         , key        , storage        ) {
+function openRows(guest                , writable         , key        , storage        , database              ) {
+  if (database && (storage || !guest.tasc_data || !guest.memory || !writable)) throw Error('Invalid database binding');
   if (!guest.tasc_data || !guest.memory) return;
   const descriptor = guest.tasc_sqlite && new Uint8Array(guest.memory.buffer, guest.tasc_sqlite(), 164).slice();
   const address = guest.tasc_data(), memory = guest.memory;
@@ -80,7 +81,11 @@ function openRows(guest                , writable         , key        , storage
   const record = new Uint8Array(header + pages * 512);
   if (header && schema) record.set(schema.descriptor);
   let index = 0, saved                = null, migrate = false;
-  let persistent = !!storage && writable;
+  let persistent = database ? !database.readOnly : !!storage && writable;
+  if (database) {
+    if (!schema || pages !== 1) throw Error('Expected a single-window SQLite schema');
+    restore(database.read(schema.descriptor), schema, view);
+  }
   if (storage) {
     try { saved = storage.getItem(key); }
     catch { persistent = false; }
@@ -122,8 +127,22 @@ function openRows(guest                , writable         , key        , storage
     },
     checkpoint() {
       if (!writable || (storage && !persistent) || (!migrate && !dirty())) return;
-      if (schema && view.subarray(schema.used).some(Boolean)) throw Error('Invalid private rows');
       const current = windowAt(index);
+      if (schema && view.subarray(schema.used).some(Boolean)) {
+        if (database) view.set(current);
+        throw Error('Invalid private rows');
+      }
+      if (database) {
+        // A read-only calculation can still return a result. A failed save must
+        // never appear in the next history query or fall back to local storage.
+        try {
+          if (!database.readOnly) {
+            database.write(view);
+            current.set(view);
+          }
+        } finally { view.set(current); }
+        return;
+      }
       // The SDK preview keeps checkpoints in memory. In the simulator a failed
       // or conflicting write leaves this window dirty until the app restarts.
       if (storage) {
@@ -150,8 +169,8 @@ export function eventQueries(exports               ) {
   function beginEvent() { remaining = 8; changes = 4; }
   return {
     beginEvent,
-    open(writable         , key = '', storage        ) {
-      rows = openRows(exports()                  , writable, key, storage);
+    open(writable         , key = '', storage        , database              ) {
+      rows = openRows(exports()                  , writable, key, storage, database);
       select = queryHost(exports, rows?.schema);
     },
     get persistent() { return rows?.persistent ?? false; },

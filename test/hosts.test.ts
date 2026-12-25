@@ -48,13 +48,19 @@ test('the public simulator ships both pinned Timer packages and display details'
 
 test('the Core lab serves the virtual media codec, mount controls and device selector', () => {
   const page = read('sim/core/index.html').toString();
-  for (const id of ['cartridge-lab','card-note','card-organizer','card-apps','card-readonly','card-import','card-export'])
+  for (const id of ['cartridge-lab','card-note','card-organizer','card-apps','card-readonly','card-import','card-export','card-database','card-download-database'])
     assert.ok(page.includes('id="' + id + '"'), id);
   for (const unit of ['A','B']) assert.ok(page.includes('data-device="' + unit + '"'));
   assert.ok(read('sim/core/screen.js').includes('./cartridge-panel.js'));
   assert.ok(read('sim/core/cartridge-panel.js').includes('../media.js'));
   assert.ok(read('sim/core/cartridge.js').includes('../media.js'));
   const codec = read('sim/media.js').toString();
+  assert.ok(codec.includes('./wasm/sqlite.js'));
+  const binary = read('sim/wasm/sqlite.wasm');
+  const hash = createHash('sha256').update(binary).digest('hex').slice(0, 16);
+  assert.ok(read('sim/wasm/sqlite.js').includes('./sqlite.wasm?v=' + hash));
+  assert.deepEqual(WebAssembly.Module.imports(new WebAssembly.Module(binary)), []);
+  assert.ok(read('docs/index.html').includes('id="portable-sqlite"'));
   for (const id of ['calendar', 'clock', 'tasks'])
     assert.ok(codec.includes(createHash('sha256').update(read('sim/' + id + '.tasc')).digest('hex')), id);
 });

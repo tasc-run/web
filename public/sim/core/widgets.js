@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { eventQueries, widgetEvents } from './query.js';
+import { eventQueries, widgetEvents,                  } from './query.js';
 import { createUI } from '../wasm/ui.js';
 import { layoutFor } from '../caret.js';
 
@@ -37,7 +37,7 @@ export function readLayout(bytes            ) {
 
 const historyEvents = { older: 8, newer: 9, recall: 10, 'erase-history': 11 };
 
-export async function openWidgets(bytes             , pin        , enabled              , storage                                       )                     {
+export async function openWidgets(bytes             , pin        , enabled              , storage              )                     {
   if (bytes.byteLength < 96 || bytes.byteLength > 65624) throw Error('Invalid UI package length');
   const body = bytes.slice(0, -32);
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', body));
@@ -67,11 +67,16 @@ export async function openWidgets(bytes             , pin        , enabled      
   const id = text(new Uint8Array(body), 16, 31);
   if (!/^[a-z][a-z0-9-]*$/.test(id)) throw Error('Invalid app ID');
   const key = 'tasc.app.' + id + '.data.v1';
-  queries.open(!!(header.getUint8(6) & 2), key, storage);
+  const writable = !!(header.getUint8(6) & 2);
+  const database = storage && !('getItem' in storage) ? storage : undefined;
+  if (database && (id !== 'calculator' || !Object.values(calculatorReleases).some(release => release.pin === pin)))
+    throw Error('This package cannot access the Calculator database');
+  queries.open(writable, key, storage && 'getItem' in storage ? storage : undefined, database);
   const step = widgetEvents(wasm, queries, (offset, limit) => text(memory(), offset, limit));
   let current = step(0);
   function dispatch(event        , value = 0) {
     check();
+    database?.check();
     current = step(event, value);
   }
   const pointer = wasm.tasc_ui() >>> 0;
@@ -93,6 +98,7 @@ export async function openWidgets(bytes             , pin        , enabled      
     },
     history(action               ) {
       if (!wasm.tasc_data || !Object.hasOwn(historyEvents, action)) throw Error('History unavailable');
+      if (database?.readOnly && action === 'erase-history') throw Error('Read-only cartridge.');
       dispatch(historyEvents[action]);
       return view();
     },
@@ -138,7 +144,7 @@ export function loadCalculator(language                                 , enable
 }
 
 export async function loadWidget(name            , language                                 , enabled              ,
-  storage                                              ) {
+  storage                     ) {
   const {url, pin} = releases[name][language];
   const response = await fetch(new URL(url, import.meta.url));
   if (!response.ok) throw Error('Cannot load ' + name);
