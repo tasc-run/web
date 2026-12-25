@@ -46,11 +46,26 @@ test('the public simulator ships both pinned Timer packages and display details'
   assert.ok(read('sim/core/timer.css').length > 0);
 });
 
+test('the Organizer loader pins each installable package and its release fingerprint', () => {
+  const loader = read('sim/core/organizer.js').toString();
+  for (const id of ['calendar', 'clock', 'tasks']) {
+    const bytes = read('sim/' + id + '.tasc');
+    const version = createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+    const digest = createHash('sha256').update(bytes.subarray(0, -32)).digest();
+    assert.ok(loader.includes('../' + id + '.tasc?v=' + version + "'"), id);
+    assert.deepEqual(bytes.subarray(-32), digest);
+    assert.ok(loader.includes(digest.toString('hex')), id);
+  }
+});
+
 test('the public simulator requests the matching revision of every Wasm binary', () => {
-  for (const kind of ['rust', 'tinygo', 'ui', 'panel']) {
+  const loaders = {
+    rust: 'wasm/driver', tinygo: 'wasm/driver', ui: 'core/display', panel: 'core/display', organizer: 'core/organizer'
+  };
+  for (const [kind, path] of Object.entries(loaders)) {
     const bytes = read('sim/wasm/' + kind + '.wasm');
     const version = createHash('sha256').update(bytes).digest('hex').slice(0, 16);
-    const loader = read(kind === 'ui' || kind === 'panel' ? 'sim/core/display.js' : 'sim/wasm/driver.js').toString();
+    const loader = read('sim/' + path + '.js').toString();
     assert.ok(loader.includes('/' + kind + '.wasm?v=' + version + "'"), kind);
   }
 });
