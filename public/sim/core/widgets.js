@@ -84,6 +84,11 @@ export async function openWidgets(bytes             , pin        , enabled      
     press(action        ) {
       if (!layout.buttons.some(b => b.action === action)) throw Error('Unknown action');
       dispatch(7, action.charCodeAt(0));
+      // Each Contacts search step inspects at most four occupied slots.
+      // Keep the host bound even if a package returns a stalled cursor.
+      for (let i = 0; i < 16 && id === 'contacts' && current.caption === 'Searching / OK'; i++) {
+        dispatch(historyEvents.newer);
+      }
       return view();
     },
     history(action               ) {
@@ -102,11 +107,14 @@ export async function openWidgets(bytes             , pin        , enabled      
       } finally { clip.fill(0); }
     },
     paste(input        ) {
-      const number = input.trim();
-      if (!clip || !/^[+-]?(?:\d{1,8}(?:[.,]\d{0,6})?|[.,]\d{1,6})$/.test(number)) throw Error('Paste a number with up to 8 whole and 6 decimal digits.');
+      if (!clip) throw Error('Clipboard unavailable');
+      const value = id === 'calculator' ? input.trim() : input;
+      if (id === 'calculator' && !/^[+-]?(?:\d{1,8}(?:[.,]\d{0,6})?|[.,]\d{1,6})$/.test(value))
+        throw Error('Paste a number with up to 8 whole and 6 decimal digits.');
+      if (!/^[ -~]{1,31}$/.test(value)) throw Error('Use 1–31 printable ASCII characters.');
       clip.fill(0);
       try {
-        clip.set(new TextEncoder().encode(number));
+        clip.set(new TextEncoder().encode(value));
         dispatch(13);
         return view();
       } finally { clip.fill(0); }
@@ -119,12 +127,18 @@ export const ledgerReleases = {
   go: { url: '../ledger-go.tasc?v=49c39e22c3dd8089', pin: 'db9d85c9a6819f030a76e29f71394b36248bb0637c38e26fde8c335555106165' },
 }         ;
 
+export const contactsReleases = {
+  rust: { url: '../contacts.tasc?v=4325a2b6a3fe3897', pin: 'a5ba8130c1acebf583c6060c1baed701d253955cf91a0b4626bf5bdb6e7b4b75' },
+  go: { url: '../contacts-go.tasc?v=15ee4b79d7798419', pin: '318250ce67abeecbf5b9c69566fa7944f8c9edd9fa6f2bc5bed71b7e9dd0504a' },
+}         ;
+const releases = { calculator: calculatorReleases, ledger: ledgerReleases, contacts: contactsReleases };
+
 export function loadCalculator(language                                 , enabled = () => 15) {
   return loadWidget('calculator', language, enabled);
 }
 
-export async function loadWidget(name                         , language                                 , enabled              ) {
-  const {url, pin} = (name === 'ledger' ? ledgerReleases : calculatorReleases)[language];
+export async function loadWidget(name            , language                                 , enabled              ) {
+  const {url, pin} = releases[name][language];
   const response = await fetch(new URL(url, import.meta.url));
   if (!response.ok) throw Error('Cannot load ' + name);
   let storage                     ;
