@@ -137,13 +137,15 @@ export function loadCalculator(language                                 , enable
   return loadWidget('calculator', language, enabled);
 }
 
-export async function loadWidget(name            , language                                 , enabled              ) {
+export async function loadWidget(name            , language                                 , enabled              ,
+  storage                                              ) {
   const {url, pin} = releases[name][language];
   const response = await fetch(new URL(url, import.meta.url));
   if (!response.ok) throw Error('Cannot load ' + name);
-  let storage                     ;
-  try { storage = window.localStorage; } catch { /* Memory-only when storage is disabled. */ }
-  return openWidgets(await response.arrayBuffer(), pin, enabled, storage);
+  if (storage === undefined) {
+    try { storage = window.localStorage; } catch { /* Memory-only when storage is disabled. */ }
+  }
+  return openWidgets(await response.arrayBuffer(), pin, enabled, storage ?? undefined);
 }
 
 export function hitTest(app        , size        , x        , y        ) {

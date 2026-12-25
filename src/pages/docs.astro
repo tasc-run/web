@@ -53,6 +53,17 @@ const topics = [
           <p>The <a href="https://github.com/tasc-run/core/tree/main/simulator">TypeScript simulator</a> stores the note, cartridge and theme in this browser when local storage is available. Reloading clears the timer. The simulator and the firmware below have separate storage.</p>
           <h3>Compare Rust and TinyGo</h3>
           <p>Open <a href="https://sim.tasc.run/core/">Core in the browser</a> to run WebAssembly builds of the two Core implementations. Explore Status, About and Notes. Write a note in Rust, then switch to TinyGo to read the same text.</p>
+          <h3 id="virtual-cartridges">Take a note and a task to another device</h3>
+          <p>Open <a href="https://sim.tasc.run/core/#cartridge-lab">Virtual cartridge in System Core</a>. Device A and Device B have separate local storage. Choose Rust or TinyGo on either device. Use sample data only. The files are unencrypted.</p>
+          <ol>
+            <li>On Device A, save a local note. Select <strong>Insert cartridge</strong> with the three source options checked. Save a different note and create a task in Tasks.</li>
+            <li>Choose <strong>Eject</strong> and reopen Notes. You should see your original local note.</li>
+            <li>Select <strong>Device B</strong>, switch Core and insert the cartridge. Check the portable note, approve Tasks and mark the task done.</li>
+            <li>Eject and return to A. Insert again and check the completed task.</li>
+          </ol>
+          <p>Calendar, Clock and Tasks can run directly from the cartridge. To use a local installation, clear <strong>Use cartridge apps</strong>. Choose the note and agenda separately. The portable agenda includes appointments, alarms, timers and tasks. Ejecting restores your local reminders.</p>
+          <p>Under <strong>Cartridge files</strong>, add a photo, offline map or standalone SQLite export. You can carry these files and download them on the other device. Each attachment can use up to 1.5 MiB within a 3 MiB encoded image. The simulator does not open these files as apps.</p>
+          <p>To move between the browser and local QEMU, eject, <strong>Export</strong> the <code>.tascart</code> file and <strong>Import</strong> it in the other environment. Edit one copy at a time. See the <a href="https://github.com/tasc-run/core/blob/main/docs/virtual-cartridges.md">cartridge guide</a> for permissions, read-only media and backups.</p>
           <h3 id="device">Check the simulated device</h3>
           <p>Look for <strong>LILYGO T-Deck Pro</strong> in the header or open <strong>About</strong> from Home in Core. Expand <strong>Device &amp; display</strong> to see which features work in this session. The <a href="https://github.com/tasc-run/core/tree/main/firmware/drivers">driver profile</a> describes the board. Core enables only services that are ready and allowed.</p>
           <p>The <a href="https://wiki.lilygo.cc/products/t-deck-series/t-deck-pro/#product-parameters">reference device</a> has a 3.1-inch e-paper display and CST328 touch input. The <a href="https://www.good-display.com/product/959.html">black and white panel</a> supports up to four gray levels and partial refresh. Tasc draws a 240 × 320 frame at one bit per pixel. Touch and keyboard input are virtual.</p>
@@ -82,7 +93,6 @@ const topics = [
           <p>In <strong>Settings / Preferences</strong>, choose English or Italian, 12- or 24-hour time, date order and the first day of the week. Some system screens still use English. Enter dates as <code>YYYYMMDD</code> and times as <code>HHMM</code> in either language.</p>
           <p><strong>Priority</strong> puts one category first. <strong>Quiet</strong> suppresses banners and automatic wake. <strong>Wake</strong> allows an alert to end simulated sleep while Core is running. Reminders stay inside Tasc. A closed tab cannot deliver them. Review overdue items when you reopen Core.</p>
           <p>In the simulator, expand <strong>Organizer packages</strong>. Remove and reinstall a package to check that its records stay on the device. See the <a href="https://github.com/tasc-run/core/blob/main/docs/calendar.md">Organizer guide</a> for recurrence, upgrades and recovery.</p>
-          <p>Data stays in this browser or on the local QEMU device today. The <a href="https://github.com/tasc-run/specs/blob/main/rfcs/0003-portable-cartridges.md">portable cartridge proposal</a> describes how you could carry calendars, notebooks, task lists, photos and offline maps between devices. Apps could stay installed locally or travel with their data.</p>
           <h3 id="contacts">Try Contacts</h3>
           <p>Open <a href="https://sim.tasc.run/core/?app=contacts">Contacts in System Core</a>. Use invented names and numbers only. The simulator saves up to 64 records in unencrypted browser storage on this site. Local QEMU has its own SQLite file.</p>
           <p>Choose <strong>New</strong> or press <strong>N</strong>. Type <code>Ada</code>, press Enter, type <code>+00128</code> and press Enter again. Each field takes up to 16 printable ASCII characters. A phone number accepts digits and an optional leading plus sign.</p>
@@ -133,6 +143,8 @@ git clone https://github.com/tasc-run/workspace.git`}</code></pre>
 
         <section aria-labelledby="apps">
           <h2 id="apps">App Manager</h2>
+          <h3>Try two devices in QEMU</h3>
+          <p>After building both images, run <code>pnpm firmware:portable</code> to check both directions with fresh virtual devices. The local monitor also has a <strong>Virtual cartridge</strong> panel. Eject before switching device, changing Core or installing a local package.</p>
           <h3>Install Organizer apps in local QEMU</h3>
           <p>In the local monitor, open <strong>App Manager / Organizer</strong>. Choose Calendar, Clock or Tasks, check the package ID, revision and digest, then choose <strong>Install</strong>. Repeat for the other apps. Open <strong>Home / Organizer</strong> to review permissions and try the <a href="#calendar">appointment exercise</a>.</p>
           <p>Core keeps the <a href="https://github.com/tasc-run/core/blob/main/docs/organizer-storage.md">shared SQLite database</a> when you remove a package. A different release needs a new permission decision. The first compatible firmware load imports a valid legacy agenda and preserves the original data.</p>

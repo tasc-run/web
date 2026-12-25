@@ -46,6 +46,19 @@ test('the public simulator ships both pinned Timer packages and display details'
   assert.ok(read('sim/core/timer.css').length > 0);
 });
 
+test('the Core lab serves the virtual media codec, mount controls and device selector', () => {
+  const page = read('sim/core/index.html').toString();
+  for (const id of ['cartridge-lab','card-note','card-organizer','card-apps','card-readonly','card-import','card-export'])
+    assert.ok(page.includes('id="' + id + '"'), id);
+  for (const unit of ['A','B']) assert.ok(page.includes('data-device="' + unit + '"'));
+  assert.ok(read('sim/core/screen.js').includes('./cartridge-panel.js'));
+  assert.ok(read('sim/core/cartridge-panel.js').includes('../media.js'));
+  assert.ok(read('sim/core/cartridge.js').includes('../media.js'));
+  const codec = read('sim/media.js').toString();
+  for (const id of ['calendar', 'clock', 'tasks'])
+    assert.ok(codec.includes(createHash('sha256').update(read('sim/' + id + '.tasc')).digest('hex')), id);
+});
+
 test('the Organizer loader pins each installable package and its release fingerprint', () => {
   const loader = read('sim/core/organizer.js').toString();
   for (const id of ['calendar', 'clock', 'tasks']) {

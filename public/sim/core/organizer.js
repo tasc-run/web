@@ -14,19 +14,18 @@ const names = ['organizer', 'calendar', 'alarms', 'tasks', 'notifications', 'pre
 const actions = ['', '', 'org-left', 'open', 'org-right', 'up', 'down', 'back', 'cal-type', 'cal-bk', 'right', 'left'];
 const storeKey = 'tasc.core.organizer.v1';
 
-async function download() {
-  async function get(url     ) {
-    const response = await fetch(url);
-    if (!response.ok) throw Error('Package unavailable');
-    return response.arrayBuffer();
-  }
-  const [service, ...apps] = await Promise.all([
-    get(new URL('../wasm/organizer.wasm?v=728827d26fef85eb', import.meta.url)),
+async function get(url     ) {
+  const response = await fetch(url);
+  if (!response.ok) throw Error('Package unavailable');
+  return response.arrayBuffer();
+}
+
+export function downloadApps() {
+  return Promise.all([
     get(new URL('../calendar.tasc?v=7a0d9261e7622b1c', import.meta.url)).catch(() => new ArrayBuffer(0)),
     get(new URL('../clock.tasc?v=f471dd1daa2dae55', import.meta.url)).catch(() => new ArrayBuffer(0)),
     get(new URL('../tasks.tasc?v=71e779293705421c', import.meta.url)).catch(() => new ArrayBuffer(0)),
   ]);
-  return { service, apps };
 }
 
 // Only reviewed releases run on the browser main thread. The local QEMU
@@ -78,25 +77,43 @@ function migrate(core      , storage      , records            , prefs          
   }
 }
 export async function organizer(core      , storage                  , clock                              ,
-  writable               , supplied           ) {
-  const binary = supplied ?? await download();
-  const packages = await Promise.allSettled(binary.apps.map(release));
+  writable               , supplied           , cartridge            ) {
+  const onCard = cartridge?.apps;
+  const [serviceBytes, apps] = await Promise.all([
+    supplied?.service ?? get(new URL('../wasm/organizer.wasm?v=728827d26fef85eb', import.meta.url)),
+    onCard ?? supplied?.apps ?? downloadApps(),
+  ]);
+  const packages = await Promise.allSettled(apps.map(release));
+  if (onCard && packages.some(entry => entry.status === 'rejected')) throw Error('Unrecognized cartridge package.');
+  const portable = cartridge?.options.organizer ? cartridge : undefined;
+  const session = onCard || portable ? cartridge : undefined;
+  let localRecords                        ;
+  let localGrants                        ;
 
   let guest                                          ;
   let active = 0, snapshot                = null, removed = 0;
   let service         ;
   const bytes = (at        , length        ) => new Uint8Array(service.memory.buffer, at, length);
-  function persist() {
+  function persist(preferences = 1) {
     try {
       if (!writable() || !storage || storage.getItem(storeKey) !== snapshot) return 0;
-      const encoded = btoa(String.fromCharCode(...records, ...prefs, removed));
+      session?.check();
+      if (portable && !preferences) {
+        portable.saveRecords(records);
+        return 1;
+      }
+      // The local package mask and preferences never travel with the agenda.
+      // Cartridge permissions last for one insertion, including Core restarts.
+      const encoded = btoa(String.fromCharCode(...(localRecords ?? records), ...prefs.subarray(0, 8),
+        ...(localGrants ?? prefs.subarray(8)), removed));
       storage.setItem(storeKey, encoded);
       if (storage.getItem(storeKey) !== encoded) return 0;
       snapshot = encoded;
+      session?.grants.set(prefs.subarray(8));
       return 1;
     } catch { return 0; }
   }
-  const { instance } = await WebAssembly.instantiate(binary.service, { env: {
+  const { instance } = await WebAssembly.instantiate(serviceBytes, { env: {
     org_offset(utc        ) { return clock.offset(utc); },
     org_world(i        , utc        ) {
       const offset = core.zone(worlds[i][0], worlds[i][1], utc);
@@ -104,7 +121,8 @@ export async function organizer(core      , storage                  , clock    
     },
     org_commit: persist,
     org_launch(kind        , pin        ) {
-      if (kind < 1 || kind > 3 || (removed & (1 << (kind-1)))) return 0;
+      if (kind < 1 || kind > 3 || (!onCard && (removed & (1 << (kind-1))))) return 0;
+      try { session?.check(); } catch { return 0; }
       const entry = packages[kind - 1];
       if (entry?.status !== 'fulfilled') return 0;
       const pkg = entry.value;
@@ -135,6 +153,16 @@ export async function organizer(core      , storage                  , clock    
     }
   } catch { /* Never overwrite a corrupt or unavailable store. */ }
   ready = !!service.org_reset(+ready);
+  if (session) {
+    if (!ready) throw Error('Device agenda unavailable.');
+    localGrants = prefs.slice(8);
+    prefs.set(session.grants, 8);
+    if (portable) {
+      localRecords = records.slice();
+      records.set(portable.records);
+    }
+    if (!service.org_reset(1)) throw Error('Invalid portable agenda.');
+  }
   function tick(stamp        , seconds = Math.floor(performance.now()/1000)) {
     service.org_time(core.minute(stamp), seconds);
   }
