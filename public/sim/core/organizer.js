@@ -80,7 +80,7 @@ export async function organizer(core      , storage                  , clock    
   writable               , supplied           , cartridge            ) {
   const onCard = cartridge?.apps;
   const [serviceBytes, apps] = await Promise.all([
-    supplied?.service ?? get(new URL('../wasm/organizer.wasm?v=728827d26fef85eb', import.meta.url)),
+    supplied?.service ?? get(new URL('../wasm/organizer.wasm?v=d24e8c10e92a0f06', import.meta.url)),
     onCard ?? supplied?.apps ?? downloadApps(),
   ]);
   const packages = await Promise.allSettled(apps.map(release));
@@ -162,6 +162,7 @@ export async function organizer(core      , storage                  , clock    
       records.set(portable.records);
     }
     if (!service.org_reset(1)) throw Error('Invalid portable agenda.');
+    if (portable?.options.readOnly) service.org_read_only();
   }
   function tick(stamp        , seconds = Math.floor(performance.now()/1000)) {
     service.org_time(core.minute(stamp), seconds);
