@@ -43,6 +43,7 @@ export const subsystems: Subsystem[] = [
       ['Try Mesh on a virtual network', 'https://sim.tasc.run/core/?app=mesh'],
       ['Review test coordinates in Find Me', 'https://sim.tasc.run/core/?app=find-me'],
       ['Follow the two-device Field lab', docs + '#field-lab'],
+      ['Check the onboard GPS and radio', docs + '#onboard-bench'],
       ['Move a virtual cartridge', docs + '#virtual-cartridges'],
       ['Open an encrypted cartridge as a guest', docs + '#secure-storage'],
       ['Boot the ESP32-S3 in QEMU', 'https://lab.tasc.run/'],
