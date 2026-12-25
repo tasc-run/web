@@ -48,7 +48,7 @@ test('the public simulator ships both pinned Timer packages and display details'
 
 test('the Core lab serves the virtual media codec, mount controls and device selector', () => {
   const page = read('sim/core/index.html').toString();
-  for (const id of ['cartridge-lab','card-note','card-organizer','card-apps','card-readonly','card-import','card-export','card-database','card-download-database'])
+  for (const id of ['cartridge-lab','card-note','card-organizer','card-apps','card-readonly','card-import','card-export','card-database','card-download-database','card-contacts','card-download-contacts'])
     assert.ok(page.includes('id="' + id + '"'), id);
   for (const unit of ['A','B']) assert.ok(page.includes('data-device="' + unit + '"'));
   assert.ok(read('sim/core/screen.js').includes('./cartridge-panel.js'));
@@ -61,6 +61,9 @@ test('the Core lab serves the virtual media codec, mount controls and device sel
   assert.ok(read('sim/wasm/sqlite.js').includes('./sqlite.wasm?v=' + hash));
   assert.deepEqual(WebAssembly.Module.imports(new WebAssembly.Module(binary)), []);
   assert.ok(read('docs/index.html').includes('id="portable-sqlite"'));
+  assert.ok(read('docs/index.html').includes('id="portable-contacts"'));
+  assert.ok(read('index.html').includes('https://docs.tasc.run/#portable-contacts'));
+  assert.ok(page.includes('data-open="contacts"'));
   for (const id of ['calendar', 'clock', 'tasks'])
     assert.ok(codec.includes(createHash('sha256').update(read('sim/' + id + '.tasc')).digest('hex')), id);
 });

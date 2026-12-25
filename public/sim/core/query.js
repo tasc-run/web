@@ -82,15 +82,20 @@ function openRows(guest                , writable         , key        , storage
   if (header && schema) record.set(schema.descriptor);
   let index = 0, saved                = null, migrate = false;
   let persistent = database ? !database.readOnly : !!storage && writable;
-  if (database) {
-    if (!schema || pages !== 1) throw Error('Expected a single-window SQLite schema');
-    restore(database.read(schema.descriptor), schema, view);
-  }
   if (storage) {
     try { saved = storage.getItem(key); }
     catch { persistent = false; }
   }
-  if (saved !== null) {
+  if (database) {
+    if (!schema) throw Error('Expected a SQLite schema');
+    const rows = database.read(schema.descriptor);
+    if (rows.length !== pages * 512) throw Error('Invalid SQLite window count');
+    for (let i = 0; i < pages; i++) {
+      if (rows.subarray(i * 512 + schema.used, (i + 1) * 512).some(Boolean)) throw Error('Invalid private rows');
+    }
+    record.set(rows, header);
+    view.set(windowAt(0));
+  } else if (saved !== null) {
     let paged = pages > 1;
     try {
       const bytes = Uint8Array.from(atob(saved), c => c.charCodeAt(0));
@@ -137,7 +142,9 @@ function openRows(guest                , writable         , key        , storage
         // never appear in the next history query or fall back to local storage.
         try {
           if (!database.readOnly) {
-            database.write(view);
+            const next = record.slice(header);
+            next.set(view, index * 512);
+            database.write(next);
             current.set(view);
           }
         } finally { view.set(current); }
