@@ -216,3 +216,14 @@ test('link arrows are monochrome vectors independent of emoji font support', () 
   }
   assert.doesNotMatch(read(new URL('style.css', root)), /[↗→]/u);
 });
+
+test('encrypted storage is discoverable and the static simulator ships the complete guest flow', () => {
+  for (const page of ['index.html', 'docs/index.html'])
+    assert.ok(read(new URL(page, root)).includes('https://sim.tasc.run/core/?secure=1#cartridge-lab'));
+  const gate = read(new URL('sim/core/index.html', root));
+  for (const id of ['secure-device', 'secure-private', 'guest-code', 'guest-image', 'guest-unlock'])
+    assert.ok(gate.includes('id="' + id + '"'), id);
+  for (const file of ['secure.js', 'devices.js', 'core/protected.js', 'core/protected-panel.js',
+    'secure-note.tasc', 'secure-note-go.tasc'])
+    assert.ok(statSync(new URL('sim/' + file, root)).size > 0, file);
+});

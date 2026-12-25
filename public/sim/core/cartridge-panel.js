@@ -3,6 +3,7 @@ import { downloadName, mediaKey, mount, replaceMedium,                          
 import { createMedium, decodeMedium, encodeMedium, from64, to64, validateOptions,
   MAX_FILE_BYTES, MAX_MEDIA_BYTES,                } from '../media.js';
 import { downloadApps } from './organizer.js';
+import { isDevice } from '../devices.js';
 import { secureOverhead } from '../secure.js';
 
 const element = (id        ) => document.getElementById(id) ;
@@ -10,7 +11,7 @@ const button = (id        ) => element(id)                     ;
 const input = (id        ) => element(id)                    ;
 
 // Browser locks are released by the user agent when the tab disappears.
-function acquire() {
+export function acquire() {
   if (!navigator.locks) throw Error('Cartridges need browser locks. Use HTTPS or localhost.');
   return new Promise            ((resolve, reject) => {
     void navigator.locks.request(mediaKey, { ifAvailable: true }, lock => {
@@ -48,6 +49,7 @@ export function attachCartridge(canChange               , restart               
     if (protection) {
       element('card-protection').hidden = !!card;
       protection.controls(busy);
+      protection.picker.disabled = busy || !!card;
     }
     for (const el of devices) {
       const current = el.dataset.device === active;
@@ -56,7 +58,8 @@ export function attachCartridge(canChange               , restart               
     }
     element('card-state').textContent = active + ' · ' + (card ? card.options.readOnly ? 'Read only' : 'Inserted' : 'Empty slot');
     (element('card-options')                       ).disabled = busy || !!card;
-    toggle.textContent = card ? 'Eject' : 'Insert cartridge';
+    toggle.textContent = protection?.guest ? 'Eject and end session' : card ? 'Eject' :
+      protection && button('card-generate').hidden ? 'Unlock cartridge' : 'Insert cartridge';
     toggle.disabled = busy;
     button('card-import').disabled = !!card || busy;
     button('card-export').disabled = busy;
@@ -153,6 +156,7 @@ export function attachCartridge(canChange               , restart               
   toggle.onclick = () => run(async () => {
     if (card) {
       if (!canChange()) return;
+      if (protection?.guest) return protection.lock();
       await protection?.closeCard();
       eject();
       message.textContent = 'Ejected. Local apps and data are active. Choose another device or export this cartridge.';
@@ -187,6 +191,11 @@ export function attachCartridge(canChange               , restart               
     }
     await restart();
   });
+  if (protection) protection.picker.onchange = () => {
+    const next = protection.picker.value;
+    protection.picker.value = active;
+    if (isDevice(next) && next !== active && !card && canChange()) void protection.lock(next);
+  };
   for (const el of devices) el.onclick = () => run(async () => {
     if (card || !canChange()) return;
     if (protection) return protection.lock(el.dataset.device          );
@@ -262,6 +271,20 @@ export function attachCartridge(canChange               , restart               
     if (event.persisted) window.addEventListener('pageshow', () => location.reload(), { once: true });
   });
 
+  if (protection?.guestCard) {
+    const storage = protection.guestCard.store;
+    const snapshot = storage.getItem(mediaKey);
+    if (!snapshot) throw Error('Authenticated cartridge unavailable.');
+    const options = { apps: true, note: true, organizer: true, database: true, contacts: true, readOnly: false };
+    card = mount(storage, snapshot, options, saved);
+    for (const id of ['apps', 'note', 'organizer', 'database', 'contacts']) input('card-' + id).checked = true;
+    input('card-readonly').checked = false;
+    panel.open = true;
+    button('card-import').hidden = true;
+    element('card-source').textContent = 'Running from the cartridge. Private device locked.';
+    showFiles();
+    saved();
+  }
   controls();
   return {
     get device() { return active; },
