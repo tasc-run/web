@@ -1,0 +1,73 @@
+---
+import Site from '../../layouts/Site.astro';
+import StatusLabel from '../../components/StatusLabel.astro';
+import List from '../../components/List.astro';
+import FindRoute from '../../components/FindRoute.astro';
+import { findGuides, guidePath } from '../../data/find-guides.ts';
+
+export function getStaticPaths() {
+  return findGuides.map(({ id }) => ({ params: { guide: id === 'international' ? undefined : id } }));
+}
+
+const slug = Astro.params.guide ?? 'international';
+const { name: label, file } = findGuides.find(({ id }) => id === slug)!;
+const { Content } = await import(`../../guides/find/${slug}.md`);
+const url = (id: string) => 'https://docs.tasc.run/' + guidePath(id);
+const it = slug === 'it';
+---
+<Site title={`Tasc Find · ${label}`} canonical={url(slug)}
+  description={it ? 'Guida alla scelta e alla prova dei ripetitori Tasc Find in Italia.' : `Tasc Find repeater guide · ${label}. Choose hardware by country and test the route without a radio.`}>
+  <main id="main" class="frame guide">
+    <div class="guide-layout">
+      <nav class="contents" aria-label="Tasc Find guides">
+        <StatusLabel>Tasc Find</StatusLabel>
+        <List ordered>
+          {findGuides.map(({ id, name }, i) => <li>
+            <a href={url(id)} aria-current={id === slug ? 'page' : undefined} lang={id === 'it' ? 'it' : 'en'}>
+              <span class="label" aria-hidden="true">0{i + 1}</span>{name}
+            </a>
+          </li>)}
+        </List>
+      </nav>
+      <article class="chapters" lang={it ? 'it' : 'en'}>
+        <Content />
+        {(slug === 'international' || it) && <FindRoute />}
+        <p class="source"><a href={'https://github.com/tasc-run/specs/blob/main/docs/' + file}>
+          {it ? 'Consulta la fonte su GitHub' : 'View source on GitHub'}
+        </a> · <a href="https://sim.tasc.run/core/?app=finder">{it ? 'Apri il simulatore' : 'Open the simulator'}</a></p>
+      </article>
+    </div>
+  </main>
+</Site>
+<style>
+  .guide-layout { border-top: 0 }
+  [aria-current] { text-decoration-color: var(--signal); text-decoration-thickness: .14rem; font-weight: 600 }
+  article { padding-top: 2rem }
+  article :global(h1) { margin-top: 0; font-size: clamp(2.4rem, 5vw, 4.1rem) }
+  article :global(h2) { border-top: 1px solid var(--line); padding-top: 1.6rem; margin-top: 2rem }
+  article :global(ul) { padding-left: 1.1rem }
+  article :global(li + li) { margin-top: .9rem }
+  article :global(table) { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: .93rem; margin-block: 1.5rem }
+  article :global(:is(th,td)) { text-align: left; vertical-align: top; border-top: 1px solid var(--line); padding: .7rem .45rem }
+  article :global(:is(th,td):first-child) { width: 28%; padding-left: 0 }
+  .source { margin-top: 2.5rem; border-top: 1px solid var(--ink); padding-top: 1rem; font-size: .9rem }
+  @media (min-width: 365px) and (max-width: 640px) {
+    .contents :global(ol) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .75rem }
+    .contents a { gap: .35rem; font-size: .85rem }
+  }
+  @media (max-width: 640px) {
+    article :global(table), article :global(tbody), article :global(tr), article :global(td) { display: block }
+    article :global(thead) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+    article :global(td) { border: 0; padding: 0 0 .45rem }
+    article :global(td:first-child) { width: 100%; font-weight: 600; border-top: 1px solid var(--line); padding-top: .8rem }
+    article :global(tr) { padding-bottom: .6rem }
+  }
+  @media print {
+    .contents, .source, :global(header.bar), :global(footer.bar) { display: none }
+    .guide-layout { display: block }
+    .guide { width: auto }
+    article { font-size: 11pt; padding: 0 }
+    article :global(h2) { break-after: avoid }
+    article :global(tr), article :global(li), article :global(svg) { break-inside: avoid }
+  }
+</style>

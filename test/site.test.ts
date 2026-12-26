@@ -85,12 +85,33 @@ test('device recovery links the simulated phones and explains local consent', ()
 test('Tasc Find links each virtual relay to the setup guide and ships its browser modules', () => {
   const page = read(new URL('docs/index.html', root));
   assert.ok(page.includes('id="find-relay"'));
-  assert.ok(page.includes('specs/blob/main/docs/find-relay.it.md'));
+  assert.ok(page.includes('https://docs.tasc.run/find/'));
   assert.match(page, /enable R1[\s\S]*enable R2/);
   assert.match(page, /No physical repeater is supported yet/);
   assert.ok(read(new URL('sim/find-panel.js', root)).includes('https://docs.tasc.run/#find-relay'));
   for (const name of ['network', 'link', 'gateway'])
     assert.ok(read(new URL('sim/find-' + name + '.js', root)).length > 0);
+});
+
+test('the international guide, regional references and Italian edition link both ways', () => {
+  const index = read(new URL('docs/index.html', root));
+  const slugs = ['', 'europe/', 'americas/', 'asia-pacific/', 'it/'];
+  for (const slug of slugs) {
+    const url = 'https://docs.tasc.run/find/' + slug;
+    const guide = read(new URL('find/' + slug + 'index.html', root));
+    assert.ok(index.includes('href="' + url + '"'), url);
+    assert.ok(guide.includes('rel="canonical" href="' + url + '"'), url);
+    assert.equal((guide.match(/aria-current="page"/g) ?? []).length, 1);
+    assert.equal((guide.match(/<h1[ >]/g) ?? []).length, 1);
+    for (const other of slugs) assert.ok(guide.includes('href="https://docs.tasc.run/find/' + other + '"'));
+    for (const [, path, anchor] of guide.matchAll(/href="https:\/\/docs\.tasc\.run\/find\/([a-z-]+\/)#([a-z-]+)"/g)) {
+      const country = read(new URL('find/' + path + 'index.html', root));
+      assert.ok(country.includes('id="' + anchor + '"'), path + anchor);
+    }
+    if (slug === 'it/') assert.ok(guide.includes('docs/find-relay.it.md'));
+    else if (slug === '') assert.ok(guide.replace(/<[^>]+>/g, '').includes('pnpm firmware:relay'));
+    else assert.match(guide, /No Tasc Find radio profile has been validated/);
+  }
 });
 
 test('the app guides cover homepage launches and distinguish system templates from guest layouts', () => {

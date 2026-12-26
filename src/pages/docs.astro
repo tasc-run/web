@@ -216,8 +216,13 @@ const topics = [
             <li>Choose <strong>Witness only</strong> and <strong>Gateway offline</strong>. Send, advance five minutes and reconnect. B reports its own position. The location of A remains unknown. Repeat with a 15-minute delay to see the report expire.</li>
             <li>Switch off either repeater to interrupt the route. Choose <strong>Disable LoRa</strong> on the device to end the session.</li>
           </ol>
-          <p><a lang="it" href="https://github.com/tasc-run/specs/blob/main/docs/find-relay.it.md">Guida italiana all’acquisto e all’attivazione dei ripetitori</a></p>
-          <p>For a bench in Italy, two Heltec Wireless Stick Lite V3 boards in the 863–870 MHz version could test a direct link. A third radio would let you put a repeater between the endpoints. The solar T114 needs its own firmware port and listening power tests.</p>
+          <p>Start with the <a href="https://docs.tasc.run/find/">international repeater guide</a> for the serial bench, solar node and gateway. Choose the installation country before ordering a radio.</p>
+          <ul class="directory">
+            <li><a href="https://docs.tasc.run/find/europe/">Europe</a></li>
+            <li><a href="https://docs.tasc.run/find/americas/">Americas</a></li>
+            <li><a href="https://docs.tasc.run/find/asia-pacific/">Asia and Oceania</a></li>
+            <li><a lang="it" href="https://docs.tasc.run/find/it/">Guida in italiano</a></li>
+          </ul>
           <p class="caution"><strong>No physical repeater is supported yet.</strong> Keep QEMU images off real boards. The <a href="https://github.com/tasc-run/specs/blob/main/docs/find-network.md">experimental protocol</a> has no released radio profile.</p>
           <p>In Workspace, run <code>pnpm firmware:test</code>, then <code>pnpm firmware:find</code> for the eight-node simulation and <code>pnpm firmware:relay</code> for the <a href="https://github.com/tasc-run/core/tree/main/firmware/relay#uart-exercise">serial bench</a>. Use <code>enable R1</code> and <code>enable R2</code> in separate emulated consoles. Each starts off and accepts <code>disable</code> to stop forwarding.</p>
           <h4 id="onboard-bench">Check the T-Deck Pro receiver and radio</h4>

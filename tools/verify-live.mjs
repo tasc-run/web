@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
+import { findGuides, guidePath } from '../src/data/find-guides.ts';
 import config from '../cloudflare.config.ts';
 
 const targets = config.worker.domains.map(host => [host + '/', host === 'tasc.run' ? 'index.html' : host.split('.')[0] + '/index.html']);
@@ -13,6 +14,10 @@ for (const path of ['catalog.js', 'catalog.css', 'sim/core/widgets.js', 'sim/cor
 for (const path of ['widget-input.js', 'core/peripherals.js', 'pack.tasc', 'pack-go.tasc', 'units.tasc', 'units-go.tasc',
   'trail.tasc', 'trail-go.tasc', 'mesh.tasc', 'mesh-go.tasc', 'find-me.tasc', 'media.js', 'wasm/sqlite.js', 'wasm/sqlite.wasm', 'core/cartridge.js', 'core/cartridge-panel.js', 'core/organizer.js', 'wasm/organizer.wasm', 'calendar.tasc', 'clock.tasc', 'tasks.tasc', 'core/calendar.js', 'core/clock.js', 'core/widgets.js', 'core/query.js', 'contacts.tasc', 'contacts-go.tasc', 'ledger.tasc', 'ledger-go.tasc', 'calculator.tasc', 'calculator-go.tasc', 'TascTerminal-Regular.ttf', 'wasm/ui.wasm', 'wasm/panel.wasm', 'wasm/panel.js', 'core/power.js', 'finder.js', 'find-panel.js', 'find-network.js', 'find-link.js', 'find-gateway.js', 'input.js', 'wasm/tinygo.wasm', 'wasm/rust.wasm', 'app.js', 'lab.js', 'core/events.js', 'core/timer.css', 'timer.tasc', 'timer-go.tasc', 'device.js', 'profile.js', 'model.js', 'keyboard.js', 'wasm/driver.js', 'core/display.js', 'core/scale.js', 'caret.js', 'wasm/ui.js', 'core/screen.js', 'style.css', 'cartridge.css', 'tokens.css']) {
   targets.push(['sim.tasc.run/' + path, 'sim/' + path]);
+}
+for (const { id } of findGuides) {
+  const path = guidePath(id);
+  targets.push(['docs.tasc.run/' + path, path + 'index.html']);
 }
 const release = process.env.GITHUB_SHA ?? 'local';
 await Promise.all(targets.map(async ([target, path]) => {

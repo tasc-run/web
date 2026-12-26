@@ -19,7 +19,9 @@ test('one distinct static entry point per public Worker domain', () => {
     for (const [, href] of html.matchAll(/href="(https:\/\/[\w.-]+\.tasc\.run\/[^"]*)"/g)) {
       const url = new URL(href);
       assert.ok(domains.has(url.hostname), href);
-      const target = url.hostname.split('.')[0] + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : '');
+      // Only the root of docs.tasc.run is rewritten. Static guide paths are served directly.
+      const prefix = url.hostname === 'docs.tasc.run' && url.pathname !== '/' ? '' : url.hostname.split('.')[0];
+      const target = prefix + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : '');
       const asset = read(target);
       if (url.hash) assert.ok(asset.includes('id="' + url.hash.slice(1) + '"'), href);
     }

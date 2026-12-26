@@ -17,6 +17,8 @@ Astro builds the main site, docs, lab, [UI catalog](https://ui.tasc.run/) and ei
 - **[Declarative UI](https://docs.tasc.run/#declarative-ui)** uses compiled TSX for system screens and a restricted grid format for app layouts. Compare Calculator’s HTML and native views in the UI catalog or [build a keypad](https://ui.tasc.run/#sdk). The website uses Astro and shares [Core’s control definitions](https://github.com/tasc-run/core/tree/main/src/ui).
 - **[Firmware lab](https://lab.tasc.run/)** explains local ESP32-S3 emulation and [App Manager](https://docs.tasc.run/#apps). Browser hardware inputs are simulated. Physical board validation remains on the [roadmap](https://github.com/tasc-run/specs/blob/main/docs/roadmap.md).
 
+The [Tasc Find guide](https://docs.tasc.run/find/) has an international walkthrough, regional hardware checklists and an Italian edition. Edit the Markdown in [Specs](https://github.com/tasc-run/specs/blob/main/docs/index.md). Workspace copies it into `src/guides/find` with `pnpm public:sync` so standalone builds need no network access to Specs.
+
 ## Development
 
 Use Node.js 22.23.4 or a newer even-numbered release and pnpm.
