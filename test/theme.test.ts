@@ -7,8 +7,8 @@ const read = (file: string) => readFileSync(new URL('../dist/' + file, import.me
 const script = read('theme.js');
 const css = read('components.css');
 
-test('both pages load the same early theme initializer and labelled native menu', () => {
-  for (const path of ['index.html', 'docs/index.html']) {
+test('the main pages load the same early theme initializer and labelled native menu', () => {
+  for (const path of ['index.html', 'docs/index.html', 'contributors/index.html']) {
     const html = read(path);
     const head = html.split('</head>')[0];
     assert.match(head, /<script src="\/theme\.js"><\/script>\s*<link rel="stylesheet"/);

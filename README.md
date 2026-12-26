@@ -4,7 +4,7 @@
 
 The [Tasc website](https://tasc.run), [documentation](https://docs.tasc.run/), [browser simulator](https://sim.tasc.run/), [local firmware guide](https://lab.tasc.run/) and [sample catalog](https://registry.tasc.run/) share a tested static release.
 
-[Project page](https://web.tasc.run/) · [Documentation](docs/index.md) · [Roadmap](https://github.com/orgs/tasc-run/projects/1) · [Discussions](https://github.com/tasc-run/.github/discussions) · [Contributing](https://github.com/tasc-run/.github/blob/main/CONTRIBUTING.md)
+[Project page](https://web.tasc.run/) · [Documentation](docs/index.md) · [Roadmap](https://github.com/orgs/tasc-run/projects/1) · [Discussions](https://github.com/tasc-run/.github/discussions) · [Contributors](CONTRIBUTORS.md) · [Contributing](https://github.com/tasc-run/.github/blob/main/CONTRIBUTING.md)
 
 ## Project status
 

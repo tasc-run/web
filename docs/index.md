@@ -6,6 +6,10 @@ Astro builds the [home page](../src/pages/index.astro), [documentation](../src/p
 
 Keep the [architecture overview](https://docs.tasc.run/#architecture) and [app guides](https://docs.tasc.run/#browser-apps) aligned with the published snapshots. Distinguish demonstrations in a browser, local firmware tests and [planned work](https://github.com/tasc-run/specs/blob/main/docs/roadmap.md). The Hardware lab uses virtual inputs. Physical board results require separate evidence.
 
+## Contributors
+
+The [contributors page](https://tasc.run/contributors/) links to each project’s guide. Its commit credits come from a [static snapshot](../src/data/contributors.json). Refresh the snapshot and repository guides together using the [Workspace instructions](https://github.com/tasc-run/workspace/blob/main/tools/github/README.md#contributor-credits). Check the linked issues before each release and replace resolved examples with work that still needs input.
+
 ## Run locally
 
 Use Node.js 22.23.4 or a newer even-numbered release and pnpm. From the repository root run

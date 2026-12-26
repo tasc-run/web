@@ -35,7 +35,14 @@ const sections = [
         <h1 id="headline">One device. <br>Many identities.</h1>
         <p class="lead">An open-source OS for pocket computers.</p>
         <p class="sub">Choose the apps you need and keep your data offline. Try Tasc’s modular system in your browser and move your tools between devices on a virtual cartridge.</p>
-        <div class="actions"><Action href="https://sim.tasc.run/core/">Run apps in your browser</Action><a href="#features">Explore features</a><a href="https://find.tasc.run/">Tasc Find</a></div>
+        <div class="actions">
+          <Action href="https://sim.tasc.run/core/">Run apps in your browser</Action>
+          <span class="hero-links">
+            <a href="#features">Explore features</a>
+            <a href="https://find.tasc.run/">Tasc Find</a>
+            <a href="https://tasc.run/contributors/">Contribute</a>
+          </span>
+        </div>
       </div>
       <figure>
         <Artwork file="device.svg" alt="Concept drawing of a handheld device with a portrait display and compact keyboard." />
@@ -148,7 +155,7 @@ const sections = [
       <div>
         <p class="statement">What would you carry?</p>
         <p>Describe a set of tools you’d want to take offline. Tell us which apps belong together and what should happen when one is missing.</p>
-        <div class="actions"><Action href="https://github.com/tasc-run/.github/discussions">Join the discussion</Action><a href="https://github.com/tasc-run/specs/tree/main/rfcs">Read the RFCs</a></div>
+        <div class="actions"><Action href="https://tasc.run/contributors/">Meet the contributors</Action><a href="https://github.com/tasc-run/.github/discussions">Join the discussion</a><a href="https://github.com/tasc-run/specs/tree/main/rfcs">Read the RFCs</a></div>
       </div>
     </section>
   </main>
@@ -156,6 +163,7 @@ const sections = [
 
 <style>
   .hero .sub { max-width: 46ch }
+  .hero-links { display: flex; flex-wrap: wrap; gap: inherit }
   .index {
     display: flex;
     flex-wrap: wrap;

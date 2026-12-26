@@ -1,0 +1,185 @@
+---
+import Site from '../layouts/Site.astro';
+import Action from '../components/Action.astro';
+import Arrow from '../components/Arrow.astro';
+import Artwork from '../components/Artwork.astro';
+import StatusLabel from '../components/StatusLabel.astro';
+import credits from '../data/contributors.json';
+
+const github = 'https://github.com/tasc-run';
+const projects = {
+  core: 'Core', specs: 'Specs', registry: 'Registry',
+  link: 'Link', '.github': 'Community', gateway: 'Gateway',
+  web: 'Web', workspace: 'Workspace', find: 'Tasc Find',
+} satisfies Record<keyof typeof credits, string>;
+
+const people = new Map<string, { login: string; projects: string[] }>();
+for (const repo of Object.keys(projects) as (keyof typeof projects)[]) {
+  for (const login of credits[repo]) {
+    const key = login.toLowerCase();
+    if (!people.has(key)) people.set(key, { login, projects: [] });
+    people.get(key)!.projects.push(projects[repo]);
+  }
+}
+const tasks = [
+  {
+    label: 'Design · No code',
+    title: 'What if an app is missing?',
+    body: 'A cartridge lists Notes and Clock, but only Notes is available offline. Sketch what you’d show on the Home screen. What changes if both apps are missing?',
+    link: 'Discuss Specs #1', href: github + '/specs/issues/1',
+  },
+  {
+    label: 'Testing · Node.js',
+    title: 'Catch an out-of-date reply.',
+    body: 'In a copy of the Link sample, change the revision of Notes and keep its ID. Run the preview with the original reply. Share a small test that shows whether Link notices the change.',
+    link: 'Reproduce Link #1', href: github + '/link/issues/1',
+  },
+  {
+    label: 'Documentation · Browser',
+    title: 'Follow a packet through Tasc Find.',
+    body: 'Enable R1, send a sample packet and replay it. Compare the two results. If a step is unclear, suggest a change to the guide. The demo uses synthetic data and needs no radio.',
+    link: 'Try the relay', href: 'https://find.tasc.run/#relay',
+  },
+  {
+    label: 'Hardware · T-Deck Pro required',
+    title: 'Record a first boot.',
+    body: 'Read the first-board protocol before powering up. Record the board revision and what the factory firmware displays. Remove personal identifiers from the report. Keep QEMU images off the board.',
+    link: 'Read Core #1', href: github + '/core/issues/1',
+  },
+];
+---
+<Site title="Contributors — Tasc"
+  description="Meet the people building Tasc, find a first contribution and open the guide for each project. Most tasks need no hardware.">
+  <main class="frame" id="main">
+    <section class="hero" aria-labelledby="headline">
+      <div>
+        <StatusLabel>Open development</StatusLabel>
+        <h1 id="headline">Contributors</h1>
+        <p class="lead">Help shape the device you’d carry.</p>
+        <p class="sub">Start with a sketch, a test or a clearer sentence in a guide. You can try the simulator and Tasc Find in your browser.</p>
+        <div class="actions">
+          <Action href="#start">Find a first task</Action>
+          <a href="#people">Meet the contributors</a>
+        </div>
+      </div>
+      <figure aria-labelledby="projects">
+        <div class="map">
+          {Object.entries(projects).map(([repo, name]) => (
+            <a href={github + '/' + repo + '/blob/main/CONTRIBUTORS.md'} aria-label={name + ' contributor guide on GitHub'}>
+              <Artwork file={'identity/' + (repo === '.github' ? 'community' : repo) + '.svg'} alt="" />
+              <span>{name}</span>
+            </a>
+          ))}
+        </div>
+        <figcaption class="label" id="projects"><span>Fig. 01 — Project guides</span><span>GitHub <Arrow /></span></figcaption>
+      </figure>
+    </section>
+    <section class="block" aria-labelledby="people">
+      <h2 class="label" id="people">01 / People</h2>
+      <div>
+        <p class="statement">Who builds Tasc?</p>
+        <ul class="people">
+          {[...people.keys()].sort().map(key => {
+            const person = people.get(key)!;
+            return <li>
+              <a href={'https://github.com/' + person.login}>@{person.login} <Arrow /></a>
+              <span>{person.projects.join(' · ')}</span>
+            </li>;
+          })}
+        </ul>
+        <p class="note">These are the public GitHub accounts credited for commits across Tasc. If you tested a device, translated a guide or reviewed a design, you can <a href={github + '/.github/blob/main/CONTRIBUTING.md#recognition'}>request credit in that project</a>.</p>
+      </div>
+    </section>
+    <section class="block" aria-labelledby="start">
+      <h2 class="label" id="start">02 / First tasks</h2>
+      <div>
+        <p class="statement">Where would you start?</p>
+        <p>Check the latest discussion before you begin. If you want to take on a task, leave a comment describing what you’ll try.</p>
+        <div class="tasks">
+          {tasks.map(task => (
+            <article>
+              <p class="label">{task.label}</p>
+              <h3>{task.title}</h3>
+              <p>{task.body}</p>
+              <a href={task.href}>{task.link} <Arrow /></a>
+            </article>
+          ))}
+        </div>
+        <div class="actions">
+          <a href="https://github.com/orgs/tasc-run/projects/1">Explore the roadmap</a>
+          <a href="https://github.com/orgs/tasc-run/discussions">Ask the community</a>
+        </div>
+      </div>
+    </section>
+    <section class="block" aria-labelledby="share">
+      <h2 class="label" id="share">03 / Review</h2>
+      <div>
+        <p class="statement">Share what you tried.</p>
+        <p>Each project guide includes an exercise and a way to check the result. For a patch, fork the repository and work on a branch. Link the issue in your pull request, include the checks you ran and ask another person to review it.</p>
+        <p>Discuss protocol changes in a <a href={github + '/specs/tree/main/rfcs'}>public RFC</a> first. Keep private data out of examples and <a href={github + '/.github/blob/main/SECURITY.md'}>report vulnerabilities privately</a>.</p>
+        <div class="actions">
+          <Action href={github + '/.github/blob/main/CONTRIBUTING.md'}>Contribution guide</Action>
+          <a href={github + '/.github/blob/main/CODE_OF_CONDUCT.md'}>Code of conduct</a>
+          <a href="#headline">Back to the projects</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</Site>
+
+<style>
+  .hero .sub { max-width: 43ch }
+  [id] { scroll-margin-top: 1.5rem }
+  figure { width: min(100%, 28rem); justify-self: end }
+  .map {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid var(--ink);
+  }
+  .map a {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: .25rem;
+    padding: clamp(.85rem, 1.65vw, 1.4rem) 0;
+    font: .78rem var(--mono);
+    text-decoration: none;
+  }
+  .map a:not(:nth-child(3n)) { border-right: 1px solid var(--line) }
+  .map a:nth-child(n + 4) { border-top: 1px solid var(--line) }
+  .map a:is(:nth-child(4), :nth-child(5))::before,
+  .map a:is(:nth-child(4), :nth-child(5))::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    height: 7px;
+    width: 7px;
+    background: var(--ink);
+    z-index: 1;
+    pointer-events: none;
+  }
+  .map a:is(:nth-child(4), :nth-child(5))::after { top: auto; bottom: -4px }
+  .map :global(.artwork) { width: clamp(3rem, 5vw, 4.2rem) }
+  .map a:is(:hover, :focus-visible) { background: var(--ink); color: var(--paper); z-index: 2 }
+  .map a:is(:hover, :focus-visible) :global(.artwork) { color: inherit }
+  figcaption { flex-wrap: wrap }
+  .people { list-style: none; padding: 0; margin: 0 }
+  .people li { border-block: 1px solid var(--line); display: flex; align-items: baseline; gap: .5rem 1.5rem; flex-wrap: wrap; padding-block: 1rem }
+  .people li + li { border-top: none }
+  .people a { font-size: 1.25rem; font-weight: 500; letter-spacing: -.03em; overflow-wrap: anywhere }
+  .people span, .note { font-size: .9rem; color: var(--muted) }
+  .note, .block p + p { margin-top: 1rem }
+  .tasks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3rem; margin-top: 2rem }
+  article { border-top: 1px solid var(--ink); padding-top: 1.25rem; display: flex; flex-direction: column; align-items: start }
+  article .label { color: var(--muted) }
+  article h3 { font-weight: 500; font-size: 1.5rem; letter-spacing: -.04em; line-height: 1.1; margin: .8rem 0 }
+  article a { margin-top: auto; padding-top: 1rem; font-weight: 500 }
+  @media (max-width: 860px) {
+    .hero figure { justify-self: center }
+  }
+  @media (max-width: 640px) {
+    .tasks { grid-template-columns: 1fr }
+  }
+</style>

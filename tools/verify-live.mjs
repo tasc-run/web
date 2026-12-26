@@ -5,6 +5,7 @@ import { findGuides, guidePath } from '../src/data/find-guides.ts';
 import config from '../cloudflare.config.ts';
 
 const targets = config.worker.domains.map(host => [host + '/', host === 'tasc.run' ? 'index.html' : host.split('.')[0] + '/index.html']);
+targets.push(['tasc.run/contributors/', 'contributors/index.html']);
 targets.push(['tasc.run/find/', 'find/index.html'], ['docs.tasc.run/find/', 'find/index.html'], ['docs.tasc.run/note-preview.js', 'note-preview.js'], ['docs.tasc.run/sim/TascTerminal-Regular.ttf', 'sim/TascTerminal-Regular.ttf'],
   ['tasc.run/components.css', 'components.css'], ['tasc.run/style.css', 'style.css'], ['tasc.run/docs/', 'docs/index.html'], ['sim.tasc.run/core/', 'sim/core/index.html'],
   ['registry.tasc.run/index.json', 'registry/index.json'], ['registry.tasc.run/cartridges/field-notes.json', 'registry/cartridges/field-notes.json']);

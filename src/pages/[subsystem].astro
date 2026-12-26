@@ -55,6 +55,7 @@ const repository = 'https://github.com/tasc-run/' + page.repo;
     <section class="block" aria-labelledby="related">
       <h2 class="label" id="related">02 / Explore</h2>
       <ul>
+        <li><a href={repository + '/blob/main/CONTRIBUTORS.md'}><span>Contributors and first exercise</span><Arrow /></a></li>
         {page.links.map(([text, href]) => (
           <li><a href={href}><span>{text}</span><Arrow /></a></li>
         ))}
