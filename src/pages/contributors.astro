@@ -23,28 +23,28 @@ for (const repo of Object.keys(projects) as (keyof typeof projects)[]) {
 }
 const tasks = [
   {
-    label: 'Design · No code',
-    title: 'What if an app is missing?',
-    body: 'A cartridge lists Notes and Clock, but only Notes is available offline. Sketch what you’d show on the Home screen. What changes if both apps are missing?',
-    link: 'Discuss Specs #1', href: github + '/specs/issues/1',
+    label: 'Tasc Find · Documentation',
+    title: 'Why does one second matter?',
+    body: 'A relay drops a report at 900 seconds and forwards a sample with the same ID at 899. Walk readers through the two inputs in the test data. Check your explanation with Node.js.',
+    link: 'Read Find #1', href: github + '/find/issues/1',
   },
   {
-    label: 'Testing · Node.js',
-    title: 'Catch an out-of-date reply.',
-    body: 'In a copy of the Link sample, change the revision of Notes and keep its ID. Run the preview with the original reply. Share a small test that shows whether Link notices the change.',
-    link: 'Reproduce Link #1', href: github + '/link/issues/1',
+    label: 'Core · Rust and Go',
+    title: 'Test two timestamp parsers.',
+    body: 'Start with a valid leap-day timestamp. Change one separator at a time and test that both Core implementations reject it. Run the host tests with Rust and standard Go.',
+    link: 'Read Core #3', href: github + '/core/issues/3',
   },
   {
-    label: 'Documentation · Browser',
-    title: 'Follow a packet through Tasc Find.',
-    body: 'Enable R1, send a sample packet and replay it. Compare the two results. If a step is unclear, suggest a change to the guide. The demo uses synthetic data and needs no radio.',
-    link: 'Try the relay', href: 'https://find.tasc.run/#relay',
+    label: 'Simulator · WebAssembly',
+    title: 'What if the binary is missing?',
+    body: 'Use a local fetch mock to return a 404 for each Core. Check that the simulator reports a download error before trying to compile the response. The test runs in Node.js.',
+    link: 'Read Core #4', href: github + '/core/issues/4',
   },
   {
-    label: 'Hardware · T-Deck Pro required',
-    title: 'Record a first boot.',
-    body: 'Read the first-board protocol before powering up. Record the board revision and what the factory firmware displays. Remove personal identifiers from the report. Keep QEMU images off the board.',
-    link: 'Read Core #1', href: github + '/core/issues/1',
+    label: 'Gateway · TypeScript',
+    title: 'Start with an empty inventory.',
+    body: 'A fresh Gateway knows nothing about the five records in the sample request. Add a Node.js test that checks every ID comes back in order with an unknown action.',
+    link: 'Read Gateway #1', href: github + '/gateway/issues/1',
   },
 ];
 ---
@@ -91,10 +91,10 @@ const tasks = [
       </div>
     </section>
     <section class="block" aria-labelledby="start">
-      <h2 class="label" id="start">02 / First tasks</h2>
+      <h2 class="label" id="start">02 / Help wanted</h2>
       <div>
         <p class="statement">Where would you start?</p>
-        <p>Check the latest discussion before you begin. If you want to take on a task, leave a comment describing what you’ll try.</p>
+        <p>All four tasks run on a computer. Each issue includes setup commands and a way to check the result. Check the comments and let others know what you plan to try.</p>
         <div class="tasks">
           {tasks.map(task => (
             <article>
@@ -106,13 +106,24 @@ const tasks = [
           ))}
         </div>
         <div class="actions">
-          <a href="https://github.com/orgs/tasc-run/projects/1">Explore the roadmap</a>
-          <a href="https://github.com/orgs/tasc-run/discussions">Ask the community</a>
+          <a href="https://github.com/search?q=org%3Atasc-run+is%3Aissue+is%3Aopen+label%3A%22help+wanted%22&amp;type=issues">All open help requests</a>
+          <a href="https://github.com/orgs/tasc-run/discussions/categories/developer-support">Developer support</a>
+          <a href="https://github.com/orgs/tasc-run/projects/1">Project roadmap</a>
         </div>
       </div>
     </section>
+    <section class="block" aria-labelledby="more">
+      <h2 class="label" id="more">03 / Other ways to help</h2>
+      <div>
+        <p class="statement">Try a real scenario.</p>
+        <p><strong>Design.</strong> A cartridge lists Notes and Clock, but only Notes is available offline. Sketch what you’d show on the Home screen and <a href={github + '/specs/issues/1'}>discuss it in Specs #1</a>.</p>
+        <p><strong>Browser.</strong> <a href="https://find.tasc.run/#relay">Try the relay</a> with synthetic packets. Enable R1, send a packet and replay it. Tell us where the explanation could be clearer.</p>
+        <p><strong>Sync.</strong> Change the revision of Notes in a copy of the sample inventory. Keep the original reply and <a href={github + '/link/issues/1'}>reproduce Link #1</a>.</p>
+        <p><strong>T-Deck Pro required.</strong> Read the <a href={github + '/core/issues/1'}>first-board protocol in Core #1</a> before powering up. Record the board revision and factory firmware behavior. Redact personal identifiers and keep QEMU images off the board.</p>
+      </div>
+    </section>
     <section class="block" aria-labelledby="share">
-      <h2 class="label" id="share">03 / Review</h2>
+      <h2 class="label" id="share">04 / Review</h2>
       <div>
         <p class="statement">Share what you tried.</p>
         <p>Each project guide includes an exercise and a way to check the result. For a patch, fork the repository and work on a branch. Link the issue in your pull request, include the checks you ran and ask another person to review it.</p>

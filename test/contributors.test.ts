@@ -47,3 +47,16 @@ test('commit credits are deduplicated and task links distinguish board requireme
   assert.ok(page.includes('CONTRIBUTING.md#recognition'));
   assert.ok(page.includes('SECURITY.md'));
 });
+
+test('Help wanted links four specific host tasks, separately from physical validation', () => {
+  const page = read('contributors/');
+  const section = page.split('aria-labelledby="start"')[1].split('</section>')[0];
+  assert.match(section, /Help wanted/);
+  assert.doesNotMatch(section, /good first issue|T-Deck Pro required/i);
+  const issues = [...section.matchAll(/href="https:\/\/github.com\/tasc-run\/([\w-]+\/issues\/\d+)"/g)];
+  assert.deepEqual(issues.map(match => match[1]).sort(), [
+    'core/issues/3', 'core/issues/4', 'find/issues/1', 'gateway/issues/1',
+  ]);
+  assert.ok(section.includes('https://github.com/orgs/tasc-run/discussions/categories/developer-support'));
+  assert.ok(page.includes('https://find.tasc.run/#relay'));
+});
