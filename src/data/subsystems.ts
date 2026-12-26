@@ -80,7 +80,7 @@ export const subsystems: Subsystem[] = [
     repo: 'gateway',
     status: 'Offline experiment',
     lead: 'Compare two versions before syncing.',
-    description: 'Gateway compares the revisions in a Link request with a second inventory. Its local command proposes one action for each record, keeping the content of your notes out of the comparison.',
+    description: 'Gateway compares the revisions in a Link request with a second inventory. It can also hold encrypted Tasc Find reports while a simulated connection is offline.',
     action: ['Explore Link', 'https://link.tasc.run/'],
     task: 'Compare the sample inventories.',
     setup: 'From the Gateway checkout, use Node.js 22.23.4 or newer. Both files contain synthetic data and stay on your machine.',
@@ -88,6 +88,7 @@ export const subsystems: Subsystem[] = [
     result: 'Find “reading” in the JSON output. Both copies changed after their common revision, so the proposed action is “conflict”. The missing “weather” record returns “unknown” and remains untouched.',
     boundary: 'This prototype prints a proposal. It runs without a server or device connection. A self-hosted Gateway, optional AI services and MCP integration are planned.',
     links: [
+      ['Try a gateway outage', docs + '#find-relay'],
       ['Inspect the expected response', github + '/gateway/blob/main/examples/response.json'],
       ['Run the Link round trip', github + '/gateway/blob/main/docs/index.md'],
       ['Discuss a protocol change', 'https://community.tasc.run/'],
@@ -99,7 +100,7 @@ export const subsystems: Subsystem[] = [
     repo: 'link',
     status: 'Companion experiment',
     lead: 'Find a device nearby.',
-    description: 'Pair a virtual phone, ring a simulated T-Deck and see what a second phone can do after a separation alert. Link also previews changes between two offline inventories.',
+    description: 'Pair a virtual phone, ring a simulated T-Deck and see what a second phone can do after a separation alert. Receive an encrypted test position through two virtual repeaters or preview changes between offline inventories.',
     action: ['Try two virtual phones', 'https://sim.tasc.run/core/?app=finder'],
     task: 'Trace a note through the preview.',
     setup: 'Run these two commands from the Link checkout with Node.js 22.23.4 or newer. The first prints a request. The second reads a sample response.',
@@ -107,6 +108,7 @@ export const subsystems: Subsystem[] = [
     result: 'The request carries IDs and revisions. Look for “notes” in the preview. Its local revision changed, so Link shows “push”. The sample calendar changed remotely and shows “pull”.',
     boundary: 'The current preview checks IDs and order but can miss a stale revision. It never applies a change. Real Bluetooth pairing, network location and native companion apps remain outside the experiment.',
     links: [
+      ['Set up Tasc Find repeaters', docs + '#find-relay'],
       ['Test a separation alert', 'https://docs.tasc.run/#lost-device'],
       ['Compare inventories with Gateway', 'https://gateway.tasc.run/'],
       ['Read the preview protocol', github + '/link/blob/main/docs/index.md'],

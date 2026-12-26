@@ -59,8 +59,8 @@ export async function createUI(binary             ) {
     ui.ui_device(selection, size, supported, ready, enabled);
     return pixels;
   }
-  function finder(selection        , size        , state        , blocked         ) {
-    ui.ui_finder(selection, size, state, +blocked);
+  function finder(selection        , size        , state        , blocked         , mesh = false) {
+    ui.ui_finder(selection, size, state, +blocked, +mesh);
     return pixels;
   }
   function power(selection        , size        , flags        , battery        ) {

@@ -1,0 +1,32 @@
+<svg viewBox="0 0 480 166" role="img" aria-labelledby="route-title route-desc">
+  <title id="route-title">Tasc Find test route</title>
+  <desc id="route-desc">A sends an encrypted report through R1 and R2 to the owner on E. The optional gateway can hold the report for up to fifteen minutes.</desc>
+  <g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+    <rect x="17" y="12" width="38" height="54" rx="5"/>
+    <rect x="23" y="18" width="26" height="29" rx="1"/>
+    <path d="M24 53h24m-24 6h24" stroke-dasharray="4 2"/>
+    <path d="M67 39h71l-7-6m7 6-7 6m60-6h65l-7-6m7 6-7 6m60-6h103l-7-6m7 6-7 6"/>
+    {[164,282].map(x => (
+      <g transform={`translate(${x} 31)`}>
+        <path d="M-12 34 0 0l12 34m-21-9H9M-9-9q-9 9 0 18M9-9q9 9 0 18M-14-14q-14 14 0 28M14-14q14 14 0 28"/>
+        <rect x="-4" y="-4" width="8" height="8" fill="var(--signal)" stroke="none"/>
+      </g>
+    ))}
+    <rect x="427" y="11" width="32" height="56" rx="6"/>
+    <path d="M437 60h12"/>
+    <path d="M438 36v-4a5 5 0 0 1 10 0v4"/>
+    <rect x="435" y="36" width="16" height="12" rx="2" fill="var(--signal)" stroke="none"/>
+    <path d="M330 39v81h22m42 0h49v-17" stroke-dasharray="4 4"/>
+    <path d="M437 110l6-7 6 7"/>
+    <rect x="353" y="108" width="40" height="24" rx="3"/>
+    <path d="M360 116h26m-26 8h26" stroke-dasharray="6 4"/>
+  </g>
+  <g fill="currentColor" font-size="17" text-anchor="middle">
+    <text x="36" y="90">A</text><text x="164" y="90">R1</text>
+    <text x="282" y="90">R2</text><text x="443" y="90">E</text>
+    <text x="373" y="156">Gateway · 15 min</text>
+  </g>
+</svg>
+<style>
+  svg { display: block; width: 100%; max-width: 37rem; margin-block: 1.4rem; font-family: var(--mono) }
+</style>

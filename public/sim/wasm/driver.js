@@ -19,7 +19,7 @@ function encode(text        ) {
 
 export async function startCore(kind          , storage                , binary              ) {
   if (kind !== 'rust' && kind !== 'tinygo') throw Error('Unknown Core.');
-  const url = new URL(kind === 'rust' ? './rust.wasm?v=7453a0bea39d94cf' : './tinygo.wasm?v=d75da8b01f092a6e', import.meta.url);
+  const url = new URL(kind === 'rust' ? './rust.wasm?v=1c69b89024bcf4b4' : './tinygo.wasm?v=56788166c8a51c0f', import.meta.url);
   if (!binary) {
     const response = await fetch(url);
     if (!response.ok) throw Error('Could not load the WebAssembly Core.');
@@ -83,6 +83,10 @@ export async function startCore(kind          , storage                , binary 
       // Prevent Wasm integer coercion turning a malformed input into consent.
       if (![state, event, phone].every(n => Number.isInteger(n) && n >= 0 && n <= 0xffffffff)) return 0xffffffff;
       return wasm.tasc_find(state, event, phone) >>> 0;
+    },
+    findRoute(flags        , age        , hops        ) {
+      if (![flags, age, hops].every(n => Number.isInteger(n) && n >= 0 && n <= 0xffffffff)) return 0;
+      return wasm.tasc_find_route(flags, age, hops) >>> 0;
     },
     minute(stamp        ) {
       if (stamp.length !== 16 || /[^ -~]/.test(stamp)) return 0;

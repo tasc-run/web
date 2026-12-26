@@ -1,4 +1,5 @@
 ---
+import FindRoute from '../components/FindRoute.astro';
 import NotePreview from '../components/NotePreview.astro';
 import List from '../components/List.astro';
 import Site from '../layouts/Site.astro';
@@ -164,6 +165,7 @@ const topics = [
             <li><a href="#mesh">Mesh</a></li>
             <li><a href="#find-me">Find Me</a></li>
             <li><a href="#lost-device">Find my device</a></li>
+            <li><a href="#find-relay">Tasc Find repeaters</a></li>
           </ul>
           <h3 id="calendar">Schedule a reminder</h3>
           <p>Open <strong>Home / Organizer</strong> in System Core. The simulator starts with three installed packages, <a href="https://sim.tasc.run/core/?app=calendar">Calendar</a>, <a href="https://sim.tasc.run/core/?app=clock">Clock</a> and <a href="https://sim.tasc.run/core/?app=tasks">Tasks</a>. They share 32 slots. Use sample data only. In standard mode, browser storage and local QEMU flash are separate and unencrypted. For protected profiles, try <a href="#secure-storage">Secure Storage</a>.</p>
@@ -205,6 +207,19 @@ const topics = [
           </ol>
           <p>Use an awake device with the cartridge ejected, sensors allowed and battery saver off. Guest sessions cannot pair. With both local QEMU images built, run <code>pnpm firmware:finder</code> in Workspace to compare the screens with the browser renderer. See the <a href="https://github.com/tasc-run/link/blob/main/docs/index.md#find-a-simulated-device">Link CLI guide</a> for the same exercise from a terminal.</p>
           <p>Apple Find My and Google Find Hub help owners locate belongings. Neither is enabled in Tasc. The <a href="https://github.com/tasc-run/specs/blob/main/docs/location.md">feasibility study</a> covers Bluetooth, audible alerts, protection against unwanted tracking and the separate approval processes. A future Settings option would let the owner select one supported network at a time.</p>
+          <h4 id="find-relay">Tasc Find repeaters</h4>
+          <p>Send a test position through two virtual repeaters. The owner on E can receive it locally or through an optional gateway. All positions are samples. You can try the entire route without buying hardware.</p>
+          <FindRoute />
+          <ol>
+            <li>Open <a href="https://sim.tasc.run/core/?app=finder">Find my device</a>. Choose <strong>Pair</strong>, request access from Phone 1 and press <strong>Allow</strong> on the device. Choose <strong>Enable LoRa</strong>.</li>
+            <li>Under <strong>Tasc Find · LoRa</strong>, press <strong>Send test signal</strong>. Switch on <strong>R1</strong> and retry. The signal now stops at R2. Switch on <strong>R2</strong> and send again to reach E.</li>
+            <li>Choose <strong>Witness only</strong> and <strong>Gateway offline</strong>. Send, advance five minutes and reconnect. B reports its own position. The location of A remains unknown. Repeat with a 15-minute delay to see the report expire.</li>
+            <li>Switch off either repeater to interrupt the route. Choose <strong>Disable LoRa</strong> on the device to end the session.</li>
+          </ol>
+          <p><a lang="it" href="https://github.com/tasc-run/specs/blob/main/docs/find-relay.it.md">Guida italiana all’acquisto e all’attivazione dei ripetitori</a></p>
+          <p>For a bench in Italy, two Heltec Wireless Stick Lite V3 boards in the 863–870 MHz version could test a direct link. A third radio would let you put a repeater between the endpoints. The solar T114 needs its own firmware port and listening power tests.</p>
+          <p class="caution"><strong>No physical repeater is supported yet.</strong> Keep QEMU images off real boards. The <a href="https://github.com/tasc-run/specs/blob/main/docs/find-network.md">experimental protocol</a> has no released radio profile.</p>
+          <p>In Workspace, run <code>pnpm firmware:test</code>, then <code>pnpm firmware:find</code> for the eight-node simulation and <code>pnpm firmware:relay</code> for the <a href="https://github.com/tasc-run/core/tree/main/firmware/relay#uart-exercise">serial bench</a>. Use <code>enable R1</code> and <code>enable R2</code> in separate emulated consoles. Each starts off and accepts <code>disable</code> to stop forwarding.</p>
           <h4 id="onboard-bench">Check the T-Deck Pro receiver and radio</h4>
           <p>In local QEMU, <code>pnpm firmware:field</code> replays GPS sentences on both cores. Trail reads the coordinates. In automatic mode, a matching position and date set the clock. A damaged sentence clears the fix and a silent receiver goes stale after 30 seconds.</p>
           <p>For V1.0 and V1.1 development boards, follow the <a href="https://github.com/tasc-run/core/tree/main/firmware/drivers/gnss">onboard bench guide</a> after the factory baseline. The USB console reports receiver status without printing coordinates. The integrated radio check reads its status while a test cartridge is mounted. It sends no packet.</p>

@@ -82,6 +82,17 @@ test('device recovery links the simulated phones and explains local consent', ()
   assert.ok(read(new URL('sim/finder.js', root)).includes('phonePanel'));
 });
 
+test('Tasc Find links each virtual relay to the setup guide and ships its browser modules', () => {
+  const page = read(new URL('docs/index.html', root));
+  assert.ok(page.includes('id="find-relay"'));
+  assert.ok(page.includes('specs/blob/main/docs/find-relay.it.md'));
+  assert.match(page, /enable R1[\s\S]*enable R2/);
+  assert.match(page, /No physical repeater is supported yet/);
+  assert.ok(read(new URL('sim/find-panel.js', root)).includes('https://docs.tasc.run/#find-relay'));
+  for (const name of ['network', 'link', 'gateway'])
+    assert.ok(read(new URL('sim/find-' + name + '.js', root)).length > 0);
+});
+
 test('the app guides cover homepage launches and distinguish system templates from guest layouts', () => {
   const home = read(new URL('index.html', root));
   const docs = read(new URL('docs/index.html', root));

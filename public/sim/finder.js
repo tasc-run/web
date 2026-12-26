@@ -9,12 +9,13 @@ const actions = { begin: 1, request: 2, approve: 3, cancel: 4, pause: 5, resume:
 const results = { request: 'pending', scan: 'found', ring: 'ringing', away: 'away', return: 'nearby', safety: 'alert' };
 
 export function createFinder(core      , clock = () => performance.now()) {
-  let state = 0, blocked = false;
+  let state = 0, blocked = false, mesh = false;
   let opened = 0, left = 0, scanned = 0, rang = 0;
   function step(event                      , phone = 0) {
     const next = core.find(state, actions[event], phone);
     if (next === 0xffffffff) return false;
     state = next;
+    if (phase(state) < 3 || phase(state) === 6) mesh = false;
     return true;
   }
   function tick(deny = blocked) {
@@ -56,7 +57,12 @@ export function createFinder(core      , clock = () => performance.now()) {
     return results[action];
   }
   return {
-    tick, local, peer, view: ()             => ({ state, blocked }),
+    tick, local, peer, view: ()             => ({ state, blocked, mesh }),
+    toggleMesh() {
+      tick();
+      if (!blocked && (mesh || phase(state) === 3)) mesh = !mesh;
+      return mesh;
+    },
     leave() { if ([1, 2].includes(phase(state))) step('cancel'); },
   };
 }

@@ -223,7 +223,7 @@ export function moveFocus(app        , index        , direction        ) {
 }
 
 export async function createDevicePreview(canvas                   ) {
-  const response = await fetch(new URL('../wasm/ui.wasm?v=1df7f786231f7c55', import.meta.url));
+  const response = await fetch(new URL('../wasm/ui.wasm?v=8928ad4a9a348244', import.meta.url));
   if (!response.ok) throw Error('Cannot load device renderer');
   const render = await createUI(await response.arrayBuffer());
   const ctx = canvas.getContext('2d') ;
