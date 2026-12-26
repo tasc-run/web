@@ -10,7 +10,7 @@ const rules = JSON.parse(readFileSync(new URL('../infra/rewrite.json', import.me
 const domains = new Set(config.worker.domains);
 
 test('one distinct static entry point per public Worker domain', () => {
-  assert.equal(domains.size, 13);
+  assert.equal(domains.size, 14);
   for (const host of domains) {
     const dir = host === 'tasc.run' ? '' : host.split('.')[0];
     if (dir) assert.ok(rules[0].expression.includes('"' + host + '"'));
@@ -29,6 +29,16 @@ test('one distinct static entry point per public Worker domain', () => {
   for (const host of ['www.tasc.run', 'inbox.tasc.run']) {
     assert.ok(!domains.has(host) && !rules[0].expression.includes(host));
   }
+});
+
+test('Find routes cover the root and guide directories without rewriting shared assets', () => {
+  const expression = rules[0].expression;
+  assert.ok(expression.includes('"find.tasc.run"'));
+  for (const segment of ['guide', 'europe', 'americas', 'asia-pacific', 'it']) {
+    assert.ok(expression.includes('"/' + segment + '/"'), segment);
+    assert.ok(read('find/' + segment + '/index.html').includes('rel="canonical" href="https://find.tasc.run/' + segment + '/"'));
+  }
+  assert.ok(!expression.includes('"/style.css"'));
 });
 
 test('the public simulator ships both pinned Timer packages and display details', () => {

@@ -1,17 +1,17 @@
 # Tasc Find repeaters
 
-A [Tasc Find](https://tasc.run/find/) repeater carries an encrypted report one step closer to its owner. You can try both steps in the [simulator](https://sim.tasc.run/core/?app=finder) today. **The radio transport has not been released.** You need no hardware for the browser or QEMU exercises.
+A [Tasc Find](https://find.tasc.run/) repeater carries an encrypted report one step closer to its owner. You can try both steps in the [simulator](https://sim.tasc.run/core/?app=finder) today. **The radio transport has not been released.** You need no hardware for the browser or QEMU exercises.
 
-If you build LoRa software, start with the [standalone relay tests](https://github.com/tasc-run/specs/tree/main/find). They run without Tasc OS and require no account or radio.
+If you build LoRa software, try the [browser relay](https://find.tasc.run/#relay) or run the [standalone relay tests](https://github.com/tasc-run/find/tree/main/find). They run without Tasc OS and require no account or radio.
 
 ## Choose where the radio will operate
 
 Start with the country where the node will be installed, even if you are ordering from abroad. The same product name can cover several radio variants. Choose a language separately from the installation country.
 
-- [Europe](https://docs.tasc.run/find/europe/) covers the [EU](https://docs.tasc.run/find/europe/#european-union), [Italy](https://docs.tasc.run/find/europe/#italy), the [United Kingdom](https://docs.tasc.run/find/europe/#united-kingdom) and [Switzerland](https://docs.tasc.run/find/europe/#switzerland).
-- [Americas](https://docs.tasc.run/find/americas/) covers the [United States](https://docs.tasc.run/find/americas/#united-states), [Canada](https://docs.tasc.run/find/americas/#canada) and [Brazil](https://docs.tasc.run/find/americas/#brazil).
-- [Asia and Oceania](https://docs.tasc.run/find/asia-pacific/) covers [Japan](https://docs.tasc.run/find/asia-pacific/#japan), [Australia](https://docs.tasc.run/find/asia-pacific/#australia) and [New Zealand](https://docs.tasc.run/find/asia-pacific/#new-zealand).
-- [Guida in italiano](https://docs.tasc.run/find/it/) includes a worked example for an installation in Italy.
+- [Europe](https://find.tasc.run/europe/) covers the [EU](https://find.tasc.run/europe/#european-union), [Italy](https://find.tasc.run/europe/#italy), the [United Kingdom](https://find.tasc.run/europe/#united-kingdom) and [Switzerland](https://find.tasc.run/europe/#switzerland).
+- [Americas](https://find.tasc.run/americas/) covers the [United States](https://find.tasc.run/americas/#united-states), [Canada](https://find.tasc.run/americas/#canada) and [Brazil](https://find.tasc.run/americas/#brazil).
+- [Asia and Oceania](https://find.tasc.run/asia-pacific/) covers [Japan](https://find.tasc.run/asia-pacific/#japan), [Australia](https://find.tasc.run/asia-pacific/#australia) and [New Zealand](https://find.tasc.run/asia-pacific/#new-zealand).
+- [Guida in italiano](https://find.tasc.run/it/) includes a worked example for an installation in Italy.
 
 If your country is missing, keep the test on the simulator or the serial bench. Look up the current rules for short-range devices with the national spectrum authority. Share the official reference in [Tasc Discussions](https://github.com/orgs/tasc-run/discussions) without sharing a private installation address. Never copy a neighbouring country's settings. A LoRaWAN region code does not configure Tasc Find.
 
@@ -53,4 +53,4 @@ Open the [Tasc Node serial exercise](https://github.com/tasc-run/core/tree/main/
 
 ## Before a field test
 
-Check equipment approval, firmware changes, antenna gain, permitted radiated power, channel access, occupancy limits and any restrictions on fixed or automatic forwarding with the local authority. Confirm the whole path uses a compatible, validated radio profile. A Meshtastic or MeshCore role alone does not activate this [experimental protocol](https://github.com/tasc-run/specs/blob/main/docs/find-network.md). Use synthetic positions only. Tasc Find provides no emergency response.
+Check equipment approval, firmware changes, antenna gain, permitted radiated power, channel access, occupancy limits and any restrictions on fixed or automatic forwarding with the local authority. Confirm the whole path uses a compatible, validated radio profile. A Meshtastic or MeshCore role alone does not activate this [experimental protocol](https://github.com/tasc-run/find/blob/main/docs/find-network.md). Use synthetic positions only. Tasc Find provides no emergency response.

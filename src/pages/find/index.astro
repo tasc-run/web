@@ -6,11 +6,11 @@ import Button from '../../components/Button.astro';
 import FindLandscape from '../../components/FindLandscape.astro';
 
 
-const kit = 'https://github.com/tasc-run/specs/tree/main/find';
-const format = 'https://github.com/tasc-run/specs/blob/main/docs/find-network.md';
-const guide = 'https://docs.tasc.run/find/guide/';
+const kit = 'https://github.com/tasc-run/find/tree/main/find';
+const format = 'https://github.com/tasc-run/find/blob/main/docs/find-network.md';
+const guide = 'https://find.tasc.run/guide/';
 ---
-<Site title="Tasc Find · An open protocol for LoRa networks" canonical="https://tasc.run/find/"
+<Site title="Tasc Find · An open protocol for LoRa networks" canonical="https://find.tasc.run/"
   description="Test an experimental protocol for finding lost devices over LoRa. Try an independent relay, run the test vectors or explore the regional hardware guides.">
   <main id="main">
     <section class="frame hero" aria-labelledby="title">
@@ -19,7 +19,7 @@ const guide = 'https://docs.tasc.run/find/guide/';
         <h1 id="title">Tasc Find</h1>
         <p class="lead">Find a lost device over LoRa.</p>
         <p class="sub">A relay can help an encrypted report reach its owner without learning the coordinates. Build and test a compatible relay with your own software, without Tasc OS or a cloud account.</p>
-        <div class="actions"><Action href="#relay">Try a relay</Action><a href={format}>Read the protocol</a><a href={guide}>Setup guide</a></div>
+        <div class="actions"><Action href="#relay">Try a relay</Action><a href={format}>Read the protocol</a><a href={guide}>Setup guide</a><a href="https://github.com/tasc-run/find">GitHub repository</a></div>
       </div>
       <FindLandscape />
     </section>
@@ -54,10 +54,10 @@ const guide = 'https://docs.tasc.run/find/guide/';
       <div>
         <p class="statement">Bring your own relay.</p>
         <p>Start with the <a href={kit}>standalone kit</a>. Run these commands with Git and Node.js 22.23.4 or newer. After cloning, the tests run offline with no package installation.</p>
-        <pre><code>git clone https://github.com/tasc-run/specs.git
-cd specs
+        <pre><code>git clone https://github.com/tasc-run/find.git
+cd find
 node --test find/relay.test.ts</code></pre>
-        <p>Writing firmware in another language? Feed your implementation the <a href="https://github.com/tasc-run/specs/blob/main/find/vectors.json">JSON test vectors</a> and compare each reply. A successful relay keeps the encrypted bytes intact and increments the separate hop count. The serial format lets you test those decisions before choosing a radio transport.</p>
+        <p>Writing firmware in another language? Feed your implementation the <a href="https://github.com/tasc-run/find/blob/main/find/vectors.json">JSON test vectors</a> and compare each reply. A successful relay keeps the encrypted bytes intact and increments the separate hop count. The serial format lets you test those decisions before choosing a radio transport.</p>
         <div class="actions"><a href={format}>Packet format and limits</a><a href="https://github.com/tasc-run/core/tree/main/firmware/relay">ESP32-S3 serial bench</a><a href="https://github.com/tasc-run/specs/tree/main/rfcs">Propose a change</a></div>
       </div>
     </section>
@@ -69,10 +69,10 @@ node --test find/relay.test.ts</code></pre>
         <p>Radio framing, local airtime limits, real pairing and safeguards against unwanted tracking still need work. Meshtastic and MeshCore require their own adapters. Keep field tests on hold until a compatible radio profile is validated. Tasc Find cannot contact emergency services.</p>
         <div class="actions"><Action href={guide}>International guide</Action><a href="https://docs.tasc.run/#find-relay">Try two repeaters</a></div>
         <ul class="directory">
-          <li><a href="https://docs.tasc.run/find/europe/">Europe</a></li>
-          <li><a href="https://docs.tasc.run/find/americas/">Americas</a></li>
-          <li><a href="https://docs.tasc.run/find/asia-pacific/">Asia and Oceania</a></li>
-          <li><a lang="it" href="https://docs.tasc.run/find/it/">Italiano</a></li>
+          <li><a href="https://find.tasc.run/europe/">Europe</a></li>
+          <li><a href="https://find.tasc.run/americas/">Americas</a></li>
+          <li><a href="https://find.tasc.run/asia-pacific/">Asia and Oceania</a></li>
+          <li><a lang="it" href="https://find.tasc.run/it/">Italiano</a></li>
         </ul>
       </div>
     </section>

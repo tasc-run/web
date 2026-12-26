@@ -208,7 +208,7 @@ const topics = [
           <p>Use an awake device with the cartridge ejected, sensors allowed and battery saver off. Guest sessions cannot pair. With both local QEMU images built, run <code>pnpm firmware:finder</code> in Workspace to compare the screens with the browser renderer. See the <a href="https://github.com/tasc-run/link/blob/main/docs/index.md#find-a-simulated-device">Link CLI guide</a> for the same exercise from a terminal.</p>
           <p>Apple Find My and Google Find Hub help owners locate belongings. Neither is enabled in Tasc. The <a href="https://github.com/tasc-run/specs/blob/main/docs/location.md">feasibility study</a> covers Bluetooth, audible alerts, protection against unwanted tracking and the separate approval processes. A future Settings option would let the owner select one supported network at a time.</p>
           <h4 id="find-relay">Tasc Find repeaters</h4>
-          <p><a href="https://tasc.run/find/">Tasc Find</a> is an experimental open protocol for LoRa networks. Try the standalone relay without Tasc OS, or send a test position through two virtual repeaters below. The owner on E can receive it locally or through an optional gateway. All positions are samples. You can try the entire route without buying hardware.</p>
+          <p><a href="https://find.tasc.run/">Tasc Find</a> is an experimental open protocol for LoRa networks. Try the standalone relay without Tasc OS, or send a test position through two virtual repeaters below. The owner on E can receive it locally or through an optional gateway. All positions are samples. You can try the entire route without buying hardware.</p>
           <FindRoute />
           <ol>
             <li>Open <a href="https://sim.tasc.run/core/?app=finder">Find my device</a>. Choose <strong>Pair</strong>, request access from Phone 1 and press <strong>Allow</strong> on the device. Choose <strong>Enable LoRa</strong>.</li>
@@ -216,14 +216,14 @@ const topics = [
             <li>Choose <strong>Witness only</strong> and <strong>Gateway offline</strong>. Send, advance five minutes and reconnect. B reports its own position. The location of A remains unknown. Repeat with a 15-minute delay to see the report expire.</li>
             <li>Switch off either repeater to interrupt the route. Choose <strong>Disable LoRa</strong> on the device to end the session.</li>
           </ol>
-          <p>Start with the <a href="https://docs.tasc.run/find/guide/">international repeater guide</a> for the serial bench, solar node and gateway. Choose the installation country before ordering a radio.</p>
+          <p>Start with the <a href="https://find.tasc.run/guide/">international repeater guide</a> for the serial bench, solar node and gateway. Choose the installation country before ordering a radio.</p>
           <ul class="directory">
-            <li><a href="https://docs.tasc.run/find/europe/">Europe</a></li>
-            <li><a href="https://docs.tasc.run/find/americas/">Americas</a></li>
-            <li><a href="https://docs.tasc.run/find/asia-pacific/">Asia and Oceania</a></li>
-            <li><a lang="it" href="https://docs.tasc.run/find/it/">Guida in italiano</a></li>
+            <li><a href="https://find.tasc.run/europe/">Europe</a></li>
+            <li><a href="https://find.tasc.run/americas/">Americas</a></li>
+            <li><a href="https://find.tasc.run/asia-pacific/">Asia and Oceania</a></li>
+            <li><a lang="it" href="https://find.tasc.run/it/">Guida in italiano</a></li>
           </ul>
-          <p class="caution"><strong>No physical repeater is supported yet.</strong> Keep QEMU images off real boards. The <a href="https://github.com/tasc-run/specs/blob/main/docs/find-network.md">experimental protocol</a> has no released radio profile.</p>
+          <p class="caution"><strong>No physical repeater is supported yet.</strong> Keep QEMU images off real boards. The <a href="https://github.com/tasc-run/find/blob/main/docs/find-network.md">experimental protocol</a> has no released radio profile.</p>
           <p>In Workspace, run <code>pnpm firmware:test</code>, then <code>pnpm firmware:find</code> for the eight-node simulation and <code>pnpm firmware:relay</code> for the <a href="https://github.com/tasc-run/core/tree/main/firmware/relay#uart-exercise">serial bench</a>. Use <code>enable R1</code> and <code>enable R2</code> in separate emulated consoles. Each starts off and accepts <code>disable</code> to stop forwarding.</p>
           <h4 id="onboard-bench">Check the T-Deck Pro receiver and radio</h4>
           <p>In local QEMU, <code>pnpm firmware:field</code> replays GPS sentences on both cores. Trail reads the coordinates. In automatic mode, a matching position and date set the clock. A damaged sentence clears the fix and a silent receiver goes stale after 30 seconds.</p>

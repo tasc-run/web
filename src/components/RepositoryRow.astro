@@ -8,7 +8,7 @@ interface Props {
 }
 const { repo, summary } = Astro.props;
 const tile = repo === '.github' ? 'community' : repo;
-const name = tile[0].toUpperCase() + tile.slice(1);
+const name = repo === 'find' ? 'Tasc Find' : tile[0].toUpperCase() + tile.slice(1);
 ---
 <li>
   <a href={`https://${tile}.tasc.run/`}>

@@ -5,7 +5,7 @@ import { findGuides, guidePath } from '../src/data/find-guides.ts';
 import config from '../cloudflare.config.ts';
 
 const targets = config.worker.domains.map(host => [host + '/', host === 'tasc.run' ? 'index.html' : host.split('.')[0] + '/index.html']);
-targets.push(['tasc.run/find/', 'find/index.html'], ['docs.tasc.run/note-preview.js', 'note-preview.js'], ['docs.tasc.run/sim/TascTerminal-Regular.ttf', 'sim/TascTerminal-Regular.ttf'],
+targets.push(['tasc.run/find/', 'find/index.html'], ['docs.tasc.run/find/', 'find/index.html'], ['docs.tasc.run/note-preview.js', 'note-preview.js'], ['docs.tasc.run/sim/TascTerminal-Regular.ttf', 'sim/TascTerminal-Regular.ttf'],
   ['tasc.run/components.css', 'components.css'], ['tasc.run/style.css', 'style.css'], ['tasc.run/docs/', 'docs/index.html'], ['sim.tasc.run/core/', 'sim/core/index.html'],
   ['registry.tasc.run/index.json', 'registry/index.json'], ['registry.tasc.run/cartridges/field-notes.json', 'registry/cartridges/field-notes.json']);
 for (const path of ['catalog.js', 'catalog.css', 'sim/core/widgets.js', 'sim/core/query.js', 'sim/calculator.tasc', 'sim/calculator-go.tasc', 'sim/wasm/ui.wasm']) {
@@ -17,7 +17,8 @@ for (const path of ['widget-input.js', 'core/peripherals.js', 'pack.tasc', 'pack
 }
 for (const { id } of findGuides) {
   const path = guidePath(id);
-  targets.push(['docs.tasc.run/' + path, path + 'index.html']);
+  const source = 'find/' + path + 'index.html';
+  targets.push(['find.tasc.run/' + path, source], ['docs.tasc.run/find/' + path, source]);
 }
 const release = process.env.GITHUB_SHA ?? 'local';
 await Promise.all(targets.map(async ([target, path]) => {

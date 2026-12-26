@@ -1,8 +1,8 @@
 # Ripetitori Tasc Find
 
-Questa guida in italiano usa come esempio un’installazione in Italia. Per altre destinazioni consulta la [guida internazionale](https://docs.tasc.run/find/guide/) e la scheda del Paese in [Europa](https://docs.tasc.run/find/europe/), nelle [Americhe](https://docs.tasc.run/find/americas/) o in [Asia e Oceania](https://docs.tasc.run/find/asia-pacific/).
+Questa guida in italiano usa come esempio un’installazione in Italia. Per altre destinazioni consulta la [guida internazionale](https://find.tasc.run/guide/) e la scheda del Paese in [Europa](https://find.tasc.run/europe/), nelle [Americhe](https://find.tasc.run/americas/) o in [Asia e Oceania](https://find.tasc.run/asia-pacific/).
 
-**Stato della prova** · Puoi già abilitare R1 e R2 nel [simulatore](https://sim.tasc.run/core/?app=finder) e provare il firmware Tasc Node in QEMU sulla porta seriale emulata. La prova non trasmette via radio. Nessuna scheda fisica è ancora qualificata per Tasc Find.
+**Stato della prova** · Puoi già [provare un singolo ripetitore](https://find.tasc.run/#relay) senza Tasc OS oppure abilitare R1 e R2 nel [simulatore](https://sim.tasc.run/core/?app=finder) e provare il firmware Tasc Node in QEMU sulla porta seriale emulata. La prova non trasmette via radio. Nessuna scheda fisica è ancora qualificata per Tasc Find.
 
 ## Cosa comprare in Italia
 
@@ -79,4 +79,4 @@ Per la prima prova fisica occorre identificare la revisione, salvare la configur
 
 La fascia commerciale “868 MHz” non determina da sola frequenza operativa, potenza irradiata e tempo d’occupazione consentiti. Prima delle prove RF verifica le [condizioni europee per i dispositivi a corto raggio](https://eur-lex.europa.eu/eli/dec_impl/2025/105/oj/ita) e consulta il [Piano nazionale di ripartizione delle frequenze](https://www.gazzettaufficiale.it/atto/vediMenuHTML?atto.codiceRedazionale=22A05158&atto.dataPubblicazioneGazzetta=2022-09-13&tipoSerie=serie_generale&tipoVigenza=originario), compresi gli aggiornamenti e il regime applicabile a un ripetitore automatico. Non usare il sistema per richieste di soccorso.
 
-[Protocollo sperimentale](https://github.com/tasc-run/specs/blob/main/docs/find-network.md) · [Limiti del ritrovamento e di Find Me](https://github.com/tasc-run/specs/blob/main/docs/location.md)
+[Protocollo sperimentale](https://github.com/tasc-run/find/blob/main/docs/find-network.md) · [Limiti del ritrovamento e di Find Me](https://github.com/tasc-run/specs/blob/main/docs/location.md)

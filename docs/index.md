@@ -21,7 +21,7 @@ Run `pnpm test` for a clean build and tests against the generated HTML, links, a
 
 ## Production
 
-[Tasc](https://tasc.run) and the twelve [configured subdomains](../cloudflare.config.ts) use one static Worker. The [URL rewrite](../infra/rewrite.json) maps each selected host root to its own directory. It also maps simulator assets and Registry JSON. The old [guide URL](https://tasc.run/docs/) remains available with a canonical link to [Docs](https://docs.tasc.run/). The separate www redirect and private mail service are outside the rule.
+[Tasc](https://tasc.run) and the thirteen [configured subdomains](../cloudflare.config.ts) use one static Worker. The [URL rewrite](../infra/rewrite.json) maps each selected host root to its own directory. It also maps simulator assets, Registry JSON and the five [Find](https://find.tasc.run/) guide paths to static directories. Shared assets such as the theme and CSS keep their root paths. The original [project URL](https://tasc.run/find/) and [guide URLs](https://docs.tasc.run/find/guide/) still serve the same content with canonical links to the new host. The old [guide URL](https://tasc.run/docs/) remains available with a canonical link to [Docs](https://docs.tasc.run/). The separate www redirect and private mail service are outside the rule.
 
 Each push to `main` starts the [production workflow](../.github/workflows/production.yml). GitHub Actions installs the locked dependencies and runs `pnpm test`, including Astro’s build. If the tests pass, `cf workers versions create ./dist` uploads the tested output using [the Worker configuration](../cloudflare.config.ts). The workflow matches the upload to the run and commit before activating it with `cf workers deployments create`. The final step compares all public entry points, catalog data and simulator assets with the tested build.
 
@@ -29,7 +29,7 @@ The GitHub environment `production` accepts only `main`. Its Cloudflare credenti
 
 ## Static snapshots and domains
 
-From a sibling Workspace checkout run `pnpm public:sync` to refresh the simulator from the allowlisted Core assets and copy the checked Registry JSON files. Review the diff, update the [source revision](../README.md#license) to match the published Core binaries and run `pnpm check`. Timer, Calculator, Ledger, Contacts and the Organizer packages use content-versioned URLs and pinned digests. [Lab](https://lab.tasc.run/) explains how to start QEMU locally. The deployment provisions no hosted emulator.
+From a sibling Workspace checkout run `pnpm public:sync` to refresh the simulator from the allowlisted Core assets and copy the checked Registry JSON files and [Tasc Find sources](https://github.com/tasc-run/find). Review the diff, update the [source revision](../README.md#license) to match the published Core binaries and run `pnpm check`. Timer, Calculator, Ledger, Contacts and the Organizer packages use content-versioned URLs and pinned digests. [Lab](https://lab.tasc.run/) explains how to start QEMU locally. The deployment provisions no hosted emulator.
 
 Use `node tools/verify-live.mjs` after building the release to compare all host entry points and the deployed simulator and catalog files. Domain changes are separate from CI. Owners should compare live DNS records, custom domains and URL Rewrite Rules with the tracked configuration, review `cf workers versions create ./dist --dry-run` and `cf workers triggers deploy --prebuilt --dry-run` and apply only the intended changes. Never replace an unrelated zone ruleset.
 

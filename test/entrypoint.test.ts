@@ -17,7 +17,7 @@ test('the main navigation links directly to every public host and the browser Co
 });
 
 test('each project and local guide identify the current destination in Explore', () => {
-  for (const slug of ['core', 'specs', 'registry', 'gateway', 'link', 'workspace', 'web', 'community', 'lab']) {
+  for (const slug of ['core', 'find', 'specs', 'registry', 'gateway', 'link', 'workspace', 'web', 'community', 'lab']) {
     const page = readFileSync(new URL('../dist/' + slug + '/index.html', import.meta.url), 'utf8');
     const panel = page.match(/<details\b[^>]*id="explore"[^>]*>([\s\S]*?)<\/details>/)?.[1];
     assert.ok(panel, slug);

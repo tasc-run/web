@@ -23,7 +23,7 @@ const directory = [...projects, { slug: 'registry', name: 'Registry' }];
     <div>
       <p>Projects</p>
       <div class="projects">
-        <a href="https://tasc.run/find/" aria-current={canonical === 'https://tasc.run/find/' ? 'page' : undefined}>Tasc Find</a>
+        <a href="https://find.tasc.run/" aria-current={canonical === 'https://find.tasc.run/' ? 'page' : undefined}>Tasc Find</a>
         {directory.map(({ slug, name }) => {
           const href = `https://${slug}.tasc.run/`;
           return <a href={href} aria-current={canonical === href ? 'page' : undefined}>{name}</a>;

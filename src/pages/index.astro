@@ -10,6 +10,7 @@ import RepositoryRow from '../components/RepositoryRow.astro';
 
 const repositories = [
   { repo: 'core', summary: 'Firmware, WebAssembly runtime, app SDK and simulator' },
+  { repo: 'find', summary: 'Open LoRa finding protocol, reference relay and test vectors' },
   { repo: 'specs', summary: 'File formats, protocols and design decisions' },
   { repo: 'registry', summary: 'Sample cartridge catalog and indexing tools' },
   { repo: 'gateway', summary: 'Offline synchronization experiment' },
@@ -34,7 +35,7 @@ const sections = [
         <h1 id="headline">One device. <br>Many identities.</h1>
         <p class="lead">An open-source OS for pocket computers.</p>
         <p class="sub">Choose the apps you need and keep your data offline. Try Tasc’s modular system in your browser and move your tools between devices on a virtual cartridge.</p>
-        <div class="actions"><Action href="https://sim.tasc.run/core/">Run apps in your browser</Action><a href="#features">Explore features</a><a href="https://tasc.run/find/">Tasc Find</a></div>
+        <div class="actions"><Action href="https://sim.tasc.run/core/">Run apps in your browser</Action><a href="#features">Explore features</a><a href="https://find.tasc.run/">Tasc Find</a></div>
       </div>
       <figure>
         <Artwork file="device.svg" alt="Concept drawing of a handheld device with a portrait display and compact keyboard." />
@@ -64,7 +65,7 @@ const sections = [
         <p class="statement">Help a lost device find its way back.</p>
         <p>Tasc Find is an open, experimental protocol for LoRa networks. A community repeater can pass an encrypted report to the owner without reading the location.</p>
         <p>Try a relay in your browser or test your own implementation without Tasc OS. Physical radio trials are still ahead.</p>
-        <div class="actions"><Action href="https://tasc.run/find/">Explore Tasc Find</Action><a href="https://github.com/tasc-run/specs/tree/main/find">Test your relay</a></div>
+        <div class="actions"><Action href="https://find.tasc.run/">Explore Tasc Find</Action><a href="https://github.com/tasc-run/find/tree/main/find">Test your relay</a></div>
       </div>
       <FindLandscape caption="Fig. 03 — Relay path" />
     </section>

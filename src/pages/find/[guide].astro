@@ -12,7 +12,7 @@ export function getStaticPaths() {
 const slug = Astro.params.guide === 'guide' ? 'international' : Astro.params.guide;
 const { name: label, file } = findGuides.find(({ id }) => id === slug)!;
 const { Content } = await import(`../../guides/find/${slug}.md`);
-const url = (id: string) => 'https://docs.tasc.run/' + guidePath(id);
+const url = (id: string) => 'https://find.tasc.run/' + guidePath(id);
 const it = slug === 'it';
 ---
 <Site title={`Tasc Find · ${label}`} canonical={url(slug)}
@@ -20,7 +20,7 @@ const it = slug === 'it';
   <main id="main" class="frame guide">
     <div class="guide-layout">
       <nav class="contents" aria-label="Tasc Find guides">
-        <StatusLabel><a class="project" href="https://tasc.run/find/">Tasc Find</a></StatusLabel>
+        <StatusLabel><a class="project" href="https://find.tasc.run/">Tasc Find</a></StatusLabel>
         <List ordered>
           {findGuides.map(({ id, name }, i) => <li>
             <a href={url(id)} aria-current={id === slug ? 'page' : undefined} lang={id === 'it' ? 'it' : 'en'}>
@@ -32,7 +32,7 @@ const it = slug === 'it';
       <article class="chapters" lang={it ? 'it' : 'en'}>
         <Content />
         {(slug === 'international' || it) && <FindRoute />}
-        <p class="source"><a href={'https://github.com/tasc-run/specs/blob/main/docs/' + file}>
+        <p class="source"><a href={'https://github.com/tasc-run/find/blob/main/docs/' + file}>
           {it ? 'Consulta la fonte su GitHub' : 'View source on GitHub'}
         </a> · <a href="https://sim.tasc.run/core/?app=finder">{it ? 'Apri il simulatore' : 'Open the simulator'}</a></p>
       </article>

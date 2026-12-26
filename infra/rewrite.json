@@ -2,7 +2,7 @@
   {
     "ref": "tasc_public_subdomains",
     "description": "Route Tasc public hostnames to tested static directories",
-    "expression": "(http.host in {\"docs.tasc.run\" \"sim.tasc.run\" \"lab.tasc.run\" \"ui.tasc.run\" \"core.tasc.run\" \"specs.tasc.run\" \"registry.tasc.run\" \"link.tasc.run\" \"gateway.tasc.run\" \"workspace.tasc.run\" \"web.tasc.run\" \"community.tasc.run\"} and http.request.uri.path eq \"/\") or (http.host eq \"sim.tasc.run\") or (http.host eq \"registry.tasc.run\" and (http.request.uri.path eq \"/index.json\" or starts_with(http.request.uri.path, \"/cartridges/\")))",
+    "expression": "(http.host in {\"docs.tasc.run\" \"sim.tasc.run\" \"lab.tasc.run\" \"ui.tasc.run\" \"core.tasc.run\" \"specs.tasc.run\" \"registry.tasc.run\" \"link.tasc.run\" \"gateway.tasc.run\" \"workspace.tasc.run\" \"web.tasc.run\" \"community.tasc.run\" \"find.tasc.run\"} and http.request.uri.path eq \"/\") or (http.host eq \"find.tasc.run\" and http.request.uri.path in {\"/guide\" \"/guide/\" \"/europe\" \"/europe/\" \"/americas\" \"/americas/\" \"/asia-pacific\" \"/asia-pacific/\" \"/it\" \"/it/\"}) or (http.host eq \"sim.tasc.run\") or (http.host eq \"registry.tasc.run\" and (http.request.uri.path eq \"/index.json\" or starts_with(http.request.uri.path, \"/cartridges/\")))",
     "action": "rewrite",
     "action_parameters": {
       "uri": {

@@ -8,7 +8,7 @@ Use the annex to [Commission Implementing Decision (EU) 2025/105](https://eur-le
 
 ## Italy
 
-For a first bench, two matching 863–870 MHz boards and two antennas would let you develop a direct link. A compatible T-Deck Pro could provide the third radio for a relay trial. See the [Italian checklist](https://docs.tasc.run/find/it/) for the solar case and serial test.
+For a first bench, two matching 863–870 MHz boards and two antennas would let you develop a direct link. A compatible T-Deck Pro could provide the third radio for a relay trial. See the [Italian checklist](https://find.tasc.run/it/) for the solar case and serial test.
 
 Start with the [Italian Ministry's PNRF decree](https://www.mimit.gov.it/images/stories/digitale/Decreto_PNRF_31-08-2022_firmato.pdf) and the [published plan and annexes](https://www.gazzettaufficiale.it/atto/vediMenuHTML?atto.codiceRedazionale=22A05158&atto.dataPubblicazioneGazzetta=2022-09-13&tipoSerie=serie_generale&tipoVigenza=originario). Check subsequent changes, the relevant table notes and any authorisation needed for the planned network and unattended forwarding before a radio test.
 
@@ -22,6 +22,6 @@ The [Swiss frequency allocation plan](https://www.bakom.admin.ch/dam/en/sd-web/Y
 
 ## Other countries
 
-Consult the national spectrum authority for your installation site. Keep testing in the [international simulator and serial guide](https://docs.tasc.run/find/guide/) until you have a verified local profile.
+Consult the national spectrum authority for your installation site. Keep testing in the [international simulator and serial guide](https://find.tasc.run/guide/) until you have a verified local profile.
 
 Sources reviewed on 26 December 2026. Recheck the latest rules before field use.

@@ -10,14 +10,14 @@ The [Tasc website](https://tasc.run), [documentation](https://docs.tasc.run/), [
 
 **Early development — establishing the foundations.**
 
-Astro builds the main site, docs, lab, [UI catalog](https://ui.tasc.run/) and eight project pages. Web hosts snapshots from Core and Registry.
+Astro builds the main site, docs, lab, [UI catalog](https://ui.tasc.run/) and nine project pages. Web hosts snapshots from Core, Registry and Tasc Find.
 
 - **[System Core](https://sim.tasc.run/core/)** runs Rust or TinyGo as WebAssembly. Try the same Timer, Calculator, Ledger and Contacts packages as in local QEMU, or schedule a reminder in [Calendar](https://sim.tasc.run/core/?app=calendar). See the [app guides](https://docs.tasc.run/#browser-apps).
 - **[Virtual cartridges](https://docs.tasc.run/#virtual-cartridges)** carry reviewed Organizer apps and selected data between simulated devices. Try a portable note, agenda, Calculator history or address book with sample data. The separate [profile demo](https://sim.tasc.run/) switches between Essential and Focus.
 - **[Declarative UI](https://docs.tasc.run/#declarative-ui)** uses compiled TSX for system screens and a restricted grid format for app layouts. Compare Calculator’s HTML and native views in the UI catalog or [build a keypad](https://ui.tasc.run/#sdk). The website uses Astro and shares [Core’s control definitions](https://github.com/tasc-run/core/tree/main/src/ui).
 - **[Firmware lab](https://lab.tasc.run/)** explains local ESP32-S3 emulation and [App Manager](https://docs.tasc.run/#apps). Browser hardware inputs are simulated. Physical board validation remains on the [roadmap](https://github.com/tasc-run/specs/blob/main/docs/roadmap.md).
 
-The [Tasc Find project page](https://tasc.run/find/) runs the standalone relay and public samples from Specs. The [Tasc Find guide](https://docs.tasc.run/find/guide/) has an international walkthrough, regional hardware checklists and an Italian edition. Edit the Markdown in [Specs](https://github.com/tasc-run/specs/blob/main/docs/index.md). Workspace copies the guide and relay kit into `src/guides/find` and `src/find` with `pnpm public:sync` so standalone builds need no network access to Specs.
+The [Tasc Find project page](https://find.tasc.run/) runs the standalone relay and public samples from [Tasc Find](https://github.com/tasc-run/find). The [Tasc Find guide](https://find.tasc.run/guide/) has an international walkthrough, regional hardware checklists and an Italian edition. Edit the Markdown in [Find](https://github.com/tasc-run/find/blob/main/docs/index.md). Workspace copies the guide and relay kit into `src/guides/find` and `src/find` with `pnpm public:sync` so standalone builds need no network access to Find.
 
 ## Development
 
@@ -33,7 +33,7 @@ Run `pnpm build` to generate `dist/` and `pnpm preview` to serve the built site.
 
 ## Across Tasc
 
-[Core](https://github.com/tasc-run/core) · [Specs](https://github.com/tasc-run/specs) · [Registry](https://github.com/tasc-run/registry) · [Link](https://github.com/tasc-run/link) · [Gateway](https://github.com/tasc-run/gateway) · [Workspace](https://github.com/tasc-run/workspace) · [Community](https://github.com/tasc-run/.github)
+[Core](https://github.com/tasc-run/core) · [Tasc Find](https://github.com/tasc-run/find) · [Specs](https://github.com/tasc-run/specs) · [Registry](https://github.com/tasc-run/registry) · [Link](https://github.com/tasc-run/link) · [Gateway](https://github.com/tasc-run/gateway) · [Workspace](https://github.com/tasc-run/workspace) · [Community](https://github.com/tasc-run/.github)
 
 [Security reporting](https://github.com/tasc-run/.github/blob/main/SECURITY.md) · [Governance](https://github.com/tasc-run/.github/blob/main/GOVERNANCE.md) · [RFCs](https://github.com/tasc-run/specs/tree/main/rfcs)
 
