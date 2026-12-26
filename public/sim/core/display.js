@@ -69,7 +69,7 @@ export async function connectDisplay(canvas                   , editor          
     return [1, 3, 5].map(i => Number.parseInt(hex.slice(i, i + 2), 16)).concat(255);
   };
   let state            = { page: 'Splash', selection: 0, note: '', storage: false, identity: 0 };
-  const response = await fetch(new URL('../wasm/ui.wasm?v=05e7adf60824c79d', import.meta.url));
+  const response = await fetch(new URL('../wasm/ui.wasm?v=1df7f786231f7c55', import.meta.url));
   if (!response.ok) throw Error('Could not load the native display.');
   const render = await createUI(await response.arrayBuffer());
   let timer                       ;
@@ -93,7 +93,7 @@ export async function connectDisplay(canvas                   , editor          
     const display = { theme, saved: sizeSaved && themeSaved };
     if (state.page === 'Settings') {
       const current = 'Text size ' + size + ' px. Theme ' + display.theme + '. ' +
-        (display.saved ? 'Auto-save.' : 'Not saved.') + ' ' + ['Text size', 'Theme', 'Device', 'Power', 'Date & time', 'Preferences'][state.selection] + ' selected.';
+        (display.saved ? 'Auto-save.' : 'Not saved.') + ' ' + ['Text size', 'Theme', 'Device', 'Power', 'Date & time', 'Preferences', 'Find my device'][state.selection] + ' selected.';
       if (values.textContent !== current) values.textContent = current;
     }
     const view = state.page === 'Timer' && widget ? widget.app.view() : undefined;
@@ -102,6 +102,7 @@ export async function connectDisplay(canvas                   , editor          
       : clock && state.page === 'Clock' ? render.clock(clock.stamp, clock.zone, clock.hint, clock.mode, clock.automatic, size)
       : widget && state.page === 'Home' ? render.launcher(state.selection, size, widget.app.title)
       : state.page === 'Device' ? render.device(state.selection, size, hardware.supported, hardware.ready, hardware.enabled)
+      : state.page === 'Finder' ? render.finder(state.selection, size, hardware.finder?.state ?? 0, hardware.finder?.blocked ?? true)
       : state.page === 'Power' ? render.power(state.selection, size, hardware.flags, lab.battery ?? unknownBattery)
       : state.page === 'Sleep' ? render.sleep(size)
       : state.page === 'Timer' ? render.timer(timer, size) : state.page === 'Notes' ? render({

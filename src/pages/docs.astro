@@ -163,6 +163,7 @@ const topics = [
             <li><a href="#trail">Trail</a></li>
             <li><a href="#mesh">Mesh</a></li>
             <li><a href="#find-me">Find Me</a></li>
+            <li><a href="#lost-device">Find my device</a></li>
           </ul>
           <h3 id="calendar">Schedule a reminder</h3>
           <p>Open <strong>Home / Organizer</strong> in System Core. The simulator starts with three installed packages, <a href="https://sim.tasc.run/core/?app=calendar">Calendar</a>, <a href="https://sim.tasc.run/core/?app=clock">Clock</a> and <a href="https://sim.tasc.run/core/?app=tasks">Tasks</a>. They share 32 slots. Use sample data only. In standard mode, browser storage and local QEMU flash are separate and unencrypted. For protected profiles, try <a href="#secure-storage">Secure Storage</a>.</p>
@@ -194,7 +195,15 @@ const topics = [
           <p><strong>Find Me cannot call 112 or alert a rescue centre.</strong> The browser only shares simulated positions with the virtual peer. On a real mesh, someone on the chosen network would have to receive the message and act on it. A send confirmation does not tell you that anyone read it.</p>
           <h4 id="distress-beacons">When you need a distress beacon</h4>
           <p>The T-Deck can receive satellite positioning signals. Its LoRa radio cannot send a <a href="https://www.cospas-sarsat-italy.it/i-trasmettitori">Cospas-Sarsat distress alert</a>. A personal locator beacon (PLB) uses a dedicated 406 MHz transmitter. For that service, carry an appropriate approved and registered PLB that works independently of Tasc. Use fictional data for practice and never send a test distress alert.</p>
-          <h4 id="lost-device">Finding a lost T-Deck</h4>
+          <h4 id="lost-device">Find my device</h4>
+          <p>Open <a href="https://sim.tasc.run/core/?app=finder">Find my device</a> in Settings to try two virtual phones. The device starts with discovery off. This local experiment uses no GPS, Bluetooth or tracking network.</p>
+          <ol>
+            <li>Choose <strong>Pair</strong>. Under <strong>Tasc Link · Nearby</strong>, select Phone 1 and press <strong>Request</strong>. Check the number on the device and choose <strong>Allow</strong> within 60 seconds.</li>
+            <li>On Phone 1, press <strong>Scan</strong> and then <strong>Ring</strong> within 15 seconds. The browser can play a short repeating tone. Choose <strong>Stop</strong> on the device.</li>
+            <li>Choose <strong>Move away</strong>. After 30 seconds, select Phone 2 and press <strong>Safety check</strong>. The warning lets the second phone ring the device. It still cannot scan as the owner.</li>
+            <li>On the device, choose <strong>Pause</strong> to suspend discovery or <strong>Forget</strong> to remove the association. Restarting also clears it.</li>
+          </ol>
+          <p>Use an awake device with the cartridge ejected, sensors allowed and battery saver off. Guest sessions cannot pair. With both local QEMU images built, run <code>pnpm firmware:finder</code> in Workspace to compare the screens with the browser renderer. See the <a href="https://github.com/tasc-run/link/blob/main/docs/index.md#find-a-simulated-device">Link CLI guide</a> for the same exercise from a terminal.</p>
           <p>Apple Find My and Google Find Hub help owners locate belongings. Neither is enabled in Tasc. The <a href="https://github.com/tasc-run/specs/blob/main/docs/location.md">feasibility study</a> covers Bluetooth, audible alerts, protection against unwanted tracking and the separate approval processes. A future Settings option would let the owner select one supported network at a time.</p>
           <h4 id="onboard-bench">Check the T-Deck Pro receiver and radio</h4>
           <p>In local QEMU, <code>pnpm firmware:field</code> replays GPS sentences on both cores. Trail reads the coordinates. In automatic mode, a matching position and date set the clock. A damaged sentence clears the fix and a silent receiver goes stale after 30 seconds.</p>
@@ -321,7 +330,7 @@ node core/src/inspect.mjs registry/cartridges/field-notes.json`}</code></pre>
           <p>The next <a href="https://github.com/tasc-run/specs/blob/main/docs/interaction.md">interaction study</a> follows one note from the keyboard to the screen. It covers touch, focus, recovery and the e-paper refresh measurements that need a real panel.</p>
           <h3>What comes next</h3>
           <p>The <a href="#declarative-ui">TSX layouts</a>, <a href="https://ui.tasc.run/#sdk">SDK</a> and <a href="#virtual-cartridges">virtual cartridges</a> are experimental. The roadmap calls for richer layouts, physical cartridges, a Today view with widgets, Daily Review and offline maps with GNSS logging.</p>
-          <p><a href="https://link.tasc.run/">Link</a> and <a href="https://gateway.tasc.run/">Gateway</a> compare sample revisions offline. Device pairing, companion sync, a self-hosted Gateway and optional AI services are planned.</p>
+          <p><a href="https://link.tasc.run/">Link</a> and <a href="https://gateway.tasc.run/">Gateway</a> compare sample revisions offline. Pairing with a physical phone, companion sync, a self-hosted Gateway and optional AI services are planned.</p>
           <p>Read the <a href="https://github.com/tasc-run/specs/blob/main/docs/roadmap.md">milestones</a> for the evidence behind each stage. Follow active issues on the <a href="https://github.com/orgs/tasc-run/projects/1">project roadmap</a> or propose a change through a <a href="https://github.com/tasc-run/specs/tree/main/rfcs">public RFC</a>.</p>
           <h3>Across Tasc</h3>
           <ul class="directory">

@@ -59,6 +59,10 @@ export async function createUI(binary             ) {
     ui.ui_device(selection, size, supported, ready, enabled);
     return pixels;
   }
+  function finder(selection        , size        , state        , blocked         ) {
+    ui.ui_finder(selection, size, state, +blocked);
+    return pixels;
+  }
   function power(selection        , size        , flags        , battery        ) {
     ui.ui_power(selection, size, flags, battery);
     return pixels;
@@ -113,5 +117,5 @@ export async function createUI(binary             ) {
     ui.ui_clock(calendarText(0, stamp, 16), calendarText(17, zone, 9), calendarText(27, hint, 19), mode, +automatic, size);
     return pixels;
   }
-  return Object.assign(notes, { widgets, launcher, system, sheet, language, adjust, timer, device, power, sleep, calendar, pending, reminder, clock });
+  return Object.assign(notes, { widgets, launcher, system, sheet, language, adjust, timer, device, finder, power, sleep, calendar, pending, reminder, clock });
 }

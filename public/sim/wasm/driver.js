@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Browser implementation of the caller side of firmware/main/core.h.
 
-const pages = ['Splash', 'Home', 'Status', 'About', 'Notes', 'Settings', 'Timer', 'Device', 'Power', 'Sleep', 'Calendar', 'Clock']         ;
+const pages = ['Splash', 'Home', 'Status', 'About', 'Notes', 'Settings', 'Timer', 'Device', 'Power', 'Sleep', 'Calendar', 'Clock', 'Finder']         ;
 
 const key = 'tasc.core.note.v1';
 const encoder = new TextEncoder();
@@ -19,7 +19,7 @@ function encode(text        ) {
 
 export async function startCore(kind          , storage                , binary              ) {
   if (kind !== 'rust' && kind !== 'tinygo') throw Error('Unknown Core.');
-  const url = new URL(kind === 'rust' ? './rust.wasm?v=90e760be2479d6ec' : './tinygo.wasm?v=8334d5e73ff4fd43', import.meta.url);
+  const url = new URL(kind === 'rust' ? './rust.wasm?v=7453a0bea39d94cf' : './tinygo.wasm?v=d75da8b01f092a6e', import.meta.url);
   if (!binary) {
     const response = await fetch(url);
     if (!response.ok) throw Error('Could not load the WebAssembly Core.');
@@ -52,7 +52,8 @@ export async function startCore(kind          , storage                , binary 
   function snapshot()            {
     const page = pages[bytes[state]];
     const selection = bytes[state + 1]                          ;
-    const lastRow = page === 'Device' ? 4 : page === 'Power' ? 2 : page === 'Sleep' ? 0 : 5;
+    const lastRow = page === 'Finder' ? 1 : page === 'Settings' ? 6 :
+      page === 'Device' ? 4 : page === 'Power' ? 2 : page === 'Sleep' ? 0 : 5;
     if (!page || selection > lastRow) throw Error('Invalid Core state.');
     return { identity, page, selection, storage: bytes[state + 2] === 1, note: textAt(state + 3) };
   }
@@ -78,6 +79,11 @@ export async function startCore(kind          , storage                , binary 
       wasm.tasc_enabled(supported, ready, allowed) >>> 0,
     missing: (enabled        , required        ) => wasm.tasc_missing(enabled, required) >>> 0,
     power: (flags        , battery        ) => wasm.tasc_power(flags, battery) >>> 0,
+    find(state        , event        , phone        ) {
+      // Prevent Wasm integer coercion turning a malformed input into consent.
+      if (![state, event, phone].every(n => Number.isInteger(n) && n >= 0 && n <= 0xffffffff)) return 0xffffffff;
+      return wasm.tasc_find(state, event, phone) >>> 0;
+    },
     minute(stamp        ) {
       if (stamp.length !== 16 || /[^ -~]/.test(stamp)) return 0;
       bytes.set(encoder.encode(stamp), entry);

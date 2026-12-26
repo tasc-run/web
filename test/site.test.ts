@@ -71,6 +71,17 @@ test('the feature index leads to four illustrated explanations and a separate ro
   assert.ok(roadmap.includes('href="https://github.com/tasc-run/specs/blob/main/docs/roadmap.md"'));
 });
 
+test('device recovery links the simulated phones and explains local consent', () => {
+  const page = read(new URL('docs/index.html', root));
+  for (const html of [page, read(new URL('index.html', root))])
+    assert.ok(html.includes('href="https://sim.tasc.run/core/?app=finder"'));
+  assert.ok(page.includes('id="lost-device"'));
+  assert.match(page, /Phone 1[\s\S]*Allow[\s\S]*Phone 2[\s\S]*Safety check/);
+  assert.match(page, /Apple Find My and Google Find Hub[^<]+Neither is enabled/);
+  assert.ok(read(new URL('sim/core/index.html', root)).includes('id="nearby-lab"'));
+  assert.ok(read(new URL('sim/finder.js', root)).includes('phonePanel'));
+});
+
 test('the app guides cover homepage launches and distinguish system templates from guest layouts', () => {
   const home = read(new URL('index.html', root));
   const docs = read(new URL('docs/index.html', root));
