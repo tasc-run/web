@@ -6,10 +6,10 @@ import FindRoute from '../../components/FindRoute.astro';
 import { findGuides, guidePath } from '../../data/find-guides.ts';
 
 export function getStaticPaths() {
-  return findGuides.map(({ id }) => ({ params: { guide: id === 'international' ? undefined : id } }));
+  return findGuides.map(({ id }) => ({ params: { guide: id === 'international' ? 'guide' : id } }));
 }
 
-const slug = Astro.params.guide ?? 'international';
+const slug = Astro.params.guide === 'guide' ? 'international' : Astro.params.guide;
 const { name: label, file } = findGuides.find(({ id }) => id === slug)!;
 const { Content } = await import(`../../guides/find/${slug}.md`);
 const url = (id: string) => 'https://docs.tasc.run/' + guidePath(id);
@@ -20,7 +20,7 @@ const it = slug === 'it';
   <main id="main" class="frame guide">
     <div class="guide-layout">
       <nav class="contents" aria-label="Tasc Find guides">
-        <StatusLabel>Tasc Find</StatusLabel>
+        <StatusLabel><a class="project" href="https://tasc.run/find/">Tasc Find</a></StatusLabel>
         <List ordered>
           {findGuides.map(({ id, name }, i) => <li>
             <a href={url(id)} aria-current={id === slug ? 'page' : undefined} lang={id === 'it' ? 'it' : 'en'}>
@@ -41,6 +41,7 @@ const it = slug === 'it';
 </Site>
 <style>
   .guide-layout { border-top: 0 }
+  .contents a.project { border: 0; min-height: auto; padding: 0 }
   [aria-current] { text-decoration-color: var(--signal); text-decoration-thickness: .14rem; font-weight: 600 }
   article { padding-top: 2rem }
   article :global(h1) { margin-top: 0; font-size: clamp(2.4rem, 5vw, 4.1rem) }

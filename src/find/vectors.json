@@ -1,0 +1,74 @@
+{
+  "packets": {
+    "device": "07bdb90ca4c47f7c6b14ca7cea85ca51010128ac267fe613aa610fe09abef3a74b34c5522d32dc3c1d44a761d227722c6df3d5c19dc7f01e2e94e23e",
+    "witness": "f271c2880d88ded99b35bcb100eaa4ba01024ebbdb44f37e54d9eae5e04304ba8f71f33b295dc1b51932a2a42d632a27dabefe6473f58d6f4dd9b5bd2b0856a8b847486152ffef493f842433ad2343d2d8ef4ed35936d9be91484fd513342e9d1ae120062e1717e4d2f3251a33e64544e731de0bca226af205848203f5",
+    "sameId": "07bdb90ca4c47f7c6b14ca7cea85ca51010128ac267fe613aa610fe09abef3a74b34c5522d32dc3c1d44a761d227722c6df3d5c19dc7f01e2e94e2ff",
+    "badVersion": "07bdb90ca4c47f7c6b14ca7cea85ca51020128ac267fe613aa610fe09abef3a74b34c5522d32dc3c1d44a761d227722c6df3d5c19dc7f01e2e94e23e",
+    "badKind": "07bdb90ca4c47f7c6b14ca7cea85ca51010228ac267fe613aa610fe09abef3a74b34c5522d32dc3c1d44a761d227722c6df3d5c19dc7f01e2e94e23e",
+    "badPoint": "f271c2880d88ded99b35bcb100eaa4ba01024ebbdb44f37e54d9eae5e04303ba8f71f33b295dc1b51932a2a42d632a27dabefe6473f58d6f4dd9b5bd2b0856a8b847486152ffef493f842433ad2343d2d8ef4ed35936d9be91484fd513342e9d1ae120062e1717e4d2f3251a33e64544e731de0bca226af205848203f5"
+  },
+  "cases": [
+    {
+      "name": "Opt in and preserve the device envelope",
+      "steps": [
+        {"at":0,"send":"status","expect":"status off"},
+        {"at":0,"send":"receive 0 0 {device}","expect":"drop policy"},
+        {"at":0,"send":"enable R3","expect":"drop command"},
+        {"at":1,"send":"enable R1","expect":"status R1"},
+        {"at":2,"send":"receive 5 0 {device}","expect":"forward 5 1 {device}"},
+        {"at":3,"send":"disable","expect":"status off"},
+        {"at":4,"send":"receive 7 0 {witness}","expect":"drop policy"},
+        {"at":5,"send":"enable R2","expect":"status R2"},
+        {"at":6,"send":"receive 9 1 {sameId}","expect":"drop policy"},
+        {"at":7,"send":"receive 10 0 {witness}","expect":"forward 10 1 {witness}"}
+      ]
+    },
+    {
+      "name": "Second hop and expiry boundaries",
+      "steps": [
+        {"at":0,"send":"enable R2","expect":"status R2"},
+        {"at":0,"send":"receive 5 2 {device}","expect":"drop policy"},
+        {"at":0,"send":"receive 5 1 {device}","expect":"forward 5 2 {device}"},
+        {"at":0,"send":"receive 900 0 {witness}","expect":"drop policy"},
+        {"at":0,"send":"receive 899 1 {witness}","expect":"forward 899 2 {witness}"}
+      ]
+    },
+    {
+      "name": "Malformed commands never consume a ticket",
+      "steps": [
+        {"at":0,"send":"enable R1","expect":"status R1"},
+        {"at":0,"send":"receive 1 0 00","expect":"drop format"},
+        {"at":0,"send":"receive 0 0 {badVersion}","expect":"drop format"},
+        {"at":0,"send":"receive 0 0 {badKind}","expect":"drop format"},
+        {"at":0,"send":"receive 0 0 {badPoint}","expect":"drop format"},
+        {"at":0,"send":"receive 0 01 {device}","expect":"drop format"},
+        {"at":0,"send":"receive -1 0 {device}","expect":"drop format"},
+        {"at":0,"send":"receive 4294967296 0 {device}","expect":"drop format"},
+        {"at":0,"send":"receive 0 4294967296 {device}","expect":"drop format"},
+        {"at":0,"send":"receive 0  0 {device}","expect":"drop format"},
+        {"at":0,"send":"receive 4294967295 0 {device}","expect":"drop policy"},
+        {"at":0,"send":"receive 1 0 {device}","expect":"forward 1 1 {device}"}
+      ]
+    },
+    {
+      "name": "Cache expires 900 seconds after first acceptance, regardless of report age",
+      "steps": [
+        {"at":0,"send":"enable R1","expect":"status R1"},
+        {"at":3,"send":"receive 899 0 {device}","expect":"forward 899 1 {device}"},
+        {"at":902,"send":"receive 0 0 {device}","expect":"drop policy"},
+        {"at":903,"send":"receive 0 0 {device}","expect":"forward 0 1 {device}"}
+      ]
+    },
+    {
+      "name": "Full cache does not evict an active ticket",
+      "steps": [
+        {"at":0,"send":"enable R1","expect":"status R1"},
+        {"at":0,"send":"receive 1 0 {device}","expect":"forward 1 1 {device}"},
+        {"at":1,"send":"receive 1 0 {numbered}","expect":"forward 1 1 {numbered}","repeat":31},
+        {"at":1,"send":"receive 1 1 {witness}","expect":"drop full"},
+        {"at":1,"send":"receive 1 1 {device}","expect":"drop policy"},
+        {"at":900,"send":"receive 1 1 {witness}","expect":"forward 1 2 {witness}"}
+      ]
+    }
+  ]
+}

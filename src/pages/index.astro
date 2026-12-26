@@ -1,5 +1,6 @@
 ---
 import Artwork from '../components/Artwork.astro';
+import FindLandscape from '../components/FindLandscape.astro';
 import FeatureDiagram from '../components/FeatureDiagram.astro';
 import List from '../components/List.astro';
 import Site from '../layouts/Site.astro';
@@ -18,7 +19,7 @@ const repositories = [
   { repo: '.github', summary: 'Contributing, governance and project discussions' },
 ];
 const sections = [
-  ['browser', 'Browser apps'], ['declarative-ui', 'Declarative UI'],
+  ['browser', 'Browser apps'], ['find', 'Tasc Find'], ['declarative-ui', 'Declarative UI'],
   ['modular-os', 'Modular OS'], ['cartridges', 'Virtual cartridges'], ['roadmap', 'Roadmap'],
 ];
 ---
@@ -33,7 +34,7 @@ const sections = [
         <h1 id="headline">One device. <br>Many identities.</h1>
         <p class="lead">An open-source OS for pocket computers.</p>
         <p class="sub">Choose the apps you need and keep your data offline. Try Tasc’s modular system in your browser and move your tools between devices on a virtual cartridge.</p>
-        <div class="actions"><Action href="https://sim.tasc.run/core/">Run apps in your browser</Action><a href="#features">Explore features</a></div>
+        <div class="actions"><Action href="https://sim.tasc.run/core/">Run apps in your browser</Action><a href="#features">Explore features</a><a href="https://tasc.run/find/">Tasc Find</a></div>
       </div>
       <figure>
         <Artwork file="device.svg" alt="Concept drawing of a handheld device with a portrait display and compact keyboard." />
@@ -50,16 +51,27 @@ const sections = [
         <p class="statement">Start with a browser tab.</p>
         <p>Set a reminder in <a href="https://sim.tasc.run/core/?app=calendar">Calendar</a>, make a checklist in <a href="https://sim.tasc.run/core/?app=tasks">Tasks</a> or set an alarm in <a href="https://sim.tasc.run/core/?app=clock">Clock</a>. System Core runs locally as WebAssembly, even without a physical device.</p>
         <p>Make a reusable list in <a href="https://sim.tasc.run/core/?app=pack">Pack</a> or convert distances in <a href="https://sim.tasc.run/core/?app=units">Units</a>. Like Timer, <a href="https://sim.tasc.run/core/?app=calculator">Calculator</a>, <a href="https://sim.tasc.run/core/?app=contacts">Contacts</a> and <a href="https://sim.tasc.run/core/?app=ledger">Ledger</a>, they run from the same packages in the browser and local QEMU. Each environment keeps its own data.</p>
-        <p>In <a href="https://sim.tasc.run/core/?app=finder">Find my device</a>, approve a virtual phone in Settings, ring the simulated T-Deck and test a <a href="https://docs.tasc.run/#lost-device">separation alert</a>. Try <a href="https://docs.tasc.run/#find-relay">Tasc Find</a> to see how two virtual repeaters deliver an encrypted location report.</p>
+        <p>In <a href="https://sim.tasc.run/core/?app=finder">Find my device</a>, approve a virtual phone in Settings, ring the simulated T-Deck and test a <a href="https://docs.tasc.run/#lost-device">separation alert</a>.</p>
         <p>In the <a href="https://docs.tasc.run/#field-lab">Field lab</a>, read a sample position in <a href="https://sim.tasc.run/core/?app=trail">Trail</a> and try a message in <a href="https://sim.tasc.run/core/?app=mesh">Mesh</a> or a location check in <a href="https://sim.tasc.run/core/?app=find-me">Find Me</a>. The browser simulates both devices. No radio signal goes out and no rescue service is contacted. The <a href="https://docs.tasc.run/#onboard-bench">T-Deck Pro bench guide</a> covers the separate hardware checks.</p>
         <div class="actions"><a href="https://sim.tasc.run/core/">Open System Core</a><a href="https://lab.tasc.run/">Run firmware in QEMU</a></div>
       </div>
       <FeatureDiagram kind="browser" />
     </section>
 
+    <section class="frame feature" aria-labelledby="find">
+      <div>
+        <h2 class="label" id="find">02 / Tasc Find</h2>
+        <p class="statement">Help a lost device find its way back.</p>
+        <p>Tasc Find is an open, experimental protocol for LoRa networks. A community repeater can pass an encrypted report to the owner without reading the location.</p>
+        <p>Try a relay in your browser or test your own implementation without Tasc OS. Physical radio trials are still ahead.</p>
+        <div class="actions"><Action href="https://tasc.run/find/">Explore Tasc Find</Action><a href="https://github.com/tasc-run/specs/tree/main/find">Test your relay</a></div>
+      </div>
+      <FindLandscape caption="Fig. 03 — Relay path" />
+    </section>
+
     <section class="frame feature" aria-labelledby="declarative-ui">
       <div>
-        <h2 class="label" id="declarative-ui">02 / Declarative UI</h2>
+        <h2 class="label" id="declarative-ui">03 / Declarative UI</h2>
         <p class="statement">Describe the screen once.</p>
         <p>From <a href="https://docs.tasc.run/#declarative-ui">system screens</a> to Calculator, Tasc uses TSX to describe the controls on screen. Tasc UI handles layout, focus and drawing. The app handles the math in Rust or Go.</p>
         <p>Calculator’s view is a stack of two text fields and a grid of buttons. Enter <code>6 * 7 =</code> in the UI catalog and watch the same app update the HTML controls and the 240 × 320 monochrome display.</p>
@@ -70,7 +82,7 @@ const sections = [
 
     <section class="frame feature" aria-labelledby="modular-os">
       <div>
-        <h2 class="label" id="modular-os">03 / Modular OS</h2>
+        <h2 class="label" id="modular-os">04 / Modular OS</h2>
         <p class="statement">Change an app without rebuilding the OS.</p>
         <p>Apps ask Core for services such as storage and timers. Core checks what the device can provide and what the app may use. In the <a href="https://docs.tasc.run/#hardware-lab">Hardware lab</a>, disable the timer service to see what happens when a requirement is missing.</p>
         <p>Switch between the reference Rust Core and experimental TinyGo Core while keeping a saved note. In local QEMU, App Manager can install, update and remove trusted <code>.tasc</code> packages independently.</p>
@@ -81,7 +93,7 @@ const sections = [
 
     <section class="frame feature" aria-labelledby="cartridges">
       <div>
-        <h2 class="label" id="cartridges">04 / Virtual cartridges</h2>
+        <h2 class="label" id="cartridges">05 / Virtual cartridges</h2>
         <p class="statement">Take a task from one device to another.</p>
         <p>Insert a virtual cartridge on device A. Save a task, eject the cartridge and open it on device B. Calendar, Clock and Tasks can run straight from the cartridge. Eject it to return to the device’s own agenda.</p>
         <p>Choose what travels with you, from a note to <a href="https://docs.tasc.run/#portable-sqlite">Calculator history</a> or <a href="https://docs.tasc.run/#portable-contacts">Contacts</a>. The standard demo stores data in plaintext. Use sample data in both modes.</p>
@@ -93,7 +105,7 @@ const sections = [
     </section>
 
     <section class="frame block" aria-labelledby="roadmap">
-      <h2 class="label" id="roadmap">05 / Roadmap</h2>
+      <h2 class="label" id="roadmap">06 / Roadmap</h2>
       <div>
         <p class="statement">What’s next?</p>
         <p>Early development — establishing the foundations.</p>
@@ -111,7 +123,7 @@ const sections = [
       </div>
     </section>
     <section class="frame block" aria-labelledby="ecosystem">
-      <h2 class="label" id="ecosystem">06 / Ecosystem</h2>
+      <h2 class="label" id="ecosystem">07 / Ecosystem</h2>
       <div>
         <p class="statement">Explore the projects.</p>
         <List class="repos">
@@ -121,7 +133,7 @@ const sections = [
     </section>
     <section class="ink" aria-labelledby="manifesto">
       <div class="frame block">
-        <h2 class="label" id="manifesto">07 / Manifesto</h2>
+        <h2 class="label" id="manifesto">08 / Manifesto</h2>
         <div>
           <p class="statement">Personal computing should be personal again.</p>
           <p>Your device. Your applications. Your data.</p>
@@ -131,7 +143,7 @@ const sections = [
       </div>
     </section>
     <section class="frame block" aria-labelledby="participate">
-      <h2 class="label" id="participate">08 / Get involved</h2>
+      <h2 class="label" id="participate">09 / Get involved</h2>
       <div>
         <p class="statement">What would you carry?</p>
         <p>Describe a set of tools you’d want to take offline. Tell us which apps belong together and what should happen when one is missing.</p>

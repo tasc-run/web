@@ -1,6 +1,8 @@
 # Tasc Find repeaters
 
-A repeater carries an encrypted report one step closer to its owner. You can try both steps in the [simulator](https://sim.tasc.run/core/?app=finder) today. **The radio transport has not been released.** You need no hardware for the browser or QEMU exercises.
+A [Tasc Find](https://tasc.run/find/) repeater carries an encrypted report one step closer to its owner. You can try both steps in the [simulator](https://sim.tasc.run/core/?app=finder) today. **The radio transport has not been released.** You need no hardware for the browser or QEMU exercises.
+
+If you build LoRa software, start with the [standalone relay tests](https://github.com/tasc-run/specs/tree/main/find). They run without Tasc OS and require no account or radio.
 
 ## Choose where the radio will operate
 

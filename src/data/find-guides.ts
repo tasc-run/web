@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Paths are relative to tasc-run/specs/docs. The international guide lives at /find/.
+// Paths are relative to tasc-run/specs/docs. The project page lives at /find/.
 export const findGuides = [
   { id: 'international', name: 'International', file: 'find-relay.md' },
   { id: 'europe', name: 'Europe', file: 'find-relay/europe.md' },
@@ -8,4 +8,4 @@ export const findGuides = [
   { id: 'it', name: 'Italiano', file: 'find-relay.it.md' },
 ] as const;
 
-export const guidePath = (id: string) => 'find/' + (id === 'international' ? '' : id + '/');
+export const guidePath = (id: string) => 'find/' + (id === 'international' ? 'guide/' : id + '/');

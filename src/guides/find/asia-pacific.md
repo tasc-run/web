@@ -16,6 +16,6 @@ Check the current [Radio Spectrum Management short-range device licence](https:/
 
 ## Other countries
 
-Contact the national authority about equipment, antenna, airtime and automatic forwarding at the installation site. A neighbouring country’s product listing is insufficient. Start with the [international simulator and serial guide](https://docs.tasc.run/find/).
+Contact the national authority about equipment, antenna, airtime and automatic forwarding at the installation site. A neighbouring country’s product listing is insufficient. Start with the [international simulator and serial guide](https://docs.tasc.run/find/guide/).
 
 Sources reviewed on 26 December 2026. Recheck the latest rules before field use.

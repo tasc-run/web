@@ -6,9 +6,9 @@ interface Props {
 const { kind } = Astro.props;
 const [caption, detail, description] = {
   browser: ['02 — One package', 'Timer', 'The same Timer app shows 25:00 in a browser and on a simulated handheld.'],
-  ui: ['03 — View tree', 'Calculator', 'A TSX stack binds the caption and value above a four-column keypad. The display shows 6 times 7 equals 42.'],
-  system: ['04 — System layers', 'Core', 'Independent .tasc apps use system services. Either the Rust or TinyGo Core works with the same drivers.'],
-  cartridge: ['05 — Virtual media', 'Tasks', 'A checked task travels from handheld A to handheld B on a virtual cartridge.'],
+  ui: ['04 — View tree', 'Calculator', 'A TSX stack binds the caption and value above a four-column keypad. The display shows 6 times 7 equals 42.'],
+  system: ['05 — System layers', 'Core', 'Independent .tasc apps use system services. Either the Rust or TinyGo Core works with the same drivers.'],
+  cartridge: ['06 — Virtual media', 'Tasks', 'A checked task travels from handheld A to handheld B on a virtual cartridge.'],
 }[kind];
 const keypad = ['C', 'Del', '+/-', '/', '7', '8', '9', '*', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '%', '='];
 const device = 'handheld-' + kind;

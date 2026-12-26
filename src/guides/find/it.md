@@ -1,6 +1,6 @@
 # Ripetitori Tasc Find
 
-Questa guida in italiano usa come esempio un’installazione in Italia. Per altre destinazioni consulta la [guida internazionale](https://docs.tasc.run/find/) e la scheda del Paese in [Europa](https://docs.tasc.run/find/europe/), nelle [Americhe](https://docs.tasc.run/find/americas/) o in [Asia e Oceania](https://docs.tasc.run/find/asia-pacific/).
+Questa guida in italiano usa come esempio un’installazione in Italia. Per altre destinazioni consulta la [guida internazionale](https://docs.tasc.run/find/guide/) e la scheda del Paese in [Europa](https://docs.tasc.run/find/europe/), nelle [Americhe](https://docs.tasc.run/find/americas/) o in [Asia e Oceania](https://docs.tasc.run/find/asia-pacific/).
 
 **Stato della prova** · Puoi già abilitare R1 e R2 nel [simulatore](https://sim.tasc.run/core/?app=finder) e provare il firmware Tasc Node in QEMU sulla porta seriale emulata. La prova non trasmette via radio. Nessuna scheda fisica è ancora qualificata per Tasc Find.
 

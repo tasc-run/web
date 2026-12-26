@@ -40,12 +40,13 @@ function section(html: string, id: string) {
   return body;
 }
 
-test('the feature index leads to four illustrated explanations and a separate roadmap', () => {
+test('the feature index leads to five illustrated explanations and a separate roadmap', () => {
   const home = read(new URL('index.html', root));
   const index = home.match(/<nav\b[^>]*id="features"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.ok(index);
   const diagrams = [
     ['browser', /Timer/i, 'https://sim.tasc.run/core/'],
+    ['find', /LoRa repeaters/i, 'https://tasc.run/find/'],
     ['declarative-ui', /TSX/i, 'https://ui.tasc.run/#sdk'],
     ['modular-os', /Rust.*TinyGo/i, 'https://docs.tasc.run/#architecture'],
     ['cartridges', /cartridge/i, 'https://sim.tasc.run/core/#cartridge-lab'],
@@ -85,7 +86,7 @@ test('device recovery links the simulated phones and explains local consent', ()
 test('Tasc Find links each virtual relay to the setup guide and ships its browser modules', () => {
   const page = read(new URL('docs/index.html', root));
   assert.ok(page.includes('id="find-relay"'));
-  assert.ok(page.includes('https://docs.tasc.run/find/'));
+  assert.ok(page.includes('https://docs.tasc.run/find/guide/'));
   assert.match(page, /enable R1[\s\S]*enable R2/);
   assert.match(page, /No physical repeater is supported yet/);
   assert.ok(read(new URL('sim/find-panel.js', root)).includes('https://docs.tasc.run/#find-relay'));
@@ -93,9 +94,24 @@ test('Tasc Find links each virtual relay to the setup guide and ships its browse
     assert.ok(read(new URL('sim/find-' + name + '.js', root)).length > 0);
 });
 
+test('Tasc Find is an independent project with a local relay and public test vectors', () => {
+  const home = read(new URL('index.html', root));
+  const page = read(new URL('find/index.html', root));
+  assert.ok(home.match(/<details[^>]*id="explore"[^>]*>[\s\S]*?href="https:\/\/tasc\.run\/find\/"[^>]*>Tasc Find<\/a>/));
+  assert.ok(section(home, 'headline').includes('href="https://tasc.run/find/"'));
+  assert.ok(section(home, 'find').includes('without Tasc OS'));
+  assert.ok(page.includes('rel="canonical" href="https://tasc.run/find/"'));
+  assert.ok(page.includes('id="relay"'));
+  assert.ok(page.includes('href="https://docs.tasc.run/find/guide/"'));
+  assert.ok(page.includes('href="https://github.com/tasc-run/specs/tree/main/find"'));
+  assert.ok(page.includes('href="https://github.com/tasc-run/specs/blob/main/find/vectors.json"'));
+  assert.ok(page.includes('node --test find/relay.test.ts'));
+  assert.doesNotMatch(page, /navigator\.geolocation|navigator\.serial|\.wasm/);
+});
+
 test('the international guide, regional references and Italian edition link both ways', () => {
   const index = read(new URL('docs/index.html', root));
-  const slugs = ['', 'europe/', 'americas/', 'asia-pacific/', 'it/'];
+  const slugs = ['guide/', 'europe/', 'americas/', 'asia-pacific/', 'it/'];
   for (const slug of slugs) {
     const url = 'https://docs.tasc.run/find/' + slug;
     const guide = read(new URL('find/' + slug + 'index.html', root));
@@ -109,7 +125,7 @@ test('the international guide, regional references and Italian edition link both
       assert.ok(country.includes('id="' + anchor + '"'), path + anchor);
     }
     if (slug === 'it/') assert.ok(guide.includes('docs/find-relay.it.md'));
-    else if (slug === '') assert.ok(guide.replace(/<[^>]+>/g, '').includes('pnpm firmware:relay'));
+    else if (slug === 'guide/') assert.ok(guide.replace(/<[^>]+>/g, '').includes('pnpm firmware:relay'));
     else assert.match(guide, /No Tasc Find radio profile has been validated/);
   }
 });
@@ -246,7 +262,7 @@ test('public entry points distinguish the browser simulator, registry preview an
 });
 
 test('link arrows are monochrome vectors independent of emoji font support', () => {
-  for (const [file, count] of [['index.html', 11], ['docs/index.html', 3]] as const) {
+  for (const [file, count] of [['index.html', 12], ['docs/index.html', 3]] as const) {
     const html = read(new URL(file, root));
     assert.doesNotMatch(html, /[↗→]/u);
     const arrows = [...html.matchAll(/<svg class="arrow"[^>]*>[^]*?<\/svg>/g)];

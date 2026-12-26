@@ -22,6 +22,6 @@ The [Swiss frequency allocation plan](https://www.bakom.admin.ch/dam/en/sd-web/Y
 
 ## Other countries
 
-Consult the national spectrum authority for your installation site. Keep testing in the [international simulator and serial guide](https://docs.tasc.run/find/) until you have a verified local profile.
+Consult the national spectrum authority for your installation site. Keep testing in the [international simulator and serial guide](https://docs.tasc.run/find/guide/) until you have a verified local profile.
 
 Sources reviewed on 26 December 2026. Recheck the latest rules before field use.

@@ -16,6 +16,6 @@ Check the [Anatel approval process](https://www.gov.br/pt-br/servicos/homologar-
 
 ## Other countries
 
-Check the local authority's short-range device rules for the site, including fixed unattended relays and equipment imports. Stay with the [international simulator and serial guide](https://docs.tasc.run/find/) until the radio configuration is verified.
+Check the local authority's short-range device rules for the site, including fixed unattended relays and equipment imports. Stay with the [international simulator and serial guide](https://docs.tasc.run/find/guide/) until the radio configuration is verified.
 
 Sources reviewed on 26 December 2026. Recheck the latest rules before field use.

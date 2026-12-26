@@ -1,0 +1,155 @@
+---
+import Site from '../../layouts/Site.astro';
+import StatusLabel from '../../components/StatusLabel.astro';
+import Action from '../../components/Action.astro';
+import Button from '../../components/Button.astro';
+import FindLandscape from '../../components/FindLandscape.astro';
+
+
+const kit = 'https://github.com/tasc-run/specs/tree/main/find';
+const format = 'https://github.com/tasc-run/specs/blob/main/docs/find-network.md';
+const guide = 'https://docs.tasc.run/find/guide/';
+---
+<Site title="Tasc Find · An open protocol for LoRa networks" canonical="https://tasc.run/find/"
+  description="Test an experimental protocol for finding lost devices over LoRa. Try an independent relay, run the test vectors or explore the regional hardware guides.">
+  <main id="main">
+    <section class="frame hero" aria-labelledby="title">
+      <div>
+        <StatusLabel>Open protocol / Experimental</StatusLabel>
+        <h1 id="title">Tasc Find</h1>
+        <p class="lead">Find a lost device over LoRa.</p>
+        <p class="sub">A relay can help an encrypted report reach its owner without learning the coordinates. Build and test a compatible relay with your own software, without Tasc OS or a cloud account.</p>
+        <div class="actions"><Action href="#relay">Try a relay</Action><a href={format}>Read the protocol</a><a href={guide}>Setup guide</a></div>
+      </div>
+      <FindLandscape />
+    </section>
+    <section class="frame block" aria-labelledby="relay">
+      <h2 class="label" id="relay">01 / Relay test</h2>
+      <div>
+        <p class="statement">What can a repeater see?</p>
+        <p>Enable R1, send the sample and replay it. R1 checks the packet shape, age, hop count and a temporary ID. It has no key to open the report.</p>
+        <div class="bench" id="bench" hidden>
+          <div class="bar"><strong id="state">R1 · Off</strong><span class="label">Local test / 60 bytes</span></div>
+          <div class="actions">
+            <Button type="button">Enable R1</Button>
+            <Button type="button" secondary>Send packet</Button>
+            <Button type="button" secondary>Send expired</Button>
+            <Button type="reset" secondary>Reset</Button>
+          </div>
+          <output aria-live="polite" aria-atomic="true">Forwarding is off. Try sending a packet before enabling R1.</output>
+          <details>
+            <summary>Inspect the sample and reply</summary>
+            <p class="label">Input · last command</p>
+            <code id="request">status</code>
+            <p class="label">R1 · last reply</p>
+            <code id="reply">status off</code>
+          </details>
+        </div>
+        <noscript><p>The interactive test needs JavaScript. You can also <a href={kit}>run it offline with Node.js</a>.</p></noscript>
+        <p class="note">This page uses a fixed synthetic packet. It requests no location and sends no radio traffic. A forward means R1 accepted a packet. Only the owner can confirm delivery.</p>
+      </div>
+    </section>
+    <section class="frame block" aria-labelledby="implement">
+      <h2 class="label" id="implement">02 / Implement</h2>
+      <div>
+        <p class="statement">Bring your own relay.</p>
+        <p>Start with the <a href={kit}>standalone kit</a>. Run these commands with Git and Node.js 22.23.4 or newer. After cloning, the tests run offline with no package installation.</p>
+        <pre><code>git clone https://github.com/tasc-run/specs.git
+cd specs
+node --test find/relay.test.ts</code></pre>
+        <p>Writing firmware in another language? Feed your implementation the <a href="https://github.com/tasc-run/specs/blob/main/find/vectors.json">JSON test vectors</a> and compare each reply. A successful relay keeps the encrypted bytes intact and increments the separate hop count. The serial format lets you test those decisions before choosing a radio transport.</p>
+        <div class="actions"><a href={format}>Packet format and limits</a><a href="https://github.com/tasc-run/core/tree/main/firmware/relay">ESP32-S3 serial bench</a><a href="https://github.com/tasc-run/specs/tree/main/rfcs">Propose a change</a></div>
+      </div>
+    </section>
+    <section class="frame block" aria-labelledby="network">
+      <h2 class="label" id="network">03 / Network</h2>
+      <div>
+        <p class="statement">From one hop to a network.</p>
+        <p>The <a href="https://sim.tasc.run/core/?app=finder">Tasc simulator</a> adds a second relay, a witness and an optional gateway. A witness can share its own sample position. That location can differ from the lost device’s position. The gateway can hold an encrypted report during a short outage.</p>
+        <p>Radio framing, local airtime limits, real pairing and safeguards against unwanted tracking still need work. Meshtastic and MeshCore require their own adapters. Keep field tests on hold until a compatible radio profile is validated. Tasc Find cannot contact emergency services.</p>
+        <div class="actions"><Action href={guide}>International guide</Action><a href="https://docs.tasc.run/#find-relay">Try two repeaters</a></div>
+        <ul class="directory">
+          <li><a href="https://docs.tasc.run/find/europe/">Europe</a></li>
+          <li><a href="https://docs.tasc.run/find/americas/">Americas</a></li>
+          <li><a href="https://docs.tasc.run/find/asia-pacific/">Asia and Oceania</a></li>
+          <li><a lang="it" href="https://docs.tasc.run/find/it/">Italiano</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</Site>
+<script>
+  import { createRelay } from '../../find/relay';
+  import { packets } from '../../find/vectors.json';
+
+  const bench = document.querySelector<HTMLElement>('#bench')!;
+  const [toggle, send, expired, reset] = bench.querySelectorAll('button');
+  const state = bench.querySelector('#state')!;
+  const request = bench.querySelector('#request')!;
+  const reply = bench.querySelector('#reply')!;
+  const output = bench.querySelector('output')!;
+  let relay = createRelay();
+  const uptime = () => Math.floor(performance.now() / 1000);
+
+  function command(line: string) {
+    request.textContent = line;
+    const result = relay(line, uptime());
+    reply.textContent = result;
+    return result;
+  }
+
+  function update() {
+    const on = relay('status', uptime()) === 'status R1';
+    state.textContent = on ? 'R1 · On' : 'R1 · Off';
+    toggle.textContent = on ? 'Disable R1' : 'Enable R1';
+    expired.disabled = !on;
+    return on;
+  }
+
+  function transmit(age: 0 | 900) {
+    const result = command('receive ' + age + ' 0 ' + packets.device);
+    if (!update()) output.value = 'Dropped. Enable R1 to allow forwarding.';
+    else if (result === 'forward 0 1 ' + packets.device) {
+      send.textContent = 'Replay packet';
+      output.value = 'Forwarded one hop. All 60 bytes are unchanged. Replay the packet to test duplicate detection.';
+    } else if (result === 'drop policy') {
+      output.value = age === 900 ? 'Dropped. The sample is 15 minutes old and has expired.' : 'Dropped. R1 already forwarded this ID. Reset to start a new session.';
+    } else output.value = 'Unexpected relay reply. Inspect the serial response below.';
+  }
+
+  toggle.onclick = () => {
+    command(update() ? 'disable' : 'enable R1');
+    output.value = update() ? 'R1 is listening. Send the sample or try an expired packet.' : 'Forwarding is off. R1 remembers previously seen packets until reset or expiry.';
+  };
+  send.onclick = () => transmit(0);
+  expired.onclick = () => transmit(900);
+  reset.onclick = () => {
+    relay = createRelay();
+    command('status');
+    update();
+    send.textContent = 'Send packet';
+    output.value = 'Reset complete. R1 is off and the duplicate cache is empty.';
+  };
+  update();
+  bench.hidden = false;
+</script>
+<style>
+  .sub { max-width: 46ch }
+  h2 { scroll-margin-top: 2rem }
+  .block > div { min-width: 0; max-width: 46rem }
+  .block p + p { margin-top: 1rem }
+  .bench { margin-block: 1.8rem; border-block: 1px solid var(--ink) }
+  .bench .bar { padding-block: .9rem; border-color: var(--line); flex-wrap: wrap; gap: .75rem }
+  .bench .actions, .directory { margin-top: 1.25rem; gap: .75rem; font-size: .9rem }
+  output { display: block; min-height: 3.2em; margin-block: 1rem; border-left: 3px solid var(--signal); padding-left: 1rem }
+  .note { color: var(--muted); font-size: .94rem }
+  details { margin-bottom: 1rem }
+  summary { cursor: pointer; font-weight: 500 }
+  details p { margin-block: 1rem .25rem; color: var(--muted) }
+  code { overflow-wrap: anywhere }
+  pre { margin-block: 1.2rem; white-space: pre-wrap }
+  @media (max-width: 540px) {
+    .bench .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    .bench .actions :global(button) { padding-inline: .35rem; font-size: .86rem }
+  }
+</style>
